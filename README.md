@@ -11,7 +11,7 @@ Campus Infra Management System
 | **Parent System** | Campus Infra Management |
 | **PI Name** | Sushobhan Sen |
 | **PI Email** | sushobhan.sen@iitgn.ac.in |
-| **PoC Email** | om.gupta@iitgn.ac.in, hemant.yadav@iitgn.ac.in |
+| **PoC Email** | hemant.yadav@iitgn.ac.in |
 
 ## Description
-This module forms part of the Campus Infra Management System and covers the **Stock Registry with an Alert System for Low Stock**, a core module responsible for maintaining a centralized inventory/stock registry for campus infrastructure materials and consumables. 
+This module forms part of the Campus Infra Management System and covers the **Stock Registry with an Alert System for Low Stock**, a core module responsible for maintaining a centralized inventory/stock registry for campus infrastructure materials and consumables. This module is to be implemented using React.
