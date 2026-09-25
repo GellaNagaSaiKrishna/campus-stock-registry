@@ -123,6 +123,14 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const VALID_PRIVILEGES: PrivilegeType[] = ['VIEW', 'EDIT', 'ASSIGN'];
+    if (!VALID_PRIVILEGES.includes(privilege as PrivilegeType)) {
+      return NextResponse.json(
+        { error: "privilege must be one of 'VIEW', 'EDIT', or 'ASSIGN'." },
+        { status: 400 }
+      );
+    }
+
     // TODO: Real DB Integration (MySQL 8.0 + InnoDB):
     // 1. Verify assigner privileges using MySQL 8.0 Recursive CTE:
     //    Ensure calling user holds 'ASSIGN' on moduleId or an ancestor,
