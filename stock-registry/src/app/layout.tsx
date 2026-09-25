@@ -15,12 +15,15 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className="antialiased font-sans">
-        <div className="flex h-screen overflow-hidden bg-white">
+      <body className="antialiased font-sans" style={{ background: 'var(--color-page-bg)' }}>
+        <div className="flex h-screen overflow-hidden">
           <Sidebar />
-          <div className="flex-1 flex flex-col overflow-hidden ml-64">
+          <div className="flex-1 flex flex-col overflow-hidden lg:ml-56">
             <TopBar />
-            <main className="flex-1 overflow-y-auto bg-gray-50 p-6">
+            <main
+              className="flex-1 overflow-y-auto p-4 sm:p-6"
+              style={{ background: 'var(--color-page-bg)' }}
+            >
               {children}
             </main>
           </div>

@@ -17,14 +17,16 @@ export interface StatusBadgeProps {
   children?: React.ReactNode;
 }
 
+/**
+ * Semantic status colours:
+ * - Red (danger):  critical, overdue — zero stock, blocked
+ * - Amber (warning): low-stock, pending — below threshold, due soon
+ * - Green (success): in-stock, completed, active — healthy, approved
+ */
 const STATUS_CONFIG: Record<
   StatusType,
   { label: string; classes: string }
 > = {
-  'low-stock': {
-    label: 'Low Stock',
-    classes: 'bg-danger-50 text-danger-700',
-  },
   critical: {
     label: 'Critical',
     classes: 'bg-danger-50 text-danger-700',
@@ -32,6 +34,10 @@ const STATUS_CONFIG: Record<
   overdue: {
     label: 'Overdue',
     classes: 'bg-danger-50 text-danger-700',
+  },
+  'low-stock': {
+    label: 'Low Stock',
+    classes: 'bg-warning-50 text-warning-700',
   },
   pending: {
     label: 'Pending',
@@ -63,7 +69,7 @@ export default function StatusBadge({
 
   return (
     <span
-      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${config.classes} ${className}`.trim()}
+      className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${config.classes} ${className}`.trim()}
     >
       {children ?? config.label}
     </span>

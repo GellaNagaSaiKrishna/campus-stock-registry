@@ -3,14 +3,44 @@
 @tailwind utilities;
 
 :root {
-  --foreground-rgb: 0, 0, 0;
-  --background-start-rgb: 250, 250, 250;
-  --background-end-rgb: 255, 255, 255;
+  /* Page & surface */
+  --color-page-bg: #f8f9fa;
+  --color-surface: #ffffff;
+  --color-border: #e2e5e9;
+
+  /* Primary action */
+  --color-primary: #2563eb;
+  --color-primary-hover: #1d4ed8;
+
+  /* Foreground */
+  --color-fg: #111827;
+  --color-fg-muted: #6b7280;
+
+  /* Semantic status */
+  --color-danger: #dc2626;
+  --color-danger-subtle: #fef2f2;
+  --color-warning: #d97706;
+  --color-warning-subtle: #fffbeb;
+  --color-success: #16a34a;
+  --color-success-subtle: #f0fdf4;
+
+  /* Sidebar */
+  --color-sidebar-bg: #0f172a;
+  --color-sidebar-border: #1e293b;
+  --color-sidebar-fg: #cbd5e1;
+  --color-sidebar-fg-active: #ffffff;
+  --color-sidebar-active-bg: #1e40af;
 }
 
 body {
-  color: rgb(var(--foreground-rgb));
-  background: rgb(var(--background-end-rgb));
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-    "Helvetica Neue", Arial, sans-serif;
+  color: var(--color-fg);
+  background: var(--color-page-bg);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
+}
+
+/* Focus ring utility for keyboard accessibility */
+*:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
