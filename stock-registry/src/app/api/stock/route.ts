@@ -39,21 +39,33 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const newItem = {
-      id: `item-${Date.now()}`,
-      name: body.name || 'New Infrastructure Stock Item',
-      sku: body.sku || `SKU-${Date.now().toString().slice(-6)}`,
-      currentStock: typeof body.currentStock === 'number' ? body.currentStock : 0,
-      minThreshold: typeof body.minThreshold === 'number' ? body.minThreshold : 10,
-      unit: body.unit || 'units',
-      unitCost: typeof body.unitCost === 'number' ? body.unitCost : 0.0,
-      moduleId: body.moduleId || 'mod-masonry',
-    };
-    return NextResponse.json(newItem, { status: 201 });
-  } catch {
-    return NextResponse.json(
-      { error: 'Invalid JSON body provided' },
-      { status: 400 }
+    
+    if (!body.name || !body.sku || !body.moduleId || !body.unit) {
+      return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+    }
+
+    const newId = `item-${Date.now()}`;
+    
+    await pool.query(
+      `INSERT INTO stock_items (id, module_id, sku, name, current_stock, min_threshold, unit, unit_cost) 
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        newId,
+        body.moduleId,
+        body.sku,
+        body.name,
+        body.currentStock || 0,
+        body.minThreshold || 0,
+        body.unit,
+        body.unitCost || 0.0
+      ]
     );
+
+    return NextResponse.json({ success: true, id: newId }, { status: 201 });
+  } catch (error: any) {
+    if (error.code === 'ER_DUP_ENTRY') {
+      return NextResponse.json({ error: 'SKU already exists' }, { status: 409 });
+    }
+    return NextResponse.json({ error: 'Failed to create item' }, { status: 500 });
   }
 }
