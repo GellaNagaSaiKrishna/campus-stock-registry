@@ -1,0 +1,90 @@
+-- Stock Registry & Low-Stock Alert System
+-- MySQL 8.0+ Schema (InnoDB engine)
+-- Campus Infrastructure Management System
+
+CREATE DATABASE IF NOT EXISTS stock_registry
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+
+USE stock_registry;
+
+-- ============================================================================
+-- Table: modules
+-- Purpose: Represents the hierarchical organizational breakdown (Civil,
+-- Electrical, Plumbing, etc.) mapped directly to the SuperApp domain/area
+-- model. Supports nested sub-modules via recursive self-referential parent_id.
+-- ============================================================================
+CREATE TABLE IF NOT EXISTS modules (
+  id VARCHAR(36) PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  parent_id VARCHAR(36) DEFAULT NULL,
+  area_code VARCHAR(50) DEFAULT NULL,
+  description TEXT,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_modules_parent FOREIGN KEY (parent_id) REFERENCES modules(id) ON DELETE RESTRICT,
+  INDEX idx_parent_id (parent_id),
+  INDEX idx_area_code (area_code)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================================
+-- Table: user_permissions
+-- Purpose: RBAC permission assignments mapping users to modules with granular
+-- privilege levels ('VIEW', 'EDIT', 'ASSIGN'). Cascades delete when modules
+-- are removed. Supports inheritance evaluations via recursive CTEs.
+-- ============================================================================
+CREATE TABLE IF NOT EXISTS user_permissions (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  user_id VARCHAR(64) NOT NULL,
+  module_id VARCHAR(36) NOT NULL,
+  privilege ENUM('VIEW', 'EDIT', 'ASSIGN') NOT NULL,
+  granted_by VARCHAR(64) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_user_module_priv (user_id, module_id, privilege),
+  CONSTRAINT fk_user_permissions_module FOREIGN KEY (module_id) REFERENCES modules(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================================
+-- Table: stock_items
+-- Purpose: Master catalog of inventory items, materials, and spare parts bound
+-- to specific modules. Tracks live balance, safety min_threshold for low-stock
+-- alerting, standard reorder quantity, and unit cost.
+-- ============================================================================
+CREATE TABLE IF NOT EXISTS stock_items (
+  id VARCHAR(36) PRIMARY KEY,
+  module_id VARCHAR(36) NOT NULL,
+  sku VARCHAR(50) NOT NULL UNIQUE,
+  name VARCHAR(150) NOT NULL,
+  current_stock INT UNSIGNED NOT NULL DEFAULT 0,
+  min_threshold INT UNSIGNED NOT NULL DEFAULT 0,
+  reorder_qty INT UNSIGNED NOT NULL DEFAULT 1,
+  unit VARCHAR(20) NOT NULL,
+  unit_cost DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_stock_items_module FOREIGN KEY (module_id) REFERENCES modules(id) ON DELETE RESTRICT,
+  INDEX idx_module_stock (module_id, current_stock),
+  CONSTRAINT chk_reorder_qty CHECK (reorder_qty > 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================================
+-- Table: stock_transactions
+-- Purpose: Append-only immutable audit ledger recording every stock movement
+-- (restocks, issues, cycle-count adjustments, scrap). Enforces snapshotting of
+-- balance_before and balance_after alongside operator identity and work order/PO.
+-- ============================================================================
+CREATE TABLE IF NOT EXISTS stock_transactions (
+  id VARCHAR(36) PRIMARY KEY,
+  item_id VARCHAR(36) NOT NULL,
+  type ENUM('RESTOCK', 'ISSUE', 'ADJUST', 'SCRAP') NOT NULL,
+  quantity INT UNSIGNED NOT NULL,
+  balance_before INT UNSIGNED NOT NULL,
+  balance_after INT UNSIGNED NOT NULL,
+  performed_by VARCHAR(64) NOT NULL,
+  reference_id VARCHAR(100) DEFAULT NULL,
+  notes TEXT,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_stock_transactions_item FOREIGN KEY (item_id) REFERENCES stock_items(id) ON DELETE RESTRICT,
+  INDEX idx_item_created (item_id, created_at),
+  CONSTRAINT chk_quantity CHECK (quantity > 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
