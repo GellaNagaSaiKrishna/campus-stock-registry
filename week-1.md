@@ -4,7 +4,7 @@
 **Group:** Project Group 27 (Module 28)  
 **Reporting Member:** Gella Naga Sai Krishna (*SuperApp Identity, RBAC & Hierarchy Tree*)  
 **Primary Investigator (PI):** Sushobhan Sen (`sushobhan.sen@iitgn.ac.in`)  
-**Point of Contact (PoC):** Sushobhan Sen (`sushobhan.sen@iitgn.ac.in`)  
+
 **Date of Report:** September 25, 2026  
 
 ---
