@@ -8,6 +8,21 @@ import EmptyState from '@/components/ui/EmptyState';
 
 type StockStatus = 'critical' | 'low-stock' | 'in-stock';
 
+/** Shape returned by GET /api/stock */
+interface ApiStockItem {
+  id: string;
+  name: string;
+  sku: string;
+  currentStock: number;
+  minThreshold: number;
+  unit: string;
+  unitCost?: number;
+  moduleId: string;
+  status?: StockStatus;
+  department?: string;
+}
+
+/** Normalised item used throughout the UI */
 interface StockItem {
   id: string;
   name: string;
@@ -15,6 +30,7 @@ interface StockItem {
   currentStock: number;
   minThreshold: number;
   unit: string;
+  unitCost?: number;
   status: StockStatus;
   department: string;
   moduleId: string;
@@ -41,17 +57,6 @@ const MODULE_LABEL_MAP: Record<string, string> = {
   'mod-plumbing': 'Plumbing',
 };
 
-const rawStockData = [
-  { id: 'item-001', name: 'Portland Cement', sku: 'CIV-001', currentStock: 45, minThreshold: 50, unit: 'bags', moduleId: 'mod-masonry' },
-  { id: 'item-002', name: 'Red Clay Bricks', sku: 'CIV-002', currentStock: 1200, minThreshold: 500, unit: 'pieces', moduleId: 'mod-masonry' },
-  { id: 'item-003', name: 'Copper Wire 2.5mm', sku: 'ELE-001', currentStock: 0, minThreshold: 20, unit: 'meters', moduleId: 'mod-wiring' },
-  { id: 'item-004', name: 'PVC Pipes 4inch', sku: 'PLB-001', currentStock: 15, minThreshold: 25, unit: 'pieces', moduleId: 'mod-plumbing' },
-  { id: 'item-005', name: 'White Emulsion Paint', sku: 'CIV-003', currentStock: 8, minThreshold: 10, unit: 'litres', moduleId: 'mod-painting' },
-  { id: 'item-006', name: 'LED Tube Lights', sku: 'ELE-002', currentStock: 150, minThreshold: 30, unit: 'pieces', moduleId: 'mod-fixtures' },
-  { id: 'item-007', name: 'Sand Fine Grade', sku: 'CIV-004', currentStock: 0, minThreshold: 100, unit: 'cubic meters', moduleId: 'mod-masonry' },
-  { id: 'item-008', name: 'GI Pipes 2inch', sku: 'PLB-002', currentStock: 35, minThreshold: 20, unit: 'pieces', moduleId: 'mod-plumbing' },
-];
-
 function computeStatus(currentStock: number, minThreshold: number): StockStatus {
   if (currentStock === 0) return 'critical';
   if (currentStock <= minThreshold) return 'low-stock';
@@ -61,33 +66,31 @@ function computeStatus(currentStock: number, minThreshold: number): StockStatus 
 function matchesDepartment(itemModuleId: string, filterModuleId: string): boolean {
   if (!filterModuleId || filterModuleId === 'all') return true;
   if (itemModuleId === filterModuleId) return true;
-  // Parent hierarchy mapping
   if (filterModuleId === 'mod-civil' && (itemModuleId === 'mod-masonry' || itemModuleId === 'mod-painting')) return true;
   if (filterModuleId === 'mod-electrical' && (itemModuleId === 'mod-wiring' || itemModuleId === 'mod-fixtures')) return true;
   return false;
 }
 
-const stockData: StockItem[] = rawStockData.map((item) => ({
-  ...item,
-  status: computeStatus(item.currentStock, item.minThreshold),
-  department: MODULE_LABEL_MAP[item.moduleId] || item.moduleId,
-}));
-
 type SortKey = 'name' | 'currentStock' | 'minThreshold' | 'status';
 type SortDir = 'asc' | 'desc';
 
-const STATUS_ORDER: Record<StockStatus, number> = { 'critical': 0, 'low-stock': 1, 'in-stock': 2 };
+const STATUS_ORDER: Record<StockStatus, number> = { critical: 0, 'low-stock': 1, 'in-stock': 2 };
 
-/** Placeholder permission flag for presentation */
+/** Placeholder permission flag — backend RBAC not implemented here */
 const CAN_ADD_ITEM = true;
 
 function StockContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  // Read initial dept from query params
   const paramDept = searchParams?.get('dept') || 'all';
 
+  // API-backed stock data
+  const [stockItems, setStockItems] = useState<StockItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  // UI state
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<StockStatus | 'all'>('all');
   const [deptFilter, setDeptFilter] = useState<string>(paramDept);
@@ -96,14 +99,51 @@ function StockContent() {
   const [sortDir, setSortDir] = useState<SortDir>('asc');
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
 
-  // Sync state if URL query param changes
+  // Fetch from GET /api/stock on mount
   useEffect(() => {
-    if (paramDept && paramDept !== deptFilter) {
-      setDeptFilter(paramDept);
+    let cancelled = false;
+
+    async function loadStock() {
+      setLoading(true);
+      setError(null);
+      try {
+        const res = await fetch('/api/stock');
+        if (!res.ok) {
+          throw new Error(`Failed to load stock items (HTTP ${res.status})`);
+        }
+        const data: unknown = await res.json();
+        if (!Array.isArray(data)) {
+          throw new Error('Unexpected response from /api/stock: expected an array');
+        }
+        if (!cancelled) {
+          const normalized: StockItem[] = (data as ApiStockItem[]).map((item) => ({
+            ...item,
+            status: item.status ?? computeStatus(item.currentStock, item.minThreshold),
+            department: item.department ?? (MODULE_LABEL_MAP[item.moduleId] || item.moduleId),
+          }));
+          setStockItems(normalized);
+          setLoading(false);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : 'Failed to load stock items');
+          setStockItems([]);
+          setLoading(false);
+        }
+      }
     }
+
+    loadStock();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Sync dept filter when URL query param changes
+  useEffect(() => {
+    setDeptFilter(paramDept);
   }, [paramDept]);
 
-  // Handle department filter change and sync URL
   const handleDeptChange = (newDept: string) => {
     setDeptFilter(newDept);
     if (newDept === 'all') {
@@ -123,47 +163,31 @@ function StockContent() {
   };
 
   const filteredItems = useMemo(() => {
-    return stockData.filter((item) => {
-      // Search term
+    return stockItems.filter((item) => {
       if (search.trim()) {
         const q = search.toLowerCase();
-        const matchesName = item.name.toLowerCase().includes(q);
-        const matchesSku = item.sku.toLowerCase().includes(q);
-        const matchesDept = item.department.toLowerCase().includes(q);
-        if (!matchesName && !matchesSku && !matchesDept) return false;
+        if (
+          !item.name.toLowerCase().includes(q) &&
+          !item.sku.toLowerCase().includes(q) &&
+          !item.department.toLowerCase().includes(q)
+        ) {
+          return false;
+        }
       }
-
-      // Department filter via module ID
-      if (!matchesDepartment(item.moduleId, deptFilter)) {
-        return false;
-      }
-
-      // Status filter
-      if (statusFilter !== 'all' && item.status !== statusFilter) {
-        return false;
-      }
-
-      // Quick critical toggle
-      if (showCriticalOnly && item.status === 'in-stock') {
-        return false;
-      }
-
+      if (!matchesDepartment(item.moduleId, deptFilter)) return false;
+      if (statusFilter !== 'all' && item.status !== statusFilter) return false;
+      if (showCriticalOnly && item.status === 'in-stock') return false;
       return true;
     });
-  }, [search, deptFilter, statusFilter, showCriticalOnly]);
+  }, [stockItems, search, deptFilter, statusFilter, showCriticalOnly]);
 
   const sortedItems = useMemo(() => {
     return [...filteredItems].sort((a, b) => {
       let cmp = 0;
-      if (sortKey === 'name') {
-        cmp = a.name.localeCompare(b.name);
-      } else if (sortKey === 'currentStock') {
-        cmp = a.currentStock - b.currentStock;
-      } else if (sortKey === 'minThreshold') {
-        cmp = a.minThreshold - b.minThreshold;
-      } else if (sortKey === 'status') {
-        cmp = STATUS_ORDER[a.status] - STATUS_ORDER[b.status];
-      }
+      if (sortKey === 'name') cmp = a.name.localeCompare(b.name);
+      else if (sortKey === 'currentStock') cmp = a.currentStock - b.currentStock;
+      else if (sortKey === 'minThreshold') cmp = a.minThreshold - b.minThreshold;
+      else if (sortKey === 'status') cmp = STATUS_ORDER[a.status] - STATUS_ORDER[b.status];
       return sortDir === 'asc' ? cmp : -cmp;
     });
   }, [filteredItems, sortKey, sortDir]);
@@ -175,7 +199,28 @@ function StockContent() {
     handleDeptChange('all');
   };
 
-  const hasActiveFilters = search.trim() !== '' || deptFilter !== 'all' || statusFilter !== 'all' || showCriticalOnly;
+  const hasActiveFilters =
+    search.trim() !== '' || deptFilter !== 'all' || statusFilter !== 'all' || showCriticalOnly;
+
+  if (loading) {
+    return (
+      <div className="p-8 text-center text-sm" style={{ color: 'var(--color-fg-muted)' }}>
+        Loading stock registry…
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div
+        className="rounded border p-6 text-sm"
+        style={{ borderColor: 'var(--color-danger)', backgroundColor: '#fff5f5', color: 'var(--color-danger)' }}
+      >
+        <p className="font-semibold mb-1">Failed to load stock data</p>
+        <p>{error}</p>
+      </div>
+    );
+  }
 
   return (
     <div>
@@ -268,7 +313,10 @@ function StockContent() {
 
           {/* Critical toggle */}
           <div className="flex items-center">
-            <label className="inline-flex items-center gap-2 cursor-pointer select-none text-xs" style={{ color: 'var(--color-fg)' }}>
+            <label
+              className="inline-flex items-center gap-2 cursor-pointer select-none text-xs"
+              style={{ color: 'var(--color-fg)' }}
+            >
               <input
                 type="checkbox"
                 checked={showCriticalOnly}
@@ -281,9 +329,16 @@ function StockContent() {
         </div>
 
         {/* Count summary & Active filter badges */}
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t text-xs" style={{ borderColor: 'var(--color-border)', color: 'var(--color-fg-muted)' }}>
+        <div
+          className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t text-xs"
+          style={{ borderColor: 'var(--color-border)', color: 'var(--color-fg-muted)' }}
+        >
           <div>
-            Showing <span className="font-semibold" style={{ color: 'var(--color-fg)' }}>{sortedItems.length}</span> of {stockData.length} items
+            Showing{' '}
+            <span className="font-semibold" style={{ color: 'var(--color-fg)' }}>
+              {sortedItems.length}
+            </span>{' '}
+            of {stockItems.length} items
             {deptFilter !== 'all' && (
               <span className="ml-2 inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 font-medium">
                 Dept: {MODULE_OPTIONS.find((o) => o.id === deptFilter)?.label || deptFilter}
@@ -319,7 +374,10 @@ function StockContent() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs" aria-label="Stock registry items">
-              <thead className="border-b" style={{ borderColor: 'var(--color-border)', backgroundColor: '#f8fafc' }}>
+              <thead
+                className="border-b"
+                style={{ borderColor: 'var(--color-border)', backgroundColor: '#f8fafc' }}
+              >
                 <tr>
                   <th scope="col" className="py-2.5 px-4 font-semibold" style={{ color: 'var(--color-fg)' }}>
                     <button
@@ -423,7 +481,12 @@ function StockContent() {
 
       {/* Presentational Add Item Modal */}
       {isAddModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" role="dialog" aria-modal="true" aria-labelledby="modal-add-title">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="modal-add-title"
+        >
           <div
             className="w-full max-w-md rounded-lg shadow-xl border bg-white p-5 space-y-4"
             style={{ borderColor: 'var(--color-border)' }}
