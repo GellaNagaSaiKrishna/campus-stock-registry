@@ -1,102 +1,67 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 
-export interface TreeNode {
+export interface ModuleFlat {
   id: string;
   name: string;
+  parentId: string | null;
   areaCode: string;
-  itemCount: number;
-  children?: TreeNode[];
 }
 
-const moduleTreeData: TreeNode[] = [
-  {
-    id: 'civil',
-    name: 'Civil Engineering',
-    areaCode: 'civil',
-    itemCount: 45,
-    children: [
-      {
-        id: 'civ-masonry',
-        name: 'Masonry',
-        areaCode: 'civil',
-        itemCount: 12,
-      },
-      {
-        id: 'civ-painting',
-        name: 'Painting',
-        areaCode: 'civil',
-        itemCount: 8,
-      },
-      {
-        id: 'civ-flooring',
-        name: 'Flooring',
-        areaCode: 'civil',
-        itemCount: 5,
-      },
-    ],
-  },
-  {
-    id: 'electrical',
-    name: 'Electrical',
-    areaCode: 'electrical',
-    itemCount: 32,
-    children: [
-      {
-        id: 'ele-wiring',
-        name: 'Wiring',
-        areaCode: 'electrical',
-        itemCount: 18,
-      },
-      {
-        id: 'ele-fixtures',
-        name: 'Fixtures',
-        areaCode: 'electrical',
-        itemCount: 14,
-      },
-    ],
-  },
-  {
-    id: 'plumbing',
-    name: 'Plumbing',
-    areaCode: 'plumbing',
-    itemCount: 20,
-    children: [
-      {
-        id: 'plb-pipes',
-        name: 'Pipes',
-        areaCode: 'plumbing',
-        itemCount: 12,
-      },
-      {
-        id: 'plb-fittings',
-        name: 'Fittings',
-        areaCode: 'plumbing',
-        itemCount: 8,
-      },
-    ],
-  },
-];
+export interface TreeNode extends ModuleFlat {
+  children: TreeNode[];
+  itemCount?: number;
+}
+
+/**
+ * Convert a flat module list (with parentId references) into a nested tree.
+ * Unknown parentId values are treated as root nodes to avoid orphan rendering.
+ */
+function buildTree(flat: ModuleFlat[]): TreeNode[] {
+  const map = new Map<string, TreeNode>();
+  flat.forEach((m) => map.set(m.id, { ...m, children: [] }));
+
+  const roots: TreeNode[] = [];
+  flat.forEach((m) => {
+    const node = map.get(m.id)!;
+    if (m.parentId && map.has(m.parentId)) {
+      map.get(m.parentId)!.children.push(node);
+    } else {
+      roots.push(node);
+    }
+  });
+
+  return roots;
+}
 
 interface TreeNodeComponentProps {
   node: TreeNode;
   initialExpanded?: boolean;
+  depth?: number;
 }
 
-function TreeNodeComponent({ node, initialExpanded = false }: TreeNodeComponentProps) {
+function TreeNodeComponent({
+  node,
+  initialExpanded = true,
+  depth = 0,
+}: TreeNodeComponentProps) {
   const [isExpanded, setIsExpanded] = useState(initialExpanded);
-  const hasChildren = Boolean(node.children && node.children.length > 0);
+  const hasChildren = node.children.length > 0;
 
   return (
-    <div className="py-1">
-      <div className="flex items-center group py-1.5 px-2 rounded-md hover:bg-gray-50 transition-colors">
+    <div className="py-0.5">
+      <div
+        className="flex items-center group py-1.5 px-2 rounded-md hover:bg-gray-50 transition-colors"
+        style={{ paddingLeft: `${depth * 20 + 8}px` }}
+      >
         {hasChildren ? (
           <button
             type="button"
             onClick={() => setIsExpanded(!isExpanded)}
             className="w-5 h-5 mr-2 flex items-center justify-center text-xs text-gray-500 hover:text-gray-800 transition-colors focus:outline-none"
             aria-label={isExpanded ? 'Collapse' : 'Expand'}
+            aria-expanded={isExpanded}
           >
             {isExpanded ? '▼' : '▶'}
           </button>
@@ -107,13 +72,18 @@ function TreeNodeComponent({ node, initialExpanded = false }: TreeNodeComponentP
         )}
 
         <span className="font-medium text-gray-900 text-sm">{node.name}</span>
-        <span className="ml-2 text-xs text-gray-400">({node.itemCount} items)</span>
+        <span className="ml-2 text-xs text-gray-400 font-mono">[{node.areaCode}]</span>
       </div>
 
       {hasChildren && isExpanded && (
-        <div className="pl-6 border-l-2 border-gray-200 ml-2.5 mt-1 space-y-1">
-          {node.children!.map((child) => (
-            <TreeNodeComponent key={child.id} node={child} initialExpanded={false} />
+        <div>
+          {node.children.map((child) => (
+            <TreeNodeComponent
+              key={child.id}
+              node={child}
+              initialExpanded={false}
+              depth={depth + 1}
+            />
           ))}
         </div>
       )}
@@ -122,21 +92,202 @@ function TreeNodeComponent({ node, initialExpanded = false }: TreeNodeComponentP
 }
 
 export default function ModulesPage() {
+  const [tree, setTree] = useState<TreeNode[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  // Add module form
+  const [showForm, setShowForm] = useState(false);
+  const [newName, setNewName] = useState('');
+  const [newAreaCode, setNewAreaCode] = useState('');
+  const [newParentId, setNewParentId] = useState('');
+  const [flatModules, setFlatModules] = useState<ModuleFlat[]>([]);
+  const [submitting, setSubmitting] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+
+  useEffect(() => {
+    async function loadModules() {
+      try {
+        const res = await fetch('/api/modules');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data: ModuleFlat[] = await res.json();
+        setFlatModules(data);
+        setTree(buildTree(data));
+      } catch (err: unknown) {
+        setError(err instanceof Error ? err.message : 'Failed to load modules.');
+      } finally {
+        setLoading(false);
+      }
+    }
+    loadModules();
+  }, []);
+
+  async function handleAddModule(e: React.FormEvent) {
+    e.preventDefault();
+    setFormError(null);
+
+    if (!newName.trim() || !newAreaCode.trim()) {
+      setFormError('Module name and area code are required.');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const res = await fetch('/api/modules', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: newName.trim(),
+          areaCode: newAreaCode.trim(),
+          parentId: newParentId || null,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        setFormError(data.error ?? 'Failed to create module.');
+        return;
+      }
+
+      // Optimistically add to the flat list and rebuild tree
+      const created: ModuleFlat = {
+        id: data.id,
+        name: data.name,
+        parentId: data.parentId ?? null,
+        areaCode: data.areaCode,
+      };
+      const updated = [...flatModules, created];
+      setFlatModules(updated);
+      setTree(buildTree(updated));
+      setNewName('');
+      setNewAreaCode('');
+      setNewParentId('');
+      setShowForm(false);
+    } catch {
+      setFormError('Network error — could not reach the modules API.');
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
   return (
     <div>
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">Departments</h1>
-        <p className="text-sm text-gray-500">
-          Browse organizational hierarchy and module tree
-        </p>
+      <div className="mb-6 flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">Departments</h1>
+          <p className="text-sm text-gray-500">
+            Browse organisational hierarchy and module tree
+          </p>
+        </div>
+        <button
+          id="add-module-toggle-btn"
+          type="button"
+          onClick={() => setShowForm(!showForm)}
+          className="inline-flex items-center rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors"
+        >
+          {showForm ? '✕ Cancel' : '+ Add Module'}
+        </button>
       </div>
 
+      {showForm && (
+        <form
+          onSubmit={handleAddModule}
+          id="add-module-form"
+          className="bg-white rounded-lg border border-gray-200 p-5 shadow-sm max-w-2xl mb-6"
+        >
+          <h2 className="text-base font-semibold text-gray-900 mb-4">New Module</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+            <div>
+              <label
+                htmlFor="mod-name-input"
+                className="block text-xs font-medium text-gray-700 mb-1"
+              >
+                Name
+              </label>
+              <input
+                id="mod-name-input"
+                type="text"
+                value={newName}
+                onChange={(e) => setNewName(e.target.value)}
+                placeholder="e.g. Roofing Works"
+                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              />
+            </div>
+            <div>
+              <label
+                htmlFor="mod-areacode-input"
+                className="block text-xs font-medium text-gray-700 mb-1"
+              >
+                Area Code
+              </label>
+              <input
+                id="mod-areacode-input"
+                type="text"
+                value={newAreaCode}
+                onChange={(e) => setNewAreaCode(e.target.value)}
+                placeholder="e.g. CIV-ROOF"
+                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              />
+            </div>
+            <div>
+              <label
+                htmlFor="mod-parent-select"
+                className="block text-xs font-medium text-gray-700 mb-1"
+              >
+                Parent Module (optional)
+              </label>
+              <select
+                id="mod-parent-select"
+                value={newParentId}
+                onChange={(e) => setNewParentId(e.target.value)}
+                className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              >
+                <option value="">— Root Module —</option>
+                {flatModules.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {formError && (
+            <p className="mb-3 text-sm text-red-600" role="alert">
+              {formError}
+            </p>
+          )}
+
+          <button
+            id="add-module-submit-btn"
+            type="submit"
+            disabled={submitting}
+            className="inline-flex items-center rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {submitting ? 'Creating…' : 'Create Module'}
+          </button>
+        </form>
+      )}
+
       <div className="bg-white rounded-lg border border-gray-200 p-6 shadow-sm max-w-3xl">
-        <div className="space-y-2">
-          {moduleTreeData.map((node) => (
-            <TreeNodeComponent key={node.id} node={node} initialExpanded={true} />
-          ))}
-        </div>
+        {loading ? (
+          <p className="text-sm text-gray-500">Loading module tree…</p>
+        ) : error ? (
+          <p className="text-sm text-red-600">{error}</p>
+        ) : tree.length === 0 ? (
+          <p className="text-sm text-gray-400">No modules found.</p>
+        ) : (
+          <div className="space-y-1">
+            {tree.map((node) => (
+              <TreeNodeComponent
+                key={node.id}
+                node={node}
+                initialExpanded={true}
+                depth={0}
+              />
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

@@ -1,165 +1,303 @@
-import React from 'react';
+'use client';
+
+import React, { useState, useEffect } from 'react';
 
 interface PermissionEntry {
   id: string;
+  userId: string;
   user: string;
+  moduleId: string;
   module: string;
   privilege: 'ASSIGN' | 'EDIT' | 'VIEW';
   grantedBy: string;
+  grantedAt?: string;
 }
 
-const permissionsData: PermissionEntry[] = [
-  {
-    id: '1',
-    user: 'Anvit Aggarwal',
-    module: 'Civil Engineering',
-    privilege: 'EDIT',
-    grantedBy: 'admin@iitgn.ac.in',
-  },
-  {
-    id: '2',
-    user: 'Eshaan Jaiswal',
-    module: 'Electrical',
-    privilege: 'VIEW',
-    grantedBy: 'admin@iitgn.ac.in',
-  },
-  {
-    id: '3',
-    user: 'Sai Krishna',
-    module: 'Civil Engineering',
-    privilege: 'ASSIGN',
-    grantedBy: 'admin@iitgn.ac.in',
-  },
-  {
-    id: '4',
-    user: 'Divyansh Sharma',
-    module: 'Plumbing',
-    privilege: 'EDIT',
-    grantedBy: 'admin@iitgn.ac.in',
-  },
+const USERS = [
+  { id: 'usr-anvit', label: 'Anvit Aggarwal' },
+  { id: 'usr-eshaan', label: 'Eshaan Jaiswal' },
+  { id: 'usr-sai', label: 'Sai Krishna' },
+  { id: 'usr-divyansh', label: 'Divyansh Sharma' },
 ];
 
-function getPrivilegeBadge(privilege: PermissionEntry['privilege']) {
+const MODULES = [
+  { id: 'mod-civil', label: 'Civil Engineering' },
+  { id: 'mod-electrical', label: 'Electrical' },
+  { id: 'mod-plumbing', label: 'Plumbing' },
+  { id: 'mod-masonry', label: 'Masonry' },
+  { id: 'mod-wiring', label: 'Wiring' },
+  { id: 'mod-fixtures', label: 'Fixtures' },
+];
+
+const PRIVILEGES = ['VIEW', 'EDIT', 'ASSIGN'] as const;
+type Privilege = (typeof PRIVILEGES)[number];
+
+function getPrivilegeBadge(privilege: Privilege) {
+  const base =
+    'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold';
   switch (privilege) {
     case 'ASSIGN':
-      return (
-        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-100 text-red-700">
-          ASSIGN
-        </span>
-      );
+      return <span className={`${base} bg-red-100 text-red-700`}>ASSIGN</span>;
     case 'EDIT':
-      return (
-        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-700">
-          EDIT
-        </span>
-      );
+      return <span className={`${base} bg-amber-100 text-amber-700`}>EDIT</span>;
     case 'VIEW':
-      return (
-        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-green-100 text-green-700">
-          VIEW
-        </span>
-      );
+      return <span className={`${base} bg-green-100 text-green-700`}>VIEW</span>;
   }
 }
 
 export default function PermissionsPage() {
+  const [permissions, setPermissions] = useState<PermissionEntry[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  // Grant form state
+  const [selectedUserId, setSelectedUserId] = useState('');
+  const [selectedModuleId, setSelectedModuleId] = useState('');
+  const [selectedPrivilege, setSelectedPrivilege] = useState<Privilege | ''>('');
+  const [submitting, setSubmitting] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [formSuccess, setFormSuccess] = useState<string | null>(null);
+
+  // Load existing permissions from API on mount
+  useEffect(() => {
+    async function loadPermissions() {
+      try {
+        const res = await fetch('/api/permissions');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        // Map API records to display entries
+        const mapped: PermissionEntry[] = data.map(
+          (p: {
+            id?: string;
+            userId: string;
+            moduleId: string;
+            privilege: Privilege;
+            grantedBy: string;
+            grantedAt?: string;
+          }) => ({
+            id: p.id ?? `perm-${Date.now()}`,
+            userId: p.userId,
+            user: USERS.find((u) => u.id === p.userId)?.label ?? p.userId,
+            moduleId: p.moduleId,
+            module: MODULES.find((m) => m.id === p.moduleId)?.label ?? p.moduleId,
+            privilege: p.privilege,
+            grantedBy: p.grantedBy,
+            grantedAt: p.grantedAt,
+          })
+        );
+        setPermissions(mapped);
+      } catch (err: unknown) {
+        setError(err instanceof Error ? err.message : 'Failed to load permissions.');
+      } finally {
+        setLoading(false);
+      }
+    }
+    loadPermissions();
+  }, []);
+
+  async function handleGrant(e: React.FormEvent) {
+    e.preventDefault();
+    setFormError(null);
+    setFormSuccess(null);
+
+    if (!selectedUserId || !selectedModuleId || !selectedPrivilege) {
+      setFormError('All fields are required to grant a permission.');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const res = await fetch('/api/permissions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userId: selectedUserId,
+          moduleId: selectedModuleId,
+          privilege: selectedPrivilege,
+          action: 'GRANT',
+        }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        setFormError(data.error ?? 'Failed to grant permission.');
+        return;
+      }
+
+      // Optimistically append the new row to the table
+      const newEntry: PermissionEntry = {
+        id: `perm-${Date.now()}`,
+        userId: selectedUserId,
+        user: USERS.find((u) => u.id === selectedUserId)?.label ?? selectedUserId,
+        moduleId: selectedModuleId,
+        module:
+          MODULES.find((m) => m.id === selectedModuleId)?.label ?? selectedModuleId,
+        privilege: selectedPrivilege as Privilege,
+        grantedBy: 'Current User',
+        grantedAt: new Date().toISOString(),
+      };
+      setPermissions((prev) => [...prev, newEntry]);
+      setFormSuccess(
+        `Permission '${selectedPrivilege}' granted to ${newEntry.user} on ${newEntry.module}.`
+      );
+      // Reset form
+      setSelectedUserId('');
+      setSelectedModuleId('');
+      setSelectedPrivilege('');
+    } catch {
+      setFormError('Network error — could not reach the permissions API.');
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
   return (
     <div>
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">Team & Permissions</h1>
+        <h1 className="text-2xl font-bold text-gray-900">Team &amp; Permissions</h1>
         <p className="text-sm text-gray-500">
           Manage module access privileges and role delegations via RBAC
         </p>
       </div>
 
+      {/* Permissions Table */}
       <div className="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden mb-8">
-        <table className="w-full text-left border-collapse">
-          <thead>
-            <tr className="bg-gray-50 border-b border-gray-200 text-xs font-semibold uppercase tracking-wider text-gray-500">
-              <th className="px-6 py-3.5">User</th>
-              <th className="px-6 py-3.5">Module</th>
-              <th className="px-6 py-3.5">Privilege</th>
-              <th className="px-6 py-3.5">Granted By</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-200 text-sm text-gray-700">
-            {permissionsData.map((row) => (
-              <tr key={row.id} className="hover:bg-gray-50 transition-colors">
-                <td className="px-6 py-4 font-medium text-gray-900">{row.user}</td>
-                <td className="px-6 py-4">{row.module}</td>
-                <td className="px-6 py-4">{getPrivilegeBadge(row.privilege)}</td>
-                <td className="px-6 py-4 text-gray-500">{row.grantedBy}</td>
+        {loading ? (
+          <p className="px-6 py-8 text-sm text-gray-500">Loading permissions…</p>
+        ) : error ? (
+          <p className="px-6 py-8 text-sm text-red-600">{error}</p>
+        ) : (
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="bg-gray-50 border-b border-gray-200 text-xs font-semibold uppercase tracking-wider text-gray-500">
+                <th className="px-6 py-3.5">User</th>
+                <th className="px-6 py-3.5">Module</th>
+                <th className="px-6 py-3.5">Privilege</th>
+                <th className="px-6 py-3.5">Granted By</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody className="divide-y divide-gray-200 text-sm text-gray-700">
+              {permissions.length === 0 ? (
+                <tr>
+                  <td colSpan={4} className="px-6 py-8 text-center text-gray-400">
+                    No permissions found.
+                  </td>
+                </tr>
+              ) : (
+                permissions.map((row) => (
+                  <tr key={row.id} className="hover:bg-gray-50 transition-colors">
+                    <td className="px-6 py-4 font-medium text-gray-900">{row.user}</td>
+                    <td className="px-6 py-4">{row.module}</td>
+                    <td className="px-6 py-4">{getPrivilegeBadge(row.privilege)}</td>
+                    <td className="px-6 py-4 text-gray-500">{row.grantedBy}</td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        )}
       </div>
 
+      {/* Grant Permission Form */}
       <div className="bg-white rounded-lg border border-gray-200 p-6 shadow-sm max-w-3xl">
         <h2 className="text-lg font-semibold text-gray-900 mb-4">Grant Permission</h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-          <div>
-            <label htmlFor="user-select" className="block text-xs font-medium text-gray-700 mb-1">
-              User
-            </label>
-            <select
-              id="user-select"
-              defaultValue=""
-              className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-            >
-              <option value="" disabled>
-                Select User...
-              </option>
-              <option value="anvit">Anvit Aggarwal</option>
-              <option value="eshaan">Eshaan Jaiswal</option>
-              <option value="sai">Sai Krishna</option>
-              <option value="divyansh">Divyansh Sharma</option>
-            </select>
+
+        <form onSubmit={handleGrant} id="grant-permission-form" noValidate>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+            <div>
+              <label
+                htmlFor="user-select"
+                className="block text-xs font-medium text-gray-700 mb-1"
+              >
+                User
+              </label>
+              <select
+                id="user-select"
+                value={selectedUserId}
+                onChange={(e) => setSelectedUserId(e.target.value)}
+                className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              >
+                <option value="" disabled>
+                  Select User…
+                </option>
+                {USERS.map((u) => (
+                  <option key={u.id} value={u.id}>
+                    {u.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label
+                htmlFor="module-select"
+                className="block text-xs font-medium text-gray-700 mb-1"
+              >
+                Module
+              </label>
+              <select
+                id="module-select"
+                value={selectedModuleId}
+                onChange={(e) => setSelectedModuleId(e.target.value)}
+                className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              >
+                <option value="" disabled>
+                  Select Module…
+                </option>
+                {MODULES.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label
+                htmlFor="privilege-select"
+                className="block text-xs font-medium text-gray-700 mb-1"
+              >
+                Privilege
+              </label>
+              <select
+                id="privilege-select"
+                value={selectedPrivilege}
+                onChange={(e) => setSelectedPrivilege(e.target.value as Privilege)}
+                className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              >
+                <option value="" disabled>
+                  Select Privilege…
+                </option>
+                {PRIVILEGES.map((p) => (
+                  <option key={p} value={p}>
+                    {p}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
 
-          <div>
-            <label htmlFor="module-select" className="block text-xs font-medium text-gray-700 mb-1">
-              Module
-            </label>
-            <select
-              id="module-select"
-              defaultValue=""
-              className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-            >
-              <option value="" disabled>
-                Select Module...
-              </option>
-              <option value="civil">Civil Engineering</option>
-              <option value="electrical">Electrical</option>
-              <option value="plumbing">Plumbing</option>
-            </select>
-          </div>
+          {formError && (
+            <p className="mb-3 text-sm text-red-600" role="alert">
+              {formError}
+            </p>
+          )}
+          {formSuccess && (
+            <p className="mb-3 text-sm text-green-600" role="status">
+              ✓ {formSuccess}
+            </p>
+          )}
 
-          <div>
-            <label htmlFor="privilege-select" className="block text-xs font-medium text-gray-700 mb-1">
-              Privilege
-            </label>
-            <select
-              id="privilege-select"
-              defaultValue=""
-              className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-            >
-              <option value="" disabled>
-                Select Privilege...
-              </option>
-              <option value="VIEW">VIEW</option>
-              <option value="EDIT">EDIT</option>
-              <option value="ASSIGN">ASSIGN</option>
-            </select>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          className="inline-flex items-center justify-center rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors"
-        >
-          Grant
-        </button>
+          <button
+            id="grant-permission-btn"
+            type="submit"
+            disabled={submitting}
+            className="inline-flex items-center justify-center rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {submitting ? 'Granting…' : 'Grant'}
+          </button>
+        </form>
       </div>
     </div>
   );

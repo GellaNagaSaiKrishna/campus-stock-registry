@@ -18,4 +18,4 @@ This module forms part of the Campus Infra Management System and covers the **St
 
 ## Weekly Progress Reports
 - [Week 1 Progress Report](week-1.md)
-
+- [Week 2 Progress Report](week-2.md)

@@ -1,0 +1,159 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  validateTransaction,
+  applyTransaction,
+  buildTransactionRecord,
+} from '../src/lib/transactions.ts';
+import type { TransactionRequest } from '../src/lib/transactions.ts';
+
+describe('Stock Transaction Ledger (transactions.ts)', () => {
+  // ── validateTransaction ────────────────────────────────────────────────────
+
+  describe('validateTransaction — field & business-rule validation', () => {
+    const base: TransactionRequest = {
+      itemId: 'item-001',
+      type: 'RESTOCK',
+      quantity: 10,
+      performedBy: 'usr-supervisor-01',
+    };
+
+    it('should return null for a valid RESTOCK request', () => {
+      assert.strictEqual(validateTransaction(base, 100), null);
+    });
+
+    it('should return null for a valid ISSUE request with sufficient stock', () => {
+      const req: TransactionRequest = { ...base, type: 'ISSUE', quantity: 30 };
+      assert.strictEqual(validateTransaction(req, 100), null);
+    });
+
+    it('should reject empty itemId', () => {
+      const req = { ...base, itemId: '' };
+      const err = validateTransaction(req, 100);
+      assert.ok(err, 'Expected an error message');
+      assert.match(err!, /itemId/);
+    });
+
+    it('should reject unknown transaction type', () => {
+      // @ts-expect-error: intentionally passing invalid type
+      const req = { ...base, type: 'ADJUST' };
+      const err = validateTransaction(req, 100);
+      assert.ok(err);
+      assert.match(err!, /ISSUE.*RESTOCK/);
+    });
+
+    it('should reject zero quantity', () => {
+      const req = { ...base, quantity: 0 };
+      const err = validateTransaction(req, 100);
+      assert.ok(err);
+      assert.match(err!, /positive integer/);
+    });
+
+    it('should reject negative quantity', () => {
+      const req = { ...base, quantity: -5 };
+      const err = validateTransaction(req, 100);
+      assert.ok(err);
+      assert.match(err!, /positive integer/);
+    });
+
+    it('should reject fractional quantity', () => {
+      const req = { ...base, quantity: 2.5 };
+      const err = validateTransaction(req, 100);
+      assert.ok(err);
+      assert.match(err!, /positive integer/);
+    });
+
+    it('should reject empty performedBy', () => {
+      const req = { ...base, performedBy: '   ' };
+      const err = validateTransaction(req, 100);
+      assert.ok(err);
+      assert.match(err!, /performedBy/);
+    });
+
+    it('should reject ISSUE when quantity exceeds current stock', () => {
+      const req: TransactionRequest = { ...base, type: 'ISSUE', quantity: 50 };
+      const err = validateTransaction(req, 20);
+      assert.ok(err);
+      assert.match(err!, /Insufficient stock/);
+      assert.match(err!, /50/);   // requested
+      assert.match(err!, /20/);   // available
+    });
+
+    it('should allow ISSUE when quantity exactly equals current stock', () => {
+      const req: TransactionRequest = { ...base, type: 'ISSUE', quantity: 20 };
+      assert.strictEqual(validateTransaction(req, 20), null);
+    });
+
+    it('should allow RESTOCK even when current stock is 0', () => {
+      const req: TransactionRequest = { ...base, type: 'RESTOCK', quantity: 100 };
+      assert.strictEqual(validateTransaction(req, 0), null);
+    });
+  });
+
+  // ── applyTransaction ───────────────────────────────────────────────────────
+
+  describe('applyTransaction — balance computation', () => {
+    it('should increment stock on RESTOCK', () => {
+      assert.strictEqual(applyTransaction('RESTOCK', 50, 30), 80);
+    });
+
+    it('should decrement stock on ISSUE', () => {
+      assert.strictEqual(applyTransaction('ISSUE', 100, 25), 75);
+    });
+
+    it('should produce zero balance when issuing exact stock', () => {
+      assert.strictEqual(applyTransaction('ISSUE', 10, 10), 0);
+    });
+
+    it('RESTOCK from zero stock should equal the restocked quantity', () => {
+      assert.strictEqual(applyTransaction('RESTOCK', 0, 200), 200);
+    });
+  });
+
+  // ── buildTransactionRecord ─────────────────────────────────────────────────
+
+  describe('buildTransactionRecord — record construction', () => {
+    const req: TransactionRequest = {
+      itemId: 'item-003',
+      type: 'ISSUE',
+      quantity: 5,
+      performedBy: 'usr-electrician-01',
+      note: 'Emergency wiring repair',
+    };
+
+    it('should produce a record with all required fields populated', () => {
+      const record = buildTransactionRecord(req, 15);
+      assert.strictEqual(record.itemId, 'item-003');
+      assert.strictEqual(record.type, 'ISSUE');
+      assert.strictEqual(record.quantity, 5);
+      assert.strictEqual(record.balanceAfter, 15);
+      assert.strictEqual(record.performedBy, 'usr-electrician-01');
+      assert.strictEqual(record.note, 'Emergency wiring repair');
+      assert.ok(record.id.startsWith('txn-'), 'ID should be prefixed with txn-');
+      assert.ok(record.createdAt, 'createdAt should be set');
+    });
+
+    it('should generate a unique id for each call', () => {
+      const r1 = buildTransactionRecord(req, 10);
+      const r2 = buildTransactionRecord(req, 10);
+      assert.notStrictEqual(r1.id, r2.id);
+    });
+
+    it('should produce an ISO 8601 createdAt timestamp', () => {
+      const record = buildTransactionRecord(req, 10);
+      const parsed = new Date(record.createdAt);
+      assert.ok(!isNaN(parsed.getTime()), 'createdAt should be a valid ISO date');
+    });
+
+    it('should leave note undefined when not provided in request', () => {
+      const reqNoNote: TransactionRequest = {
+        itemId: 'item-001',
+        type: 'RESTOCK',
+        quantity: 20,
+        performedBy: 'usr-storekeeper-01',
+      };
+      const record = buildTransactionRecord(reqNoNote, 70);
+      assert.strictEqual(record.note, undefined);
+    });
+  });
+});

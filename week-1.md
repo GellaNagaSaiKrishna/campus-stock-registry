@@ -4,7 +4,7 @@
 **Group:** Project Group 27 (Module 28)  
 **Reporting Member:** Gella Naga Sai Krishna (*SuperApp Identity, RBAC & Hierarchy Tree*)  
 **Primary Investigator (PI):** Sushobhan Sen (`sushobhan.sen@iitgn.ac.in`)  
-
+**Point of Contact (PoC):** Hemant Yadav (`hemant.yadav@iitgn.ac.in`)  
 **Date of Report:** September 25, 2026  
 
 ---
@@ -20,37 +20,23 @@
   - **Delegation API (`src/app/api/permissions/route.ts`):** Implemented `GET` and `POST` endpoints with query filtering (`moduleId`, `userId`) and strict payload validation for `GRANT` and `REVOKE` operations.
   - **Hierarchy & Permissions Views:** Built the collapsible tree view (`src/app/modules/page.tsx`) and the delegation manager table (`src/app/permissions/page.tsx`).
   - **Automated Test Suite:** Created unit and integration tests across 4 test suites (`tests/auth.test.ts`, `tests/rbac.test.ts`, `tests/modules.test.ts`, `tests/permissions.test.ts`) and configured the native test script in `package.json`.
-
 - **Divyansh Sharma (Inventory Database, Ledger & Alerts):**
-  - *(To be added by Divyansh)*
+  - 
 - **Eshaan Ashish Jaiswal (Frontend Architecture, UI Shell & Views):**
-  - *(To be added by Eshaan)*
+  -
 - **Anvit Aggarwal (Calendar Integration, API Contracts & Testing):**
-  - *(To be added by Anvit)*
-
-### B. Tasks In Progress (Week 2 Sprint: Dynamic Data Binding & Integration)
+  - 
+### B. Tasks In Progress (Week 2 Sprint: Dynamic Data Binding & Transaction Concurrency)
 - **Gella Naga Sai Krishna:**
   - Connecting `src/app/modules/page.tsx` to dynamically consume tree data from `/api/modules` instead of static arrays.
   - Making the "Grant Permission" form on `src/app/permissions/page.tsx` interactive with real `POST` API mutations and live table updates.
   - Validating the MySQL 8.0 Recursive CTE queries against an active MySQL instance.
 - **Divyansh Sharma:**
-  - *(To be added by Divyansh)*
+  - 
 - **Eshaan Ashish Jaiswal:**
-  - *(To be added by Eshaan)*
+  - 
 - **Anvit Aggarwal:**
-  - *(To be added by Anvit)*
-
-### C. Tasks Planned (Week 3 Sprint: System Hardening & Boundary Testing)
-- **Gella Naga Sai Krishna:**
-  - Enforce RBAC permission route guards across all mutation endpoints (rejecting unprivileged callers with HTTP 403).
-  - Implement visual dimming/filtering of unpermitted subtrees in the department hierarchy tree based on caller identity.
-  - Perform live SuperApp SSO token validation with Central Team public keys.
-- **Divyansh Sharma:**
-  - *(To be added by Divyansh)*
-- **Eshaan Ashish Jaiswal:**
-  - *(To be added by Eshaan)*
-- **Anvit Aggarwal:**
-  - *(To be added by Anvit)*
+  - 
 
 ---
 
@@ -72,9 +58,10 @@
 | Team Member | Official Role | Tasks Worked On | Hours Spent |
 | :--- | :--- | :--- | :---: |
 | **Gella Naga Sai Krishna** | SuperApp Identity, RBAC & Hierarchy Tree | Auth identity consumer, RBAC hierarchy engine, module & permission APIs, and test suite implementation | 5-6 hrs |
-| **Divyansh Sharma** | Inventory Database, Ledger & Alerts | *(To be added by Divyansh)* | - |
-| **Eshaan Ashish Jaiswal** | Frontend Architecture, UI Shell & Views | *(To be added by Eshaan)* | - |
-| **Anvit Aggarwal** | Calendar Integration, API Contracts & Testing | *(To be added by Anvit)* | - |
+| **Divyansh Sharma** |  |  |  |
+| **Eshaan Ashish Jaiswal** |  | | s |
+| **Anvit Aggarwal** |  |  |  |
+
 
 ---
 
@@ -86,11 +73,12 @@
   - **Structure & Implementation Stack:** Decided on **React / Next.js (App Router)** with Tailwind CSS for the user interface, backed by **MySQL 8.0 (InnoDB)** using ACID transactions, row-level locks to prevent negative inventory, and Recursive CTEs for permission inheritance.
   - **Way Forward & Boundaries:** Established a decoupled microservice architecture communicating via SuperApp identity headers (`x-user-*`) and REST contracts, executed over a 3-week phased delivery schedule.
 
+
 ---
 
 ## 5. Date of the Current Build
 - **Date of Current Build:** **September 25, 2026**  
-- **Build Status:** Verified production build passing (`next build` / Next.js 14.2.29 — 13/13 static and dynamic routes compiled successfully).
+
 
 ---
 
@@ -146,3 +134,4 @@
 | **DEF-02** | `src/lib/rbac.ts` | **RBAC Stub Always Permitted:** `checkPermission` was hardcoded to return `true` unconditionally, circumventing role enforcement during initial layout prototyping. | Critical | **Closed** | Implemented weight-based hierarchy check (`hasSufficientPrivilege`) with ancestor module traversal and permission cascading. |
 | **DEF-03** | `tests/rbac.test.ts` | **Type Import Syntax Error in Native Runner:** `Permission` was imported as a runtime object in TypeScript, throwing `SyntaxError: The requested module does not provide an export named 'Permission'` under Node 24 `--experimental-strip-types`. | Medium | **Closed** | Converted import to `import type { Permission }`. |
 | **DEF-04** | `src/app/permissions/page.tsx` | **Unwired Delegation Form Submission:** The "Grant" button on the Team & Permissions delegation manager lacks an `onClick` / `onSubmit` event handler. Selecting inputs and clicking "Grant" performs no action and fails to dispatch a `POST` request to `/api/permissions` or update the local table view. | High | **Open (Unresolved — Scheduled Week 2)** | Connect form state with React hooks (`useState`), attach an `onSubmit` handler to dispatch `fetch('/api/permissions', { method: 'POST', ... })`, and append the created privilege record to the table upon HTTP 200 response. |
+
