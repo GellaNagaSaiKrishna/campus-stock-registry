@@ -18,7 +18,7 @@ export default function EmptyState({
 }: EmptyStateProps) {
   return (
     <div
-      className={`flex flex-col items-center justify-center text-center py-12 px-4 ${className}`.trim()}
+      className={`flex flex-col items-center justify-center text-center py-8 px-6 ${className}`.trim()}
     >
       <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-gray-100 text-gray-400 mb-4">
         <svg

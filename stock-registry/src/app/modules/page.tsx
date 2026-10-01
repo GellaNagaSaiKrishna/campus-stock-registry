@@ -63,7 +63,7 @@ function TreeNodeComponent({ node, depth, selectedId, onSelect, defaultExpanded 
     <div>
       <div
         className={[
-          'flex items-center py-1.5 px-2 rounded text-sm transition-colors cursor-pointer',
+          'flex items-center py-1.5 px-2 rounded text-sm transition-colors cursor-pointer min-w-0',
           isSelected
             ? 'bg-blue-50 border border-blue-200'
             : 'hover:bg-gray-50 border border-transparent',
@@ -97,12 +97,12 @@ function TreeNodeComponent({ node, depth, selectedId, onSelect, defaultExpanded 
           </span>
         )}
 
-        <span className="font-medium" style={{ color: 'var(--color-fg)' }}>{node.name}</span>
-        <span className="ml-2 text-xs" style={{ color: 'var(--color-fg-muted)' }}>{node.areaCode}</span>
+        <span className="font-medium min-w-0 flex-1 truncate" style={{ color: 'var(--color-fg)' }}>{node.name}</span>
+        <span className="ml-2 text-xs shrink-0" style={{ color: 'var(--color-fg-muted)' }}>{node.areaCode}</span>
 
         {hasLowStock && (
           <span
-            className="ml-auto text-[10px] font-medium px-1.5 py-0.5 rounded"
+            className="ml-2 shrink-0 text-[10px] font-medium px-1.5 py-0.5 rounded"
             style={{ backgroundColor: 'var(--color-warning-subtle)', color: 'var(--color-warning)' }}
           >
             Low stock
@@ -172,7 +172,7 @@ export default function ModulesPage() {
       </div>
 
       <div
-        className="rounded border max-w-2xl"
+        className="rounded border w-full max-w-2xl"
         style={{ borderColor: 'var(--color-border)', backgroundColor: 'var(--color-surface)' }}
       >
         {loading ? (

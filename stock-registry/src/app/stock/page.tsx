@@ -317,8 +317,8 @@ function StockContent() {
             <select
               value={deptFilter} onChange={(e) => handleDeptChange(e.target.value)}
               aria-label="Filter by department"
-              className="w-full px-2.5 py-1.5 text-xs rounded border bg-white focus:ring-2 focus:ring-blue-500 transition-colors"
-              style={{ borderColor: 'var(--color-border)', color: 'var(--color-fg)' }}
+              className="w-full px-2.5 py-1.5 text-xs rounded border focus:ring-2 focus:ring-blue-500 transition-colors"
+              style={{ borderColor: 'var(--color-border)', color: 'var(--color-fg)', backgroundColor: 'var(--color-surface)' }}
             >
               <option value="all">All departments</option>
               {deptOptions.map((opt) => (
@@ -331,8 +331,8 @@ function StockContent() {
             <select
               value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as StockStatus | 'all')}
               aria-label="Filter by stock status"
-              className="w-full px-2.5 py-1.5 text-xs rounded border bg-white focus:ring-2 focus:ring-blue-500 transition-colors"
-              style={{ borderColor: 'var(--color-border)', color: 'var(--color-fg)' }}
+              className="w-full px-2.5 py-1.5 text-xs rounded border focus:ring-2 focus:ring-blue-500 transition-colors"
+              style={{ borderColor: 'var(--color-border)', color: 'var(--color-fg)', backgroundColor: 'var(--color-surface)' }}
             >
               <option value="all">All stock statuses</option>
               <option value="in-stock">Healthy (In Stock)</option>
@@ -435,15 +435,15 @@ function StockContent() {
                 {sortedItems.map((item) => (
                   <tr key={item.id} className="hover:bg-gray-50/75 transition-colors">
                     <td className="py-2.5 px-4 font-medium" style={{ color: 'var(--color-fg)' }}>
-                      <Link href={`/stock/${item.id}`} className="hover:underline hover:text-blue-600">{item.name}</Link>
+                      <Link href={`/stock/${item.id}`} className="hover:underline hover:text-blue-600 block truncate max-w-[10rem] sm:max-w-[14rem]">{item.name}</Link>
                     </td>
-                    <td className="py-2.5 px-4 font-mono text-[11px]" style={{ color: 'var(--color-fg-muted)' }}>{item.sku}</td>
-                    <td className="py-2.5 px-4" style={{ color: 'var(--color-fg-muted)' }}>{item.department}</td>
-                    <td className="py-2.5 px-4 text-right font-medium" style={{ color: 'var(--color-fg)' }}>{item.currentStock.toLocaleString()}</td>
-                    <td className="py-2.5 px-4 text-right" style={{ color: 'var(--color-fg-muted)' }}>{item.minThreshold.toLocaleString()}</td>
-                    <td className="py-2.5 px-4" style={{ color: 'var(--color-fg-muted)' }}>{item.unit}</td>
-                    <td className="py-2.5 px-4"><StatusBadge status={item.status} /></td>
-                    <td className="py-2.5 px-4 text-right">
+                    <td className="py-2.5 px-4 font-mono text-[11px] whitespace-nowrap" style={{ color: 'var(--color-fg-muted)' }}>{item.sku}</td>
+                    <td className="py-2.5 px-4 max-w-[8rem] truncate" style={{ color: 'var(--color-fg-muted)' }}>{item.department}</td>
+                    <td className="py-2.5 px-4 text-right font-medium whitespace-nowrap" style={{ color: 'var(--color-fg)' }}>{item.currentStock.toLocaleString()}</td>
+                    <td className="py-2.5 px-4 text-right whitespace-nowrap" style={{ color: 'var(--color-fg-muted)' }}>{item.minThreshold.toLocaleString()}</td>
+                    <td className="py-2.5 px-4 whitespace-nowrap" style={{ color: 'var(--color-fg-muted)' }}>{item.unit}</td>
+                    <td className="py-2.5 px-4 whitespace-nowrap"><StatusBadge status={item.status} /></td>
+                    <td className="py-2.5 px-4 text-right whitespace-nowrap">
                       <Link href={`/stock/${item.id}`} className="inline-flex items-center px-2 py-1 rounded text-xs font-medium text-blue-600 hover:bg-blue-50 focus:ring-2 focus:ring-blue-500 transition-colors">
                         Details
                       </Link>
@@ -458,7 +458,7 @@ function StockContent() {
 
       {isAddModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" role="dialog" aria-modal="true" aria-labelledby="modal-add-title">
-          <div className="w-full max-w-md rounded-lg shadow-xl border bg-white p-5 space-y-4" style={{ borderColor: 'var(--color-border)' }}>
+          <div className="w-full max-w-md rounded-lg shadow-xl border p-5 space-y-4" style={{ borderColor: 'var(--color-border)', backgroundColor: 'var(--color-surface)' }}>
             <div className="flex items-center justify-between border-b pb-3" style={{ borderColor: 'var(--color-border)' }}>
               <div>
                 <h3 id="modal-add-title" className="text-base font-semibold" style={{ color: 'var(--color-fg)' }}>Add Inventory Item</h3>
@@ -503,8 +503,8 @@ function StockContent() {
               </div>
               <div>
                 <label className="block font-medium mb-1" style={{ color: 'var(--color-fg)' }}>Department</label>
-                <select className="w-full px-2.5 py-1.5 rounded border bg-white focus:ring-2 focus:ring-blue-500"
-                  style={{ borderColor: 'var(--color-border)' }}>
+                <select className="w-full px-2.5 py-1.5 rounded border focus:ring-2 focus:ring-blue-500"
+                  style={{ borderColor: 'var(--color-border)', color: 'var(--color-fg)', backgroundColor: 'var(--color-surface)' }}>
                   {deptOptions.filter((o) => o.isChild).map((o) => (
                     <option key={o.id} value={o.id}>{o.label.replace(/^— /, '')}</option>
                   ))}
@@ -526,8 +526,8 @@ function StockContent() {
               </div>
               <div className="flex items-center justify-end gap-2 pt-3 border-t" style={{ borderColor: 'var(--color-border)' }}>
                 <button type="button" onClick={() => setIsAddModalOpen(false)}
-                  className="px-3 py-1.5 rounded border text-gray-700 hover:bg-gray-50 focus:ring-2 focus:ring-gray-300 transition-colors"
-                  style={{ borderColor: 'var(--color-border)' }}>
+                  className="px-3 py-1.5 rounded border hover:opacity-80 focus:ring-2 focus:ring-gray-300 transition-colors"
+                  style={{ borderColor: 'var(--color-border)', color: 'var(--color-fg)' }}>
                   Cancel
                 </button>
                 <button type="submit"
