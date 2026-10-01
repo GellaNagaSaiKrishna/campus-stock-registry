@@ -376,12 +376,20 @@ function StockContent() {
       </div>
 
       <div className="rounded border overflow-hidden" style={{ borderColor: 'var(--color-border)', backgroundColor: 'var(--color-surface)' }}>
-        {sortedItems.length === 0 ? (
+        {stockItems.length === 0 ? (
+          <div className="p-8">
+            <EmptyState
+              title="No inventory items available"
+              description="The stock service returned no inventory items. Add items or check back later."
+            />
+          </div>
+        ) : sortedItems.length === 0 ? (
           <div className="p-8">
             <EmptyState
               title="No items found"
-              description="No inventory matches the current search query or filter criteria."
-              actionLabel="Clear all filters" actionHref="/stock"
+              description="No inventory matches the current search or filter criteria."
+              actionLabel="Clear all filters"
+              actionHref="/stock"
             />
           </div>
         ) : (
