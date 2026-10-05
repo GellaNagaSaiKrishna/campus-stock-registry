@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { MOCK_STOCK_ITEMS, MOCK_LEDGER } from '@/lib/mock-data';
+import { RowDataPacket } from 'mysql2';
+import pool from '@/lib/db';
 import {
   validateTransaction,
   applyTransaction,
@@ -23,18 +24,23 @@ export async function GET(
 ) {
   const { itemId } = params;
 
-  // TODO: Real DB Integration (MySQL 8.0 + InnoDB):
-  // SELECT t.id, t.item_id AS itemId, t.type, t.quantity,
-  //        t.balance_before AS balanceBefore, t.balance_after AS balanceAfter,
-  //        t.performed_by AS performedBy, t.reference_id AS referenceId,
-  //        t.notes, t.created_at AS createdAt
-  // FROM stock_transactions t
-  // WHERE t.item_id = ?
-  // ORDER BY t.created_at DESC
-  // LIMIT 100;
+  try {
+    const [history] = await pool.query<RowDataPacket[]>(
+      `SELECT id, item_id AS itemId, type, quantity,
+              balance_before AS balanceBefore, balance_after AS balanceAfter,
+              performed_by AS performedBy, reference_id AS referenceId,
+              notes, created_at AS createdAt
+       FROM stock_transactions
+       WHERE item_id = ?
+       ORDER BY created_at DESC`,
+      [itemId]
+    );
 
-  const history = MOCK_LEDGER.filter((entry) => entry.itemId === itemId);
-  return NextResponse.json(history, { status: 200 });
+    return NextResponse.json(history, { status: 200 });
+  } catch (error) {
+    console.error('Transaction history error:', error);
+    return NextResponse.json({ error: 'Database error' }, { status: 500 });
+  }
 }
 
 /**
@@ -61,48 +67,83 @@ export async function POST(
 ) {
   const { itemId } = params;
 
+  let body: Record<string, unknown>;
   try {
-    const body = await request.json();
+    body = await request.json();
+  } catch {
+    return NextResponse.json(
+      { error: 'Invalid JSON body provided' },
+      { status: 400 }
+    );
+  }
 
-    const req: TransactionRequest = {
-      itemId,
-      type: body.type,
-      quantity: body.quantity,
-      performedBy: body.performedBy ?? 'usr-supervisor-01',
-      referenceId: body.referenceId,
-      notes: body.notes,
-    };
+  const req: TransactionRequest = {
+    itemId,
+    type: body.type as TransactionRequest['type'],
+    quantity: body.quantity as number,
+    performedBy: body.performedBy as string,
+    referenceId: body.referenceId as string | undefined,
+    notes: body.notes as string | undefined,
+  };
 
-    // Find the item (in dev, search mock data)
-    const item = MOCK_STOCK_ITEMS.find((i) => i.id === itemId);
-    if (!item) {
+  const connection = await pool.getConnection();
+  try {
+    await connection.beginTransaction();
+
+    const [rows] = await connection.query<RowDataPacket[]>(
+      'SELECT current_stock AS currentStock FROM stock_items WHERE id = ? FOR UPDATE',
+      [itemId]
+    );
+
+    if (!rows.length) {
+      await connection.rollback();
       return NextResponse.json(
         { error: `Stock item '${itemId}' not found.` },
         { status: 404 }
       );
     }
 
-    // Validate business rules (type, quantity > 0, sufficient stock for ISSUE/SCRAP)
-    const validationError = validateTransaction(req, item.currentStock);
+    const balanceBefore = Number(rows[0].currentStock);
+    const validationError = validateTransaction(req, balanceBefore);
     if (validationError) {
+      await connection.rollback();
       const status = validationError.startsWith('Insufficient') ? 422 : 400;
       return NextResponse.json({ error: validationError }, { status });
     }
 
-    // Compute new balance and mutate mock stock (mirrors the DB UPDATE)
-    const balanceBefore = item.currentStock;
     const balanceAfter = applyTransaction(req.type, balanceBefore, req.quantity);
-    item.currentStock = balanceAfter; // mutate in-memory mock (dev only)
-
-    // Write immutable ledger entry
     const txn = buildTransactionRecord(req, balanceBefore, balanceAfter);
-    MOCK_LEDGER.push(txn);
 
-    return NextResponse.json(txn, { status: 201 });
-  } catch {
-    return NextResponse.json(
-      { error: 'Invalid JSON body provided' },
-      { status: 400 }
+    await connection.query(
+      'UPDATE stock_items SET current_stock = ? WHERE id = ?',
+      [balanceAfter, itemId]
     );
+
+    await connection.query(
+      `INSERT INTO stock_transactions
+        (id, item_id, type, quantity, balance_before, balance_after,
+         performed_by, reference_id, notes)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        txn.id,
+        txn.itemId,
+        txn.type,
+        txn.quantity,
+        txn.balanceBefore,
+        txn.balanceAfter,
+        txn.performedBy,
+        txn.referenceId ?? null,
+        txn.notes ?? null,
+      ]
+    );
+
+    await connection.commit();
+    return NextResponse.json(txn, { status: 201 });
+  } catch (error) {
+    await connection.rollback();
+    console.error('Transaction mutation error:', error);
+    return NextResponse.json({ error: 'Database error' }, { status: 500 });
+  } finally {
+    connection.release();
   }
 }

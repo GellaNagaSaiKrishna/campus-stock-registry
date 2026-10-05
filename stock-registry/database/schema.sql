@@ -86,5 +86,5 @@ CREATE TABLE IF NOT EXISTS stock_transactions (
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_stock_transactions_item FOREIGN KEY (item_id) REFERENCES stock_items(id) ON DELETE RESTRICT,
   INDEX idx_item_created (item_id, created_at),
-  CONSTRAINT chk_quantity CHECK (quantity > 0)
+  CONSTRAINT chk_quantity CHECK (type = 'ADJUST' OR quantity > 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
