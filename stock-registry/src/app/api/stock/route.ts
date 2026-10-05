@@ -39,9 +39,44 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    
-    if (!body.name || !body.sku || !body.moduleId || !body.unit) {
-      return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+
+    if (!body || typeof body !== 'object') {
+      return NextResponse.json({ error: 'Request body must be a JSON object' }, { status: 400 });
+    }
+
+    const requiredStringFields = ['name', 'sku', 'moduleId', 'unit'] as const;
+    for (const field of requiredStringFields) {
+      if (typeof body[field] !== 'string' || !body[field].trim()) {
+        return NextResponse.json(
+          { error: `${field} must be a non-empty string` },
+          { status: 400 }
+        );
+      }
+    }
+
+    const currentStock = body.currentStock ?? 0;
+    const minThreshold = body.minThreshold ?? 0;
+    const unitCost = body.unitCost ?? 0;
+
+    if (!Number.isInteger(currentStock) || currentStock < 0) {
+      return NextResponse.json(
+        { error: 'currentStock must be a non-negative integer' },
+        { status: 400 }
+      );
+    }
+
+    if (!Number.isInteger(minThreshold) || minThreshold < 0) {
+      return NextResponse.json(
+        { error: 'minThreshold must be a non-negative integer' },
+        { status: 400 }
+      );
+    }
+
+    if (typeof unitCost !== 'number' || !Number.isFinite(unitCost) || unitCost < 0) {
+      return NextResponse.json(
+        { error: 'unitCost must be a non-negative number' },
+        { status: 400 }
+      );
     }
 
     const newId = `item-${Date.now()}`;
@@ -51,17 +86,25 @@ export async function POST(request: NextRequest) {
        VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         newId,
-        body.moduleId,
-        body.sku,
-        body.name,
-        body.currentStock || 0,
-        body.minThreshold || 0,
-        body.unit,
-        body.unitCost || 0.0
+        body.moduleId.trim(),
+        body.sku.trim(),
+        body.name.trim(),
+        currentStock,
+        minThreshold,
+        body.unit.trim(),
+        unitCost
       ]
     );
 
-    return NextResponse.json({ success: true, id: newId }, { status: 201 });
+    const [rows] = await pool.query(
+      `SELECT id, name, sku, current_stock AS currentStock,
+              min_threshold AS minThreshold, unit, unit_cost AS unitCost,
+              module_id AS moduleId
+       FROM stock_items WHERE id = ? LIMIT 1`,
+      [newId]
+    );
+
+    return NextResponse.json((rows as object[])[0], { status: 201 });
   } catch (error: any) {
     if (error.code === 'ER_DUP_ENTRY') {
       return NextResponse.json({ error: 'SKU already exists' }, { status: 409 });
