@@ -30,15 +30,37 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
   try {
     const { itemId } = params;
     const body = await request.json();
-    
+
+    if (!body || typeof body !== 'object') {
+      return NextResponse.json({ error: 'Request body must be a JSON object' }, { status: 400 });
+    }
+
     const updates: string[] = [];
     const values: any[] = [];
-    const allowedFields = ['name', 'sku', 'min_threshold', 'unit', 'unit_cost', 'module_id'];
-    
-    for (const field of allowedFields) {
-      if (body[field] !== undefined) {
-        updates.push(`${field} = ?`);
-        values.push(body[field]);
+    const fieldMappings = [
+      { requestField: 'name', column: 'name', validate: (value: unknown) => typeof value === 'string' && value.trim() },
+      { requestField: 'sku', column: 'sku', validate: (value: unknown) => typeof value === 'string' && value.trim() },
+      { requestField: 'moduleId', column: 'module_id', validate: (value: unknown) => typeof value === 'string' && value.trim() },
+      { requestField: 'unit', column: 'unit', validate: (value: unknown) => typeof value === 'string' && value.trim() },
+      { requestField: 'minThreshold', column: 'min_threshold', validate: (value: unknown) => Number.isInteger(value) && (value as number) >= 0 },
+      { requestField: 'unitCost', column: 'unit_cost', validate: (value: unknown) => typeof value === 'number' && Number.isFinite(value) && value >= 0 },
+    ] as const;
+
+    for (const { requestField, column, validate } of fieldMappings) {
+      if (body[requestField] !== undefined) {
+        if (!validate(body[requestField])) {
+          return NextResponse.json(
+            { error: `${requestField} has an invalid value` },
+            { status: 400 }
+          );
+        }
+
+        updates.push(`${column} = ?`);
+        values.push(
+          typeof body[requestField] === 'string'
+            ? body[requestField].trim()
+            : body[requestField]
+        );
       }
     }
 
@@ -49,8 +71,26 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
     values.push(itemId);
     await pool.query(`UPDATE stock_items SET ${updates.join(', ')} WHERE id = ?`, values);
 
-    return NextResponse.json({ success: true, itemId }, { status: 200 });
-  } catch (error) {
+    const [rows] = await pool.query<RowDataPacket[]>(
+      `SELECT id, name, sku, current_stock AS currentStock,
+              min_threshold AS minThreshold, unit, unit_cost AS unitCost,
+              module_id AS moduleId
+       FROM stock_items WHERE id = ? LIMIT 1`,
+      [itemId]
+    );
+
+    if (!rows.length) {
+      return NextResponse.json({ error: 'Stock item not found' }, { status: 404 });
+    }
+
+    return NextResponse.json(rows[0], { status: 200 });
+  } catch (error: any) {
+    if (error.code === 'ER_DUP_ENTRY') {
+      return NextResponse.json({ error: 'SKU already exists' }, { status: 409 });
+    }
+    if (error instanceof SyntaxError) {
+      return NextResponse.json({ error: 'Invalid JSON body provided' }, { status: 400 });
+    }
     return NextResponse.json({ error: 'Database error during update' }, { status: 500 });
   }
 }
