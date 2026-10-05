@@ -13,6 +13,7 @@
 
 ### A. Tasks Completed (Week 1: Scaffolding, Core Models & Foundation)
 - **Gella Naga Sai Krishna (SuperApp Identity, RBAC & Hierarchy Tree):**
+<<<<<<< HEAD
   - *(To be added by Sai Krishna)*
 - **Divyansh Sharma (Inventory Database, Ledger & Alerts):**
   - *(To be added by Divyansh)*
@@ -23,11 +24,31 @@
   - Built the department/module hierarchy view and linked selected module states to filtered stock results.
   - Added UI tokens, responsive spacing, IIT Gandhinagar branding, and neutral enterprise styling for inventory screens.
   - Created presentational add-item and alert interactions consistent with frontend-only implementation boundaries.
+=======
+  - **SuperApp Identity Consumer (`src/lib/auth.ts`):** Implemented identity extraction helper (`extractUserFromHeaders`) supporting SuperApp gateway headers (`x-user-id`, `x-user-email`, `x-user-name`, `x-user-role`) as well as Bearer JWT payload decoding, alongside a development fallback session.
+  - **RBAC Permission Engine (`src/lib/rbac.ts`):** Designed and implemented the permission ranking engine (`ASSIGN` > `EDIT` > `VIEW`) with privilege sufficiency checking (`hasSufficientPrivilege`), module ancestor path resolution (`getAncestorModuleIds`), and downward privilege cascading (`getUserPermissions`, `checkPermission`).
+  - **MySQL 8.0 Recursive CTE Specification:** Formulated and documented the upward recursive CTE query logic traversing `modules` and joining `user_permissions` to resolve effective privileges across campus hierarchy.
+  - **Hierarchy API (`src/app/api/modules/route.ts`):** Implemented `GET` and `POST` handlers returning campus department tree nodes with input validation for module names and area codes.
+  - **Delegation API (`src/app/api/permissions/route.ts`):** Implemented `GET` and `POST` endpoints with query filtering (`moduleId`, `userId`) and strict payload validation for `GRANT` and `REVOKE` operations.
+  - **Hierarchy & Permissions Views:** Built the collapsible tree view (`src/app/modules/page.tsx`) and the delegation manager table (`src/app/permissions/page.tsx`).
+  - **Automated Test Suite:** Created unit and integration tests across 4 test suites (`tests/auth.test.ts`, `tests/rbac.test.ts`, `tests/modules.test.ts`, `tests/permissions.test.ts`) and configured the native test script in `package.json`.
+
+- **Divyansh Sharma (Inventory Database, Ledger & Alerts):**
+  - **Atomic Transaction Engine (`src/app/api/stock/[itemId]/transactions/route.ts`):** Implemented stock mutation endpoints (`RESTOCK`, `ISSUE`, `ADJUST`, `SCRAP`) utilizing MySQL InnoDB row-level locking (`SELECT ... FOR UPDATE`) to prevent concurrency race conditions and negative inventory balances.
+  - **Inventory CRUD Integration (`src/app/api/stock/route.ts`, `src/app/api/stock/[itemId]/route.ts`):** Integrated standard REST routes with the `mysql2` connection pool to persist catalog items, evaluate constraints, handle item deletion validation, and remove legacy mock data payloads.
+  - **Immutable Audit Ledger (`src/app/api/stock/[itemId]/transactions/route.ts`):** Established transaction history tracking by enforcing automatic `stock_transactions` record insertion alongside any successful inventory balance mutation to maintain ACID compliance[cite: 4].
+  - **Alert Engine & Threshold Monitoring (`src/lib/alerts.ts`):** Developed the real-time threshold monitoring query (`evaluateAlerts`) to dynamically classify stock severity (`WARNING`/`CRITICAL`) based on current stock levels versus minimum thresholds, enabling Calendar replenishment dispatches.
+  - **Database Connection Pool (`src/lib/db.ts`):** Configured the global `mysql2/promise` connection pool utilizing environment variables for local development testing against the provided MySQL schema and seeds.
+
+- **Eshaan Ashish Jaiswal (Frontend Architecture, UI Shell & Views):**
+  - *(To be added by Eshaan)*
+>>>>>>> a910e5e58e655285d5a97cab352b0f873c5609ad
 - **Anvit Aggarwal (Calendar Integration, API Contracts & Testing):**
   - *(To be added by Anvit)*
 
 ### B. Tasks In Progress (Week 2 Sprint: Dynamic Data Binding & Integration)
 - **Gella Naga Sai Krishna:**
+<<<<<<< HEAD
   - *(To be added by Sai Krishna)*
 - **Divyansh Sharma:**
   - *(To be added by Divyansh)*
@@ -37,11 +58,21 @@
   - Hardening empty-state, loading-state, and error-state handling for inventory tables and module trees.
   - Refining responsive behavior, visual polish, and consistency across the dashboard, stock registry, and module navigator.
   - Validating the current frontend implementation against build and type checks before integration handoff.
+=======
+  - Connecting `src/app/modules/page.tsx` to dynamically consume tree data from `/api/modules` instead of static arrays.
+  - Making the "Grant Permission" form on `src/app/permissions/page.tsx` interactive with real `POST` API mutations and live table updates.
+  - Validating the MySQL 8.0 Recursive CTE queries against an active MySQL instance.
+- **Divyansh Sharma:**
+  - *(To be added by Divyansh)*
+- **Eshaan Ashish Jaiswal:**
+  - *(To be added by Eshaan)*
+>>>>>>> a910e5e58e655285d5a97cab352b0f873c5609ad
 - **Anvit Aggarwal:**
   - *(To be added by Anvit)*
 
 ### C. Tasks Planned (Week 3 Sprint: System Hardening & Boundary Testing)
 - **Gella Naga Sai Krishna:**
+<<<<<<< HEAD
   - *(To be added by Sai Krishna)*
 - **Divyansh Sharma:**
   - *(To be added by Divyansh)*
@@ -50,6 +81,15 @@
   - Polish integration-ready views for filtered stock lists, actionable low-stock states, and department drill-down behavior.
   - Validate frontend edge cases such as no-data states, failed loads, and stale search/filter states.
   - Finalize the UI handoff package for review by the PoC and cross-module integration team.
+=======
+  - Enforce RBAC permission route guards across all mutation endpoints (rejecting unprivileged callers with HTTP 403).
+  - Implement visual dimming/filtering of unpermitted subtrees in the department hierarchy tree based on caller identity.
+  - Perform live SuperApp SSO token validation with Central Team public keys.
+- **Divyansh Sharma:**
+  - *(To be added by Divyansh)*
+- **Eshaan Ashish Jaiswal:**
+  - *(To be added by Eshaan)*
+>>>>>>> a910e5e58e655285d5a97cab352b0f873c5609ad
 - **Anvit Aggarwal:**
   - *(To be added by Anvit)*
 
@@ -72,9 +112,15 @@
 
 | Team Member | Official Role | Tasks Worked On | Hours Spent |
 | :--- | :--- | :--- | :---: |
+<<<<<<< HEAD
 | **Gella Naga Sai Krishna** | SuperApp Identity, RBAC & Hierarchy Tree | *(To be added by Sai Krishna)* | - |
 | **Divyansh Sharma** | Inventory Database, Ledger & Alerts | *(To be added by Divyansh)* | - |
 | **Eshaan Ashish Jaiswal** | Frontend Architecture, UI Shell & Views | App shell layout, sidebar/top bar, stock registry page, department tree, UI styling, responsive shell setup | 10-11 hrs |
+=======
+| **Gella Naga Sai Krishna** | SuperApp Identity, RBAC & Hierarchy Tree | Auth identity consumer, RBAC hierarchy engine, module & permission APIs, and test suite implementation | 5-6 hrs |
+| **Divyansh Sharma** | Inventory Database, Ledger & Alerts | *(To be added by Divyansh)* | - |
+| **Eshaan Ashish Jaiswal** | Frontend Architecture, UI Shell & Views | *(To be added by Eshaan)* | - |
+>>>>>>> a910e5e58e655285d5a97cab352b0f873c5609ad
 | **Anvit Aggarwal** | Calendar Integration, API Contracts & Testing | *(To be added by Anvit)* | - |
 
 ---
