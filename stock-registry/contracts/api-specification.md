@@ -17,15 +17,10 @@
 * **Content-Type:** `application/json` (UTF-8 encoding) for all request and response bodies.
 * **Date-Time Format:** ISO 8601 extended format (`YYYY-MM-DDTHH:mm:ss.sssZ`).
 
-### 1.2 Authentication & Gateway Headers
-In accordance with SuperApp specifications, this module does not issue custom authentication tokens. It acts as a trusted microservice behind the SuperApp Reverse Proxy Gateway and reads pre-validated user identity headers:
+### 1.2 Authentication & Authorization Boundary
+Authentication is provided by the SuperApp gateway. The exact credentials, headers, claims, token validation procedure, and authorization context are defined by the SuperApp security contract and are not duplicated here.
 
-| Header Name | Type | Description | Example |
-| :--- | :--- | :--- | :--- |
-| `x-user-id` | `string` | Unique identifier of the authenticated user | `usr-civil-sup-01` |
-| `x-user-name` | `string` | Display name of the user | `Ramesh Kumar` |
-| `x-user-role` | `string` | Functional role or department affiliation | `Civil Supervisor` |
-| `x-user-email`| `string` | Institute email address | `ramesh@iitgn.ac.in` |
+The Stock Registry consumes the authenticated identity and authorization context supplied by the gateway. Requests without valid upstream authentication are rejected according to the SuperApp integration agreement. The module remains responsible for applying the authorization decision to its own resources and operations, unless the SuperApp contract explicitly delegates that decision to the gateway.
 
 ### 1.3 Standard Error Response Structure
 All error responses return a standardized JSON envelope:
@@ -329,61 +324,22 @@ Grants or revokes a privilege for a user over a department subtree.
 
 ---
 
-## 3. Outbound REST Contracts (Stock Registry ──► Central Services)
+## 3. External Service Dependencies
 
-### 3.1 Central Campus Calendar Event Dispatch
+### 3.1 Central Campus Calendar Service
 
-When stock drops below threshold or an asset is due for periodic maintenance, our module dispatches an outbound event creation request to the **Central SuperApp Calendar Service**.
+When stock drops below threshold or an asset is due for periodic maintenance, the Stock Registry may request event creation from the Central Campus Calendar Service.
 
-* **Target Endpoint:** `POST {CENTRAL_CALENDAR_API_URL}/events`
-* **Headers:**
-  * `Authorization`: `Bearer {CENTRAL_CALENDAR_API_KEY}`
-  * `Content-Type`: `application/json`
+The Calendar Service contract is the source of truth for the target endpoint, authentication method, request and response schemas, supported recurrence values, event identifiers, retry behavior, and idempotency rules. Those details are intentionally not duplicated in this document because they are owned and versioned by the SuperApp or Central Calendar team.
 
-* **Outbound JSON Schema:**
-  ```json
-  {
-    "title": "Low Stock Replenishment: Portland Cement",
-    "targetDate": "2026-10-12",
-    "recurrence": "NONE",
-    "created_by": "stock-registry-module",
-    "event_id": "EVT-STK-CEM-1728153000",
-    "metadata": {
-      "itemId": "item-001",
-      "moduleId": "mod-masonry",
-      "severity": "WARNING",
-      "currentStock": 45,
-      "reorderQuantity": 50,
-      "source": "stock-registry-alert"
-    }
-  }
-  ```
+The Stock Registry integration must:
 
-* **Asset Maintenance Example (Recurring):**
-  ```json
-  {
-    "title": "Quarterly Maintenance: Honda Lawn Mower (HRX217)",
-    "targetDate": "2026-11-15",
-    "recurrence": "QUARTERLY",
-    "created_by": "stock-registry-module",
-    "event_id": "EVT-AST-MOW-001",
-    "metadata": {
-      "assetId": "ast-mower-01",
-      "assetTag": "LAND-MOW-001",
-      "serviceIntervalDays": 90,
-      "source": "asset-maintenance-schedule"
-    }
-  }
-  ```
+* Use the currently approved version of the Calendar Service contract.
+* Translate low-stock and maintenance events into that contract's request format.
+* Persist any local scheduling state and returned central event identifier required by the integration.
+* Define local behavior for timeouts, non-success responses, and unavailable calendar service in the implementation plan.
 
-* **Expected SuperApp Response (`201 Created`):**
-  ```json
-  {
-    "success": true,
-    "centralEventId": "central-cal-evt-884920",
-    "status": "SCHEDULED"
-  }
-  ```
+**Integration status:** Pending confirmation of the authoritative SuperApp Calendar Service contract.
 
 ---
 
@@ -391,6 +347,6 @@ When stock drops below threshold or an asset is due for periodic maintenance, ou
 
 - [x] Consumable vs. Asset models separated in accordance with POC feedback.
 - [x] Negative inventory protection enforced with HTTP 422 standard.
-- [x] SuperApp gateway headers (`x-user-*`) defined as the sole authentication mechanism.
-- [x] Single central calendar outbound contract aligned with Central Team lead specifications (`created_by`, `event_id`).
+- [ ] SuperApp authentication and authorization boundary confirmed against the authoritative security contract.
+- [ ] Central Calendar Service integration aligned with its authoritative outbound contract.
 - [x] Verified build compatibility against Next.js 14 App Router and MySQL 8.0 schema.
