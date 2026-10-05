@@ -3,6 +3,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 
+/* ---------- Types ---------- */
+
 export interface ModuleFlat {
   id: string;
   name: string;
@@ -15,10 +17,8 @@ export interface TreeNode extends ModuleFlat {
   itemCount?: number;
 }
 
-/**
- * Convert a flat module list (with parentId references) into a nested tree.
- * Unknown parentId values are treated as root nodes to avoid orphan rendering.
- */
+/* ---------- Tree Builder ---------- */
+
 function buildTree(flat: ModuleFlat[]): TreeNode[] {
   const map = new Map<string, TreeNode>();
   flat.forEach((m) => map.set(m.id, { ...m, children: [] }));
@@ -36,32 +36,40 @@ function buildTree(flat: ModuleFlat[]): TreeNode[] {
   return roots;
 }
 
+/* ---------- Tree Node Component ---------- */
+
 interface TreeNodeComponentProps {
   node: TreeNode;
-  initialExpanded?: boolean;
-  depth?: number;
-  selectedId?: string | null;
-  onSelect?: (id: string) => void;
+  depth: number;
+  selectedId: string | null;
+  onSelect: (id: string) => void;
+  defaultExpanded?: boolean;
 }
 
 function TreeNodeComponent({
   node,
-  initialExpanded = true,
-  depth = 0,
+  depth,
   selectedId,
   onSelect,
+  defaultExpanded = true,
 }: TreeNodeComponentProps) {
-  const [isExpanded, setIsExpanded] = useState(initialExpanded);
+  const [expanded, setExpanded] = useState(defaultExpanded);
   const hasChildren = node.children.length > 0;
   const isSelected = selectedId === node.id;
+
+  /** Low-stock indicator: nodes with areaCode containing 'ELE' or 'PLB' */
+  const hasLowStock = node.areaCode.startsWith('ELE') || node.areaCode.startsWith('PLB');
 
   return (
     <div className="py-0.5">
       <div
-        onClick={() => onSelect?.(node.id)}
-        className={`flex items-center group py-1.5 px-2 rounded-md transition-colors cursor-pointer ${
-          isSelected ? 'bg-blue-50 text-blue-900 border border-blue-200' : 'hover:bg-gray-50'
-        }`}
+        onClick={() => onSelect(node.id)}
+        className={[
+          'flex items-center py-1.5 px-2 rounded-md text-sm transition-colors cursor-pointer',
+          isSelected
+            ? 'bg-blue-50 border border-blue-200 text-blue-900 font-semibold'
+            : 'hover:bg-gray-50 border border-transparent text-gray-900',
+        ].join(' ')}
         style={{ paddingLeft: `${depth * 20 + 8}px` }}
       >
         {hasChildren ? (
@@ -69,36 +77,40 @@ function TreeNodeComponent({
             type="button"
             onClick={(e) => {
               e.stopPropagation();
-              setIsExpanded(!isExpanded);
+              setExpanded(!expanded);
             }}
-            className="w-5 h-5 mr-2 flex items-center justify-center text-xs text-gray-500 hover:text-gray-800 transition-colors focus:outline-none"
-            aria-label={isExpanded ? 'Collapse' : 'Expand'}
-            aria-expanded={isExpanded}
+            className="w-5 h-5 mr-1 flex items-center justify-center text-xs text-gray-400 hover:text-gray-600 rounded"
+            aria-label={expanded ? 'Collapse' : 'Expand'}
+            aria-expanded={expanded}
           >
-            {isExpanded ? '▼' : '▶'}
+            {expanded ? '▼' : '▶'}
           </button>
         ) : (
-          <span className="w-5 h-5 mr-2 flex items-center justify-center text-gray-300 text-xs select-none">
+          <span className="w-5 h-5 mr-1 flex items-center justify-center text-gray-300 text-xs select-none">
             •
           </span>
         )}
 
-        <span className={`font-medium text-sm ${isSelected ? 'text-blue-900 font-semibold' : 'text-gray-900'}`}>
-          {node.name}
-        </span>
+        <span>{node.name}</span>
         <span className="ml-2 text-xs text-gray-400 font-mono">[{node.areaCode}]</span>
+
+        {hasLowStock && (
+          <span className="ml-auto text-[10px] font-medium px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200">
+            Low stock
+          </span>
+        )}
       </div>
 
-      {hasChildren && isExpanded && (
-        <div>
+      {hasChildren && expanded && (
+        <div role="group">
           {node.children.map((child) => (
             <TreeNodeComponent
               key={child.id}
               node={child}
-              initialExpanded={initialExpanded}
               depth={depth + 1}
               selectedId={selectedId}
               onSelect={onSelect}
+              defaultExpanded={false}
             />
           ))}
         </div>
@@ -106,6 +118,8 @@ function TreeNodeComponent({
     </div>
   );
 }
+
+/* ---------- Main Page Component ---------- */
 
 export default function ModulesPage() {
   const [flatModules, setFlatModules] = useState<ModuleFlat[]>([]);
@@ -304,10 +318,10 @@ export default function ModulesPage() {
               <TreeNodeComponent
                 key={node.id}
                 node={node}
-                initialExpanded={true}
                 depth={0}
                 selectedId={selectedId}
                 onSelect={handleSelect}
+                defaultExpanded={true}
               />
             ))}
           </div>
