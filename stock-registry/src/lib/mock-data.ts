@@ -104,11 +104,13 @@ export const MOCK_STOCK_ITEMS: StockItem[] = [
 export interface LedgerEntry {
   id: string;
   itemId: string;
-  type: 'ISSUE' | 'RESTOCK';
+  type: 'ISSUE' | 'RESTOCK' | 'ADJUST' | 'SCRAP';
   quantity: number;
+  balanceBefore: number;
   balanceAfter: number;
   performedBy: string;
-  note?: string;
+  referenceId?: string;
+  notes?: string;
   createdAt: string;
 }
 

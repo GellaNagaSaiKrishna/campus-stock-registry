@@ -19,17 +19,19 @@
  *   COMMIT;
  */
 
-export type TransactionType = 'ISSUE' | 'RESTOCK';
+export type TransactionType = 'ISSUE' | 'RESTOCK' | 'ADJUST' | 'SCRAP';
 
 export interface StockTransaction {
   id: string;
   itemId: string;
   type: TransactionType;
   quantity: number;
+  balanceBefore: number;
   /** Stock level after this transaction was applied */
   balanceAfter: number;
   performedBy: string;
-  note?: string;
+  referenceId?: string;
+  notes?: string;
   createdAt: string;
 }
 
@@ -38,7 +40,8 @@ export interface TransactionRequest {
   type: TransactionType;
   quantity: number;
   performedBy: string;
-  note?: string;
+  referenceId?: string;
+  notes?: string;
 }
 
 /**
@@ -56,23 +59,25 @@ export function validateTransaction(
     return 'itemId is required.';
   }
 
-  if (req.type !== 'ISSUE' && req.type !== 'RESTOCK') {
-    return "type must be 'ISSUE' or 'RESTOCK'.";
+  if (!['ISSUE', 'RESTOCK', 'ADJUST', 'SCRAP'].includes(req.type)) {
+    return "type must be one of 'RESTOCK', 'ISSUE', 'ADJUST', or 'SCRAP'.";
   }
 
   if (
     typeof req.quantity !== 'number' ||
     !Number.isInteger(req.quantity) ||
-    req.quantity <= 0
+    (req.type === 'ADJUST' ? req.quantity < 0 : req.quantity <= 0)
   ) {
-    return 'quantity must be a positive integer.';
+    return req.type === 'ADJUST'
+      ? 'quantity must be a non-negative integer for ADJUST.'
+      : 'quantity must be a positive integer.';
   }
 
   if (!req.performedBy || typeof req.performedBy !== 'string' || !req.performedBy.trim()) {
     return 'performedBy is required.';
   }
 
-  if (req.type === 'ISSUE' && req.quantity > currentStock) {
+  if ((req.type === 'ISSUE' || req.type === 'SCRAP') && req.quantity > currentStock) {
     return `Insufficient stock: requested ${req.quantity}, available ${currentStock}.`;
   }
 
@@ -83,7 +88,7 @@ export function validateTransaction(
  * Apply a validated transaction to an existing stock quantity and return
  * the resulting balance.
  *
- * @param type - 'ISSUE' (decrement) or 'RESTOCK' (increment)
+ * @param type - The transaction type determining how the balance changes
  * @param currentStock - Current on-hand quantity before the transaction
  * @param quantity - Quantity to apply
  * @returns New stock balance after the transaction
@@ -93,10 +98,15 @@ export function applyTransaction(
   currentStock: number,
   quantity: number
 ): number {
-  if (type === 'ISSUE') {
-    return currentStock - quantity;
+  switch (type) {
+    case 'RESTOCK':
+      return currentStock + quantity;
+    case 'ISSUE':
+    case 'SCRAP':
+      return currentStock - quantity;
+    case 'ADJUST':
+      return quantity;
   }
-  return currentStock + quantity;
 }
 
 /**
@@ -104,6 +114,7 @@ export function applyTransaction(
  */
 export function buildTransactionRecord(
   req: TransactionRequest,
+  balanceBefore: number,
   balanceAfter: number
 ): StockTransaction {
   return {
@@ -111,9 +122,11 @@ export function buildTransactionRecord(
     itemId: req.itemId,
     type: req.type,
     quantity: req.quantity,
+    balanceBefore,
     balanceAfter,
     performedBy: req.performedBy,
-    note: req.note,
+    referenceId: req.referenceId,
+    notes: req.notes,
     createdAt: new Date().toISOString(),
   };
 }

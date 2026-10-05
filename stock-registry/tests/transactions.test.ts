@@ -35,11 +35,27 @@ describe('Stock Transaction Ledger (transactions.ts)', () => {
     });
 
     it('should reject unknown transaction type', () => {
-      // @ts-expect-error: intentionally passing invalid type
-      const req = { ...base, type: 'ADJUST' };
+      const req = { ...base, type: 'INVALID' } as unknown as TransactionRequest;
       const err = validateTransaction(req, 100);
       assert.ok(err);
-      assert.match(err!, /ISSUE.*RESTOCK/);
+      assert.match(err!, /RESTOCK.*ISSUE.*ADJUST.*SCRAP/);
+    });
+
+    it('should allow ADJUST to set stock to zero', () => {
+      const req: TransactionRequest = { ...base, type: 'ADJUST', quantity: 0 };
+      assert.strictEqual(validateTransaction(req, 100), null);
+    });
+
+    it('should allow SCRAP when quantity does not exceed current stock', () => {
+      const req: TransactionRequest = { ...base, type: 'SCRAP', quantity: 10 };
+      assert.strictEqual(validateTransaction(req, 20), null);
+    });
+
+    it('should reject SCRAP when quantity exceeds current stock', () => {
+      const req: TransactionRequest = { ...base, type: 'SCRAP', quantity: 21 };
+      const err = validateTransaction(req, 20);
+      assert.ok(err);
+      assert.match(err!, /Insufficient stock/);
     });
 
     it('should reject zero quantity', () => {
@@ -101,6 +117,14 @@ describe('Stock Transaction Ledger (transactions.ts)', () => {
       assert.strictEqual(applyTransaction('ISSUE', 100, 25), 75);
     });
 
+    it('should decrement stock on SCRAP', () => {
+      assert.strictEqual(applyTransaction('SCRAP', 100, 25), 75);
+    });
+
+    it('should set stock to the counted balance on ADJUST', () => {
+      assert.strictEqual(applyTransaction('ADJUST', 100, 47), 47);
+    });
+
     it('should produce zero balance when issuing exact stock', () => {
       assert.strictEqual(applyTransaction('ISSUE', 10, 10), 0);
     });
@@ -118,42 +142,45 @@ describe('Stock Transaction Ledger (transactions.ts)', () => {
       type: 'ISSUE',
       quantity: 5,
       performedBy: 'usr-electrician-01',
-      note: 'Emergency wiring repair',
+      referenceId: 'WO-ELE-2026-01',
+      notes: 'Emergency wiring repair',
     };
 
     it('should produce a record with all required fields populated', () => {
-      const record = buildTransactionRecord(req, 15);
+      const record = buildTransactionRecord(req, 20, 15);
       assert.strictEqual(record.itemId, 'item-003');
       assert.strictEqual(record.type, 'ISSUE');
       assert.strictEqual(record.quantity, 5);
+      assert.strictEqual(record.balanceBefore, 20);
       assert.strictEqual(record.balanceAfter, 15);
       assert.strictEqual(record.performedBy, 'usr-electrician-01');
-      assert.strictEqual(record.note, 'Emergency wiring repair');
+      assert.strictEqual(record.referenceId, 'WO-ELE-2026-01');
+      assert.strictEqual(record.notes, 'Emergency wiring repair');
       assert.ok(record.id.startsWith('txn-'), 'ID should be prefixed with txn-');
       assert.ok(record.createdAt, 'createdAt should be set');
     });
 
     it('should generate a unique id for each call', () => {
-      const r1 = buildTransactionRecord(req, 10);
-      const r2 = buildTransactionRecord(req, 10);
+      const r1 = buildTransactionRecord(req, 20, 10);
+      const r2 = buildTransactionRecord(req, 20, 10);
       assert.notStrictEqual(r1.id, r2.id);
     });
 
     it('should produce an ISO 8601 createdAt timestamp', () => {
-      const record = buildTransactionRecord(req, 10);
+      const record = buildTransactionRecord(req, 20, 10);
       const parsed = new Date(record.createdAt);
       assert.ok(!isNaN(parsed.getTime()), 'createdAt should be a valid ISO date');
     });
 
     it('should leave note undefined when not provided in request', () => {
-      const reqNoNote: TransactionRequest = {
+      const reqNoNotes: TransactionRequest = {
         itemId: 'item-001',
         type: 'RESTOCK',
         quantity: 20,
         performedBy: 'usr-storekeeper-01',
       };
-      const record = buildTransactionRecord(reqNoNote, 70);
-      assert.strictEqual(record.note, undefined);
+      const record = buildTransactionRecord(reqNoNotes, 50, 70);
+      assert.strictEqual(record.notes, undefined);
     });
   });
 });

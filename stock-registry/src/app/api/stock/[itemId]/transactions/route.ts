@@ -25,8 +25,9 @@ export async function GET(
 
   // TODO: Real DB Integration (MySQL 8.0 + InnoDB):
   // SELECT t.id, t.item_id AS itemId, t.type, t.quantity,
-  //        t.balance_after AS balanceAfter, t.performed_by AS performedBy,
-  //        t.note, t.created_at AS createdAt
+  //        t.balance_before AS balanceBefore, t.balance_after AS balanceAfter,
+  //        t.performed_by AS performedBy, t.reference_id AS referenceId,
+  //        t.notes, t.created_at AS createdAt
   // FROM stock_transactions t
   // WHERE t.item_id = ?
   // ORDER BY t.created_at DESC
@@ -40,7 +41,7 @@ export async function GET(
  * POST /api/stock/[itemId]/transactions
  * Records an ISSUE, RESTOCK, ADJUST, or SCRAP transaction against the given stock item.
  *
- * Body: { type: 'ISSUE'|'RESTOCK'|'ADJUST'|'SCRAP', quantity: number, performedBy?: string, note?: string }
+ * Body: { type: 'ISSUE'|'RESTOCK'|'ADJUST'|'SCRAP', quantity: number, performedBy?: string, referenceId?: string, notes?: string }
  *
  * Negative-inventory guard: ISSUE and SCRAP requests are rejected with HTTP 422 when
  * quantity exceeds the item's current stock.
@@ -68,7 +69,8 @@ export async function POST(
       type: body.type,
       quantity: body.quantity,
       performedBy: body.performedBy ?? 'usr-supervisor-01',
-      note: body.note || body.notes,
+      referenceId: body.referenceId,
+      notes: body.notes,
     };
 
     // Find the item (in dev, search mock data)
@@ -88,21 +90,13 @@ export async function POST(
     }
 
     // Compute new balance and mutate mock stock (mirrors the DB UPDATE)
-    const balanceAfter = applyTransaction(req.type, item.currentStock, req.quantity);
+    const balanceBefore = item.currentStock;
+    const balanceAfter = applyTransaction(req.type, balanceBefore, req.quantity);
     item.currentStock = balanceAfter; // mutate in-memory mock (dev only)
 
     // Write immutable ledger entry
-    const txn = buildTransactionRecord(req, balanceAfter);
-    MOCK_LEDGER.push({
-      id: txn.id,
-      itemId: txn.itemId,
-      type: txn.type,
-      quantity: txn.quantity,
-      balanceAfter: txn.balanceAfter,
-      performedBy: txn.performedBy,
-      note: txn.note,
-      createdAt: txn.createdAt,
-    });
+    const txn = buildTransactionRecord(req, balanceBefore, balanceAfter);
+    MOCK_LEDGER.push(txn);
 
     return NextResponse.json(txn, { status: 201 });
   } catch {
