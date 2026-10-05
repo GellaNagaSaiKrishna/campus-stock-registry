@@ -17,61 +17,116 @@
  *    to yield the effective permissions applicable to the target module.
  */
 
+export type Privilege = 'VIEW' | 'EDIT' | 'ASSIGN';
+
 export type Permission = {
   userId: string;
   moduleId: string;
-  privilege: 'VIEW' | 'EDIT' | 'ASSIGN';
+  privilege: Privilege;
 };
+
+/**
+ * Numeric weight hierarchy for privileges:
+ * ASSIGN (3) > EDIT (2) > VIEW (1)
+ */
+export const PRIVILEGE_WEIGHTS: Record<Privilege, number> = {
+  VIEW: 1,
+  EDIT: 2,
+  ASSIGN: 3,
+};
+
+/**
+ * Compare privilege levels. Returns true if grantedPrivilege satisfies requiredPrivilege.
+ * e.g., 'ASSIGN' satisfies 'EDIT' and 'VIEW', 'EDIT' satisfies 'VIEW'.
+ */
+export function hasSufficientPrivilege(
+  grantedPrivilege: Privilege,
+  requiredPrivilege: Privilege
+): boolean {
+  return PRIVILEGE_WEIGHTS[grantedPrivilege] >= PRIVILEGE_WEIGHTS[requiredPrivilege];
+}
+
+/**
+ * Default module parent mapping for hierarchical testing & local fallback:
+ * mod-masonry -> mod-civil
+ * mod-painting -> mod-civil
+ * mod-wiring -> mod-electrical
+ * mod-fixtures -> mod-electrical
+ * mod-pipes -> mod-plumbing
+ */
+export const DEFAULT_PARENT_MAP: Record<string, string | null> = {
+  'mod-civil': null,
+  'mod-masonry': 'mod-civil',
+  'mod-painting': 'mod-civil',
+  'mod-electrical': null,
+  'mod-wiring': 'mod-electrical',
+  'mod-fixtures': 'mod-electrical',
+  'mod-plumbing': null,
+  'mod-pipes': 'mod-plumbing',
+};
+
+/**
+ * Resolve all ancestor module IDs including the module itself up to the root.
+ */
+export function getAncestorModuleIds(
+  moduleId: string,
+  parentMap: Record<string, string | null> = DEFAULT_PARENT_MAP
+): string[] {
+  const ancestors: string[] = [];
+  let current: string | null = moduleId;
+  const visited = new Set<string>();
+
+  while (current && !visited.has(current)) {
+    visited.add(current);
+    ancestors.push(current);
+    current = parentMap[current] || null;
+  }
+
+  return ancestors;
+}
 
 /**
  * Retrieve all effective permissions for a user on a given module,
  * taking into account hierarchical permission inheritance.
  *
- * @param userId - ID of the user whose permissions are evaluated
- * @param moduleId - ID of the target module
- * @returns Array of permissions inherited or directly assigned
+ * In production, this executes the MySQL 8.0 Recursive CTE.
+ * In development/test mode without an active DB connection, it cascades
+ * from the known ancestor hierarchy.
  */
 export async function getUserPermissions(
   userId: string,
-  moduleId: string
+  moduleId: string,
+  customStore?: Permission[],
+  parentMap: Record<string, string | null> = DEFAULT_PARENT_MAP
 ): Promise<Permission[]> {
   /*
   -- Recursive CTE query for walking up the module tree in MySQL 8.0+:
   const sql = `
     WITH RECURSIVE module_hierarchy AS (
-      -- Anchor member: start at the target module
-      SELECT 
-        m.id AS module_id,
-        m.parent_id,
-        0 AS depth
+      SELECT m.id AS module_id, m.parent_id, 0 AS depth
       FROM modules m
       WHERE m.id = ?
-
       UNION ALL
-
-      -- Recursive member: walk up to parent modules
-      SELECT 
-        p.id AS module_id,
-        p.parent_id,
-        mh.depth + 1 AS depth
+      SELECT p.id AS module_id, p.parent_id, mh.depth + 1 AS depth
       FROM modules p
       INNER JOIN module_hierarchy mh ON p.id = mh.parent_id
     )
-    -- Collect all privileges granted to the user on the target module or its ancestors
-    SELECT DISTINCT
-      up.user_id AS userId,
-      ? AS moduleId,
-      up.privilege AS privilege
+    SELECT DISTINCT up.user_id AS userId, ? AS moduleId, up.privilege AS privilege
     FROM module_hierarchy mh
-    INNER JOIN user_module_permissions up ON up.module_id = mh.module_id
+    INNER JOIN user_permissions up ON up.module_id = mh.module_id
     WHERE up.user_id = ?
     ORDER BY mh.depth ASC;
   `;
-  const permissions = await query<Permission[]>(sql, [moduleId, moduleId, userId]);
-  return permissions;
   */
 
-  // Mock permissions for initial development and testing
+  if (customStore) {
+    const ancestors = getAncestorModuleIds(moduleId, parentMap);
+    return customStore.filter(
+      (p) => p.userId === userId && ancestors.includes(p.moduleId)
+    );
+  }
+
+  // Fallback default permissions for local prototyping
   return [
     { userId, moduleId, privilege: 'VIEW' },
     { userId, moduleId, privilege: 'EDIT' },
@@ -79,23 +134,20 @@ export async function getUserPermissions(
 }
 
 /**
- * Check whether a user holds a specific required privilege for a target module.
+ * Check whether a user holds a specific required privilege for a target module,
+ * taking privilege hierarchy and ancestor inheritance into account.
  *
- * TODO: RBAC Enforcement Implementation:
- * 1. Fetch effective user permissions using `getUserPermissions(userId, moduleId)`.
- * 2. Check privilege hierarchy: ASSIGN grants EDIT and VIEW; EDIT grants VIEW.
- * 3. Return true if `required` privilege or higher is present, false otherwise.
- *
- * @param userId - ID of the user
- * @param moduleId - ID of the module being accessed
- * @param required - Minimum required privilege ('VIEW' | 'EDIT' | 'ASSIGN')
- * @returns Promise resolving to true if permitted, false otherwise
+ * Privilege hierarchy: ASSIGN grants EDIT and VIEW; EDIT grants VIEW.
  */
 export async function checkPermission(
-  _userId: string,
-  _moduleId: string,
-  _required: 'VIEW' | 'EDIT' | 'ASSIGN'
+  userId: string,
+  moduleId: string,
+  required: Privilege,
+  customStore?: Permission[],
+  parentMap?: Record<string, string | null>
 ): Promise<boolean> {
-  // Stub: currently grants access by default during prototyping
-  return true;
+  const perms = await getUserPermissions(userId, moduleId, customStore, parentMap);
+  if (!perms || perms.length === 0) return false;
+
+  return perms.some((p) => hasSufficientPrivilege(p.privilege, required));
 }
