@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { MOCK_STOCK_ITEMS } from '@/lib/mock-data';
-import { computeAlerts } from '@/lib/alerts';
+import { RowDataPacket } from 'mysql2';
+import pool from '@/lib/db';
 
 /**
  * GET /api/alerts
@@ -27,9 +27,40 @@ import { computeAlerts } from '@/lib/alerts';
  *     i.current_stock ASC;
  */
 export async function GET(request: NextRequest) {
-  const { searchParams } = new URL(request.url);
-  const moduleId = searchParams.get('moduleId') ?? undefined;
+  try {
+    const { searchParams } = new URL(request.url);
+    const moduleId = searchParams.get('moduleId');
+    const params: string[] = [];
 
-  const alerts = computeAlerts(MOCK_STOCK_ITEMS, moduleId);
-  return NextResponse.json(alerts, { status: 200 });
+    let sql = `
+      SELECT
+        i.id AS itemId,
+        i.name AS itemName,
+        i.current_stock AS currentStock,
+        i.min_threshold AS minThreshold,
+        CASE
+          WHEN i.current_stock <= 0 THEN 'CRITICAL'
+          ELSE 'WARNING'
+        END AS severity
+      FROM stock_items i
+      WHERE i.current_stock <= i.min_threshold
+    `;
+
+    if (moduleId) {
+      sql += ' AND i.module_id = ?';
+      params.push(moduleId);
+    }
+
+    sql += `
+      ORDER BY
+        CASE WHEN i.current_stock <= 0 THEN 0 ELSE 1 END,
+        i.current_stock ASC
+    `;
+
+    const [alerts] = await pool.query<RowDataPacket[]>(sql, params);
+    return NextResponse.json(alerts, { status: 200 });
+  } catch (error) {
+    console.error('Alert query error:', error);
+    return NextResponse.json({ error: 'Database error' }, { status: 500 });
+  }
 }
