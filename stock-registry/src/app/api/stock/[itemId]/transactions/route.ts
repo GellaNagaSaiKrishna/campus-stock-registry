@@ -1,26 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
-
-export type TransactionType = 'RESTOCK' | 'ISSUE' | 'ADJUST' | 'SCRAP';
-
-export interface StockTransactionInput {
-  type: TransactionType;
-  quantity: number;
-  referenceId?: string;
-  notes?: string;
-}
-
-export interface StockTransactionRecord {
-  id: string;
-  itemId: string;
-  type: TransactionType;
-  quantity: number;
-  balanceBefore: number;
-  balanceAfter: number;
-  performedBy: string;
-  referenceId?: string;
-  notes?: string;
-  createdAt: string;
-}
+import { RowDataPacket } from 'mysql2';
+import pool from '@/lib/db';
+import {
+  validateTransaction,
+  applyTransaction,
+  buildTransactionRecord,
+} from '@/lib/transactions';
+import type { TransactionRequest } from '@/lib/transactions';
 
 interface RouteContext {
   params: {
@@ -29,10 +15,51 @@ interface RouteContext {
 }
 
 /**
+ * GET /api/stock/[itemId]/transactions
+ * Returns the ledger history for a specific stock item.
+ */
+export async function GET(
+  _request: NextRequest,
+  { params }: RouteContext
+) {
+  const { itemId } = params;
+
+  try {
+    const [history] = await pool.query<RowDataPacket[]>(
+      `SELECT id, item_id AS itemId, type, quantity,
+              balance_before AS balanceBefore, balance_after AS balanceAfter,
+              performed_by AS performedBy, reference_id AS referenceId,
+              notes, created_at AS createdAt
+       FROM stock_transactions
+       WHERE item_id = ?
+       ORDER BY created_at DESC`,
+      [itemId]
+    );
+
+    return NextResponse.json(history, { status: 200 });
+  } catch (error) {
+    console.error('Transaction history error:', error);
+    return NextResponse.json({ error: 'Database error' }, { status: 500 });
+  }
+}
+
+/**
  * POST /api/stock/[itemId]/transactions
- * Reads body: { type: 'RESTOCK'|'ISSUE'|'ADJUST'|'SCRAP', quantity: number, referenceId?: string, notes?: string }
- * Validates quantity > 0 (returns 400 if not).
- * Returns 201 with mock transaction record.
+ * Records an ISSUE, RESTOCK, ADJUST, or SCRAP transaction against the given stock item.
+ *
+ * Body: { type: 'ISSUE'|'RESTOCK'|'ADJUST'|'SCRAP', quantity: number, performedBy?: string, referenceId?: string, notes?: string }
+ *
+ * Negative-inventory guard: ISSUE and SCRAP requests are rejected with HTTP 422 when
+ * quantity exceeds the item's current stock.
+ *
+ * MySQL 8.0 InnoDB row-level locking strategy (for production reference):
+ *   START TRANSACTION;
+ *   SELECT current_stock FROM stock_items WHERE id = ? FOR UPDATE;
+ *   -- Validate: current_stock - quantity >= 0 for ISSUE/SCRAP type
+ *   UPDATE stock_items SET current_stock = current_stock [+|-] ? WHERE id = ?;
+ *   INSERT INTO stock_transactions (id, item_id, type, quantity, balance_before, balance_after, performed_by, notes, created_at)
+ *   VALUES (UUID(), ?, ?, ?, ?, ?, ?, ?, NOW());
+ *   COMMIT;
  */
 export async function POST(
   request: NextRequest,
@@ -40,93 +67,83 @@ export async function POST(
 ) {
   const { itemId } = params;
 
+  let body: Record<string, unknown>;
   try {
-    const body: Partial<StockTransactionInput> = await request.json();
-    const { type, quantity, referenceId, notes } = body;
-
-    // Validation: quantity must be a positive number greater than 0
-    if (typeof quantity !== 'number' || isNaN(quantity) || quantity <= 0) {
-      return NextResponse.json(
-        { error: 'Invalid quantity: quantity must be a number greater than 0.' },
-        { status: 400 }
-      );
-    }
-
-    // Validation: transaction type must be one of the supported enum variants
-    const validTypes: TransactionType[] = ['RESTOCK', 'ISSUE', 'ADJUST', 'SCRAP'];
-    if (!type || !validTypes.includes(type)) {
-      return NextResponse.json(
-        {
-          error: `Invalid transaction type '${type}'. Allowed types are: ${validTypes.join(', ')}.`,
-        },
-        { status: 400 }
-      );
-    }
-
-    // Mock stock balances calculation
-    const balanceBefore = 100;
-    let balanceAfter = balanceBefore;
-
-    switch (type) {
-      case 'RESTOCK':
-        balanceAfter = balanceBefore + quantity;
-        break;
-      case 'ISSUE':
-      case 'SCRAP':
-        balanceAfter = Math.max(0, balanceBefore - quantity);
-        break;
-      case 'ADJUST':
-        balanceAfter = quantity;
-        break;
-    }
-
-    // TODO: Real DB Integration (MySQL 8.0 + InnoDB Transaction):
-    // 1. Acquire dedicated connection from pool: const conn = await pool.getConnection();
-    // 2. await conn.beginTransaction();
-    // 3. Row-level locking to prevent race conditions & negative stock:
-    //    const [rows] = await conn.execute<RowDataPacket[]>(
-    //      'SELECT current_stock, min_threshold FROM stock_items WHERE id = ? FOR UPDATE',
-    //      [itemId]
-    //    );
-    //    if (!rows.length) {
-    //      await conn.rollback();
-    //      conn.release();
-    //      return NextResponse.json({ error: 'Item not found' }, { status: 404 });
-    //    }
-    //    const currentBalance = rows[0].current_stock;
-    // 4. Negative inventory prevention:
-    //    if ((type === 'ISSUE' || type === 'SCRAP') && currentBalance < quantity) {
-    //      await conn.rollback();
-    //      conn.release();
-    //      return NextResponse.json({ error: 'Insufficient stock available' }, { status: 422 });
-    //    }
-    // 5. Compute newBalance and persist immutable audit record:
-    //    INSERT INTO stock_transactions (id, item_id, type, quantity, balance_before, balance_after, reference_id, notes, performed_by, created_at)
-    //    VALUES (UUID(), ?, ?, ?, ?, ?, ?, ?, ?, NOW());
-    // 6. Atomically update item current stock:
-    //    UPDATE stock_items SET current_stock = ? WHERE id = ?;
-    // 7. Check if newBalance <= min_threshold -> flag low stock alert.
-    // 8. await conn.commit();
-    // 9. conn.release();
-
-    const mockTransaction: StockTransactionRecord = {
-      id: `tx-${Date.now()}`,
-      itemId,
-      type,
-      quantity,
-      balanceBefore,
-      balanceAfter,
-      performedBy: 'usr-supervisor-01', // TODO: Replace with getCurrentUser().id from SuperApp identity
-      referenceId: referenceId || undefined,
-      notes: notes || undefined,
-      createdAt: new Date().toISOString(),
-    };
-
-    return NextResponse.json(mockTransaction, { status: 201 });
+    body = await request.json();
   } catch {
     return NextResponse.json(
       { error: 'Invalid JSON body provided' },
       { status: 400 }
     );
+  }
+
+  const req: TransactionRequest = {
+    itemId,
+    type: body.type as TransactionRequest['type'],
+    quantity: body.quantity as number,
+    performedBy: body.performedBy as string,
+    referenceId: body.referenceId as string | undefined,
+    notes: body.notes as string | undefined,
+  };
+
+  const connection = await pool.getConnection();
+  try {
+    await connection.beginTransaction();
+
+    const [rows] = await connection.query<RowDataPacket[]>(
+      'SELECT current_stock AS currentStock FROM stock_items WHERE id = ? FOR UPDATE',
+      [itemId]
+    );
+
+    if (!rows.length) {
+      await connection.rollback();
+      return NextResponse.json(
+        { error: `Stock item '${itemId}' not found.` },
+        { status: 404 }
+      );
+    }
+
+    const balanceBefore = Number(rows[0].currentStock);
+    const validationError = validateTransaction(req, balanceBefore);
+    if (validationError) {
+      await connection.rollback();
+      const status = validationError.startsWith('Insufficient') ? 422 : 400;
+      return NextResponse.json({ error: validationError }, { status });
+    }
+
+    const balanceAfter = applyTransaction(req.type, balanceBefore, req.quantity);
+    const txn = buildTransactionRecord(req, balanceBefore, balanceAfter);
+
+    await connection.query(
+      'UPDATE stock_items SET current_stock = ? WHERE id = ?',
+      [balanceAfter, itemId]
+    );
+
+    await connection.query(
+      `INSERT INTO stock_transactions
+        (id, item_id, type, quantity, balance_before, balance_after,
+         performed_by, reference_id, notes)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        txn.id,
+        txn.itemId,
+        txn.type,
+        txn.quantity,
+        txn.balanceBefore,
+        txn.balanceAfter,
+        txn.performedBy,
+        txn.referenceId ?? null,
+        txn.notes ?? null,
+      ]
+    );
+
+    await connection.commit();
+    return NextResponse.json(txn, { status: 201 });
+  } catch (error) {
+    await connection.rollback();
+    console.error('Transaction mutation error:', error);
+    return NextResponse.json({ error: 'Database error' }, { status: 500 });
+  } finally {
+    connection.release();
   }
 }
