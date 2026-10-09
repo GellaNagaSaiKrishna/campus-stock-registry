@@ -26,6 +26,7 @@ interface ApiStockItem {
   moduleId: string;
   status?: StockStatus;
   department?: string;
+  type?: 'ASSET' | 'CONSUMABLE';
 }
 
 interface StockItem {
@@ -39,6 +40,7 @@ interface StockItem {
   status: StockStatus;
   department: string;
   moduleId: string;
+  type: 'ASSET' | 'CONSUMABLE';
 }
 
 interface DeptOption {
@@ -113,8 +115,9 @@ function StockContent() {
   const [stockLoading, setStockLoading] = useState(true);
   const [stockError, setStockError] = useState<string | null>(null);
 
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(searchParams?.get('q') || '');
   const [statusFilter, setStatusFilter] = useState<StockStatus | 'all'>('all');
+  const [typeFilter, setTypeFilter] = useState<'ASSET' | 'CONSUMABLE' | 'all'>('all');
   const [deptFilter, setDeptFilter] = useState<string>(paramDept);
   const [showCriticalOnly, setShowCriticalOnly] = useState(false);
   const [sortKey, setSortKey] = useState<SortKey>('name');
@@ -159,6 +162,7 @@ function StockContent() {
             ...item,
             status: item.status ?? computeStatus(item.currentStock, item.minThreshold),
             department: item.department ?? item.moduleId,
+            type: item.type ?? 'CONSUMABLE',
           }));
           setStockItems(normalized);
           setStockLoading(false);
@@ -212,10 +216,11 @@ function StockContent() {
       }
       if (!matchesDepartment(item.moduleId, deptFilter, childMap)) return false;
       if (statusFilter !== 'all' && item.status !== statusFilter) return false;
+      if (typeFilter !== 'all' && item.type !== typeFilter) return false;
       if (showCriticalOnly && item.status === 'in-stock') return false;
       return true;
     });
-  }, [resolvedStockItems, search, deptFilter, statusFilter, showCriticalOnly, childMap]);
+  }, [resolvedStockItems, search, deptFilter, statusFilter, typeFilter, showCriticalOnly, childMap]);
 
   const sortedItems = useMemo(() => {
     return [...filteredItems].sort((a, b) => {
@@ -231,12 +236,13 @@ function StockContent() {
   const resetFilters = () => {
     setSearch('');
     setStatusFilter('all');
+    setTypeFilter('all');
     setShowCriticalOnly(false);
     handleDeptChange('all');
   };
 
   const hasActiveFilters =
-    search.trim() !== '' || deptFilter !== 'all' || statusFilter !== 'all' || showCriticalOnly;
+    search.trim() !== '' || deptFilter !== 'all' || statusFilter !== 'all' || typeFilter !== 'all' || showCriticalOnly;
 
   if (stockLoading || modulesLoading) {
     return (
@@ -341,6 +347,19 @@ function StockContent() {
             </select>
           </div>
 
+          <div>
+            <select
+              value={typeFilter} onChange={(e) => setTypeFilter(e.target.value as 'ASSET' | 'CONSUMABLE' | 'all')}
+              aria-label="Filter by type"
+              className="w-full px-2.5 py-1.5 text-xs rounded border focus:ring-2 focus:ring-blue-500 transition-colors"
+              style={{ borderColor: 'var(--color-border)', color: 'var(--color-fg)', backgroundColor: 'var(--color-surface)' }}
+            >
+              <option value="all">All Types</option>
+              <option value="ASSET">Asset</option>
+              <option value="CONSUMABLE">Consumable</option>
+            </select>
+          </div>
+
           <div className="flex items-center">
             <label className="inline-flex items-center gap-2 cursor-pointer select-none text-xs" style={{ color: 'var(--color-fg)' }}>
               <input
@@ -404,6 +423,7 @@ function StockContent() {
                       Item Name<span aria-hidden="true">{sortKey === 'name' ? (sortDir === 'asc' ? ' ▲' : ' ▼') : ' ↕'}</span>
                     </button>
                   </th>
+                  <th scope="col" className="py-2.5 px-4 font-semibold" style={{ color: 'var(--color-fg)' }}>Type</th>
                   <th scope="col" className="py-2.5 px-4 font-semibold" style={{ color: 'var(--color-fg)' }}>SKU</th>
                   <th scope="col" className="py-2.5 px-4 font-semibold" style={{ color: 'var(--color-fg)' }}>Department</th>
                   <th scope="col" className="py-2.5 px-4 font-semibold text-right" style={{ color: 'var(--color-fg)' }}>
@@ -437,6 +457,7 @@ function StockContent() {
                     <td className="py-2.5 px-4 font-medium" style={{ color: 'var(--color-fg)' }}>
                       <Link href={`/stock/${item.id}`} className="hover:underline hover:text-blue-600 block truncate max-w-[10rem] sm:max-w-[14rem]">{item.name}</Link>
                     </td>
+                    <td className="py-2.5 px-4 whitespace-nowrap" style={{ color: 'var(--color-fg-muted)' }}>{item.type === 'ASSET' ? 'Asset' : 'Consumable'}</td>
                     <td className="py-2.5 px-4 font-mono text-[11px] whitespace-nowrap" style={{ color: 'var(--color-fg-muted)' }}>{item.sku}</td>
                     <td className="py-2.5 px-4 max-w-[8rem] truncate" style={{ color: 'var(--color-fg-muted)' }}>{item.department}</td>
                     <td className="py-2.5 px-4 text-right font-medium whitespace-nowrap" style={{ color: 'var(--color-fg)' }}>{item.currentStock.toLocaleString()}</td>
@@ -474,52 +495,94 @@ function StockContent() {
               </button>
             </div>
             <form
-              onSubmit={(e) => {
+              onSubmit={async (e) => {
                 e.preventDefault();
-                alert('Item creation preview: Backend stock transaction logic is maintained by team services.');
-                setIsAddModalOpen(false);
+                const formData = new FormData(e.currentTarget);
+                const payload = {
+                  name: formData.get('name'),
+                  sku: formData.get('sku'),
+                  unit: formData.get('unit'),
+                  moduleId: formData.get('moduleId'),
+                  currentStock: parseInt(formData.get('currentStock') as string, 10),
+                  minThreshold: parseInt(formData.get('minThreshold') as string, 10),
+                  type: formData.get('type')
+                };
+                
+                try {
+                  const res = await fetch('/api/stock', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                  });
+                  if (!res.ok) {
+                    const err = await res.json();
+                    alert(`Error: ${err.error}`);
+                    return;
+                  }
+                  const newItem = await res.json();
+                  const finalItem = {
+                    ...newItem,
+                    status: computeStatus(newItem.currentStock, newItem.minThreshold),
+                    department: labelMap[newItem.moduleId] ?? newItem.moduleId,
+                    type: newItem.type ?? 'CONSUMABLE'
+                  };
+                  setStockItems(prev => [...prev, finalItem]);
+                  setIsAddModalOpen(false);
+                } catch (err) {
+                  alert('Network error');
+                }
               }}
               className="space-y-3 text-xs"
             >
               <div>
                 <label className="block font-medium mb-1" style={{ color: 'var(--color-fg)' }}>Item Name</label>
-                <input type="text" required placeholder="e.g., Cement Bags Grade 43"
+                <input type="text" name="name" required placeholder="e.g., Cement Bags Grade 43"
                   className="w-full px-2.5 py-1.5 rounded border focus:ring-2 focus:ring-blue-500"
                   style={{ borderColor: 'var(--color-border)' }} />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block font-medium mb-1" style={{ color: 'var(--color-fg)' }}>SKU</label>
-                  <input type="text" required placeholder="CIV-010"
+                  <input type="text" name="sku" required placeholder="CIV-010"
                     className="w-full px-2.5 py-1.5 rounded border focus:ring-2 focus:ring-blue-500"
                     style={{ borderColor: 'var(--color-border)' }} />
                 </div>
                 <div>
                   <label className="block font-medium mb-1" style={{ color: 'var(--color-fg)' }}>Unit</label>
-                  <input type="text" required placeholder="bags, meters, pcs"
+                  <input type="text" name="unit" required placeholder="bags, meters, pcs"
                     className="w-full px-2.5 py-1.5 rounded border focus:ring-2 focus:ring-blue-500"
                     style={{ borderColor: 'var(--color-border)' }} />
                 </div>
               </div>
-              <div>
-                <label className="block font-medium mb-1" style={{ color: 'var(--color-fg)' }}>Department</label>
-                <select className="w-full px-2.5 py-1.5 rounded border focus:ring-2 focus:ring-blue-500"
-                  style={{ borderColor: 'var(--color-border)', color: 'var(--color-fg)', backgroundColor: 'var(--color-surface)' }}>
-                  {deptOptions.filter((o) => o.isChild).map((o) => (
-                    <option key={o.id} value={o.id}>{o.label.replace(/^— /, '')}</option>
-                  ))}
-                </select>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-medium mb-1" style={{ color: 'var(--color-fg)' }}>Type</label>
+                  <select name="type" className="w-full px-2.5 py-1.5 rounded border focus:ring-2 focus:ring-blue-500"
+                    style={{ borderColor: 'var(--color-border)', color: 'var(--color-fg)', backgroundColor: 'var(--color-surface)' }}>
+                    <option value="CONSUMABLE">Consumable</option>
+                    <option value="ASSET">Asset</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block font-medium mb-1" style={{ color: 'var(--color-fg)' }}>Department</label>
+                  <select name="moduleId" className="w-full px-2.5 py-1.5 rounded border focus:ring-2 focus:ring-blue-500"
+                    style={{ borderColor: 'var(--color-border)', color: 'var(--color-fg)', backgroundColor: 'var(--color-surface)' }}>
+                    {deptOptions.filter((o) => o.isChild).map((o) => (
+                      <option key={o.id} value={o.id}>{o.label.replace(/^— /, '')}</option>
+                    ))}
+                  </select>
+                </div>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block font-medium mb-1" style={{ color: 'var(--color-fg)' }}>Initial Quantity</label>
-                  <input type="number" min="0" defaultValue="0"
+                  <input type="number" name="currentStock" min="0" defaultValue="0"
                     className="w-full px-2.5 py-1.5 rounded border focus:ring-2 focus:ring-blue-500"
                     style={{ borderColor: 'var(--color-border)' }} />
                 </div>
                 <div>
                   <label className="block font-medium mb-1" style={{ color: 'var(--color-fg)' }}>Low-Stock Alert Level</label>
-                  <input type="number" min="1" defaultValue="10"
+                  <input type="number" name="minThreshold" min="0" defaultValue="10"
                     className="w-full px-2.5 py-1.5 rounded border focus:ring-2 focus:ring-blue-500"
                     style={{ borderColor: 'var(--color-border)' }} />
                 </div>

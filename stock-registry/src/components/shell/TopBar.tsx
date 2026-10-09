@@ -1,8 +1,12 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
+import { useRouter } from 'next/navigation';
 
 export default function TopBar() {
+  const router = useRouter();
+  const [query, setQuery] = useState('');
+
   return (
     <header
       className="h-14 flex items-center justify-between px-4 sm:px-6 shrink-0"
@@ -23,9 +27,17 @@ export default function TopBar() {
         </h2>
       </div>
 
-      {/* Center: global search (presentational preview) */}
+      {/* Center: global search */}
       <div className="hidden md:flex flex-1 justify-center px-4 max-w-md mx-auto">
-        <div className="relative w-full">
+        <form 
+          className="relative w-full"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (query.trim()) {
+              router.push(`/search?q=${encodeURIComponent(query.trim())}`);
+            }
+          }}
+        >
           <svg
             className="absolute inset-y-0 left-2.5 my-auto w-3.5 h-3.5 pointer-events-none"
             style={{ color: 'var(--color-fg-muted)' }}
@@ -40,46 +52,21 @@ export default function TopBar() {
           </svg>
           <input
             type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
             placeholder="Search stock, departments…"
-            aria-label="Global search (presentational preview)"
-            title="Global search across modules is a presentational preview"
+            aria-label="Global search"
             className="w-full pl-8 pr-3 py-1.5 text-[13px] rounded border bg-transparent placeholder:text-gray-400 focus:ring-2 focus:ring-blue-500 hover:border-gray-400 transition-colors"
             style={{
               borderColor: 'var(--color-border)',
               color: 'var(--color-fg)',
             }}
           />
-        </div>
+        </form>
       </div>
 
-      {/* Right: notifications + user profile for Eshaan Jaiswal */}
+      {/* Right: user profile for Eshaan Jaiswal */}
       <div className="flex items-center gap-3">
-        {/* Notification bell (presentational preview) */}
-        <button
-          type="button"
-          className="relative p-1.5 rounded hover:bg-gray-100 focus:ring-2 focus:ring-blue-500 transition-colors"
-          aria-label="Notifications (3 active alerts — alert drawer is a presentational preview)"
-          title="Notification drawer is a presentational preview"
-        >
-          <svg
-            className="w-5 h-5"
-            style={{ color: 'var(--color-fg-muted)' }}
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2}
-            aria-hidden="true"
-          >
-            <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9" />
-            <path d="M13.73 21a2 2 0 01-3.46 0" />
-          </svg>
-          {/* Unread indicator */}
-          <span
-            className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full"
-            style={{ backgroundColor: 'var(--color-danger)' }}
-            aria-hidden="true"
-          />
-        </button>
 
         {/* User profile: Eshaan Jaiswal */}
         <div className="flex items-center gap-2.5 pl-1">
