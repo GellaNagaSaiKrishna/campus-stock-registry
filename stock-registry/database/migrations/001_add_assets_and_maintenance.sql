@@ -20,17 +20,26 @@ CREATE TABLE IF NOT EXISTS assets (
   CONSTRAINT chk_asset_purchase_cost CHECK (purchase_cost IS NULL OR purchase_cost >= 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS asset_maintenance_records (
+  id VARCHAR(36) PRIMARY KEY,
+  asset_id VARCHAR(36) NOT NULL,
+  completed_at DATE NOT NULL,
+  notes TEXT,
+  created_by VARCHAR(64) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_maintenance_record_asset FOREIGN KEY (asset_id) REFERENCES assets(id) ON DELETE RESTRICT,
+  INDEX idx_maintenance_record_asset (asset_id, completed_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS asset_maintenance_schedules (
   id VARCHAR(36) PRIMARY KEY,
   asset_id VARCHAR(36) NOT NULL,
-  interval_days INT UNSIGNED NOT NULL,
-  last_serviced_at DATE DEFAULT NULL,
-  next_service_at DATE NOT NULL,
-  active BOOLEAN NOT NULL DEFAULT TRUE,
+  next_maintenance_date DATE NOT NULL,
+  status ENUM('SCHEDULED', 'CANCELLED') NOT NULL DEFAULT 'SCHEDULED',
+  updated_by VARCHAR(64) NOT NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  CONSTRAINT fk_maintenance_asset FOREIGN KEY (asset_id) REFERENCES assets(id) ON DELETE CASCADE,
-  INDEX idx_maintenance_due (active, next_service_at),
-  INDEX idx_maintenance_asset (asset_id),
-  CONSTRAINT chk_maintenance_interval CHECK (interval_days > 0)
+  CONSTRAINT fk_maintenance_schedule_asset FOREIGN KEY (asset_id) REFERENCES assets(id) ON DELETE RESTRICT,
+  UNIQUE KEY uq_active_asset_schedule (asset_id, status),
+  INDEX idx_maintenance_schedule_due (status, next_maintenance_date)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
