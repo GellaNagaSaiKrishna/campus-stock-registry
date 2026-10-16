@@ -16,7 +16,6 @@ interface NavGroup {
   items: NavItem[];
 }
 
-/* Minimal inline SVG icons — avoids adding external icon library dependencies */
 function IconDashboard() {
   return (
     <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
@@ -57,8 +56,7 @@ function IconCalendar() {
 function IconPermissions() {
   return (
     <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
-      <circle cx="12" cy="12" r="3" />
-      <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z" />
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
     </svg>
   );
 }
@@ -71,17 +69,17 @@ const navGroups: NavGroup[] = [
     ],
   },
   {
-    heading: 'Modules',
+    heading: 'Inventory & Operations',
     items: [
-      { name: 'Stock Registry', href: '/stock', icon: <IconStock /> },
+      { name: 'Stock & Assets', href: '/stock', icon: <IconStock /> },
       { name: 'Departments', href: '/modules', icon: <IconDepartments /> },
-      { name: 'Calendar', href: '/calendar', icon: <IconCalendar /> },
+      { name: 'Campus Calendar', href: '/calendar', icon: <IconCalendar /> },
     ],
   },
   {
-    heading: 'Administration',
+    heading: 'Access Control',
     items: [
-      { name: 'Permissions', href: '/permissions', icon: <IconPermissions /> },
+      { name: 'Permissions (RBAC)', href: '/permissions', icon: <IconPermissions /> },
     ],
   },
 ];
@@ -92,10 +90,10 @@ export default function Sidebar() {
 
   const sidebarContent = (
     <>
-      {/* Brand header: Sidebar owns institutional identity */}
+      {/* Brand header */}
       <div className="h-14 flex items-center px-4 border-b" style={{ borderColor: 'var(--color-sidebar-border)' }}>
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="relative w-8 h-8 rounded shrink-0 flex items-center justify-center overflow-hidden">
+          <div className="relative w-8 h-8 rounded shrink-0 flex items-center justify-center overflow-hidden bg-white/10">
             <Image
               src="/iitgn-logo.png"
               alt="IIT Gandhinagar logo"
@@ -106,8 +104,8 @@ export default function Sidebar() {
             />
           </div>
           <div className="min-w-0">
-            <h1 className="font-semibold text-xs tracking-wide text-white truncate">Campus IMS</h1>
-            <p className="text-[11px] truncate" style={{ color: 'var(--color-fg-muted)' }}>Stock Registry</p>
+            <h1 className="font-semibold text-xs tracking-wide text-white truncate">Stock Registry</h1>
+            <p className="text-[11px] truncate text-slate-400">IIT Gandhinagar</p>
           </div>
         </div>
       </div>
@@ -117,8 +115,7 @@ export default function Sidebar() {
         {navGroups.map((group) => (
           <div key={group.heading} className="mb-4">
             <p
-              className="px-2 mb-1 text-[10px] font-semibold uppercase tracking-wider select-none"
-              style={{ color: 'var(--color-fg-muted)' }}
+              className="px-2 mb-1 text-[10px] font-semibold uppercase tracking-wider select-none text-slate-400"
               aria-hidden="true"
             >
               {group.heading}
@@ -135,15 +132,11 @@ export default function Sidebar() {
                       href={item.href}
                       onClick={() => setMobileOpen(false)}
                       className={[
-                        'flex items-center gap-2.5 px-2 py-1.5 text-[13px] font-medium rounded transition-colors',
+                        'flex items-center gap-2.5 px-2.5 py-2 text-[13px] font-medium rounded-md transition-colors',
                         isActive
-                          ? 'text-white'
-                          : 'hover:text-white hover:bg-white/5',
+                          ? 'text-white bg-blue-600 shadow-sm'
+                          : 'text-slate-300 hover:text-white hover:bg-white/10',
                       ].join(' ')}
-                      style={{
-                        color: isActive ? 'var(--color-sidebar-fg-active)' : 'var(--color-sidebar-fg)',
-                        backgroundColor: isActive ? 'var(--color-sidebar-active-bg)' : undefined,
-                      }}
                       aria-current={isActive ? 'page' : undefined}
                     >
                       <span className="w-5 flex items-center justify-center shrink-0">{item.icon}</span>
@@ -156,17 +149,6 @@ export default function Sidebar() {
           </div>
         ))}
       </nav>
-
-      {/* Module status footer */}
-      <div className="px-4 py-3 border-t" style={{ borderColor: 'var(--color-sidebar-border)' }}>
-        <div className="flex items-center justify-between text-[11px]" style={{ color: 'var(--color-fg-muted)' }}>
-          <span className="text-slate-400 font-medium">Inventory Module</span>
-          <span className="inline-flex items-center gap-1.5 text-[10px] text-emerald-400 font-medium">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
-            Active
-          </span>
-        </div>
-      </div>
     </>
   );
 
@@ -175,7 +157,7 @@ export default function Sidebar() {
       {/* Mobile hamburger toggle */}
       <button
         type="button"
-        className="lg:hidden fixed top-3 left-3 z-50 p-1.5 rounded border bg-white text-gray-700 hover:bg-gray-100 focus:ring-2 focus:ring-blue-500"
+        className="lg:hidden fixed top-3 left-3 z-50 p-1.5 rounded-md border bg-white text-gray-700 hover:bg-gray-100 shadow-sm focus:ring-2 focus:ring-blue-500"
         style={{ borderColor: 'var(--color-border)' }}
         onClick={() => setMobileOpen(!mobileOpen)}
         aria-label={mobileOpen ? 'Close navigation' : 'Open navigation'}
@@ -191,7 +173,7 @@ export default function Sidebar() {
       {/* Mobile backdrop */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-30 bg-black/40 lg:hidden"
+          className="fixed inset-0 z-30 bg-black/50 backdrop-blur-xs lg:hidden"
           onClick={() => setMobileOpen(false)}
           aria-hidden="true"
         />

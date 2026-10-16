@@ -1,539 +1,1832 @@
 'use client';
 
-import React, { useState, useMemo, useEffect, Suspense } from 'react';
+import React, { useState, useMemo, useEffect, Suspense, useCallback } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import StatusBadge from '@/components/ui/StatusBadge';
 import EmptyState from '@/components/ui/EmptyState';
+import MetricCard from '@/components/ui/MetricCard';
+import { useSession } from '@/lib/session-context';
+import type { ConsumableItem, Asset, Department, StockStatus, AssetStatus } from '@/lib/types';
+import { computeStockStatus } from '@/lib/types';
+import {
+  buildDepartmentTree,
+  flattenDepartmentTree,
+  getDescendantIds,
+  departmentPath,
+} from '@/lib/departments';
 
-type StockStatus = 'critical' | 'low-stock' | 'in-stock';
-
-interface ApiModule {
-  id: string;
-  name: string;
-  parentId: string | null;
-  areaCode: string;
-}
-
-interface ApiStockItem {
-  id: string;
-  name: string;
-  sku: string;
-  currentStock: number;
-  minThreshold: number;
-  unit: string;
-  unitCost?: number;
-  moduleId: string;
-  status?: StockStatus;
-  department?: string;
-}
-
-interface StockItem {
-  id: string;
-  name: string;
-  sku: string;
-  currentStock: number;
-  minThreshold: number;
-  unit: string;
-  unitCost?: number;
-  status: StockStatus;
-  department: string;
-  moduleId: string;
-}
-
-interface DeptOption {
-  id: string;
-  label: string;
-  isChild: boolean;
-}
-
-function computeStatus(currentStock: number, minThreshold: number): StockStatus {
-  if (currentStock === 0) return 'critical';
-  if (currentStock <= minThreshold) return 'low-stock';
-  return 'in-stock';
-}
-
-function buildDeptOptions(modules: ApiModule[]): DeptOption[] {
-  const roots = modules.filter((m) => m.parentId === null);
-  const options: DeptOption[] = [];
-  for (const root of roots) {
-    options.push({ id: root.id, label: root.name, isChild: false });
-    for (const child of modules.filter((m) => m.parentId === root.id)) {
-      options.push({ id: child.id, label: `— ${child.name}`, isChild: true });
-    }
-  }
-  return options;
-}
-
-function buildLabelMap(modules: ApiModule[]): Record<string, string> {
-  const map: Record<string, string> = {};
-  for (const m of modules) map[m.id] = m.name;
-  return map;
-}
-
-function buildChildMap(modules: ApiModule[]): Record<string, Set<string>> {
-  const map: Record<string, Set<string>> = {};
-  for (const m of modules) {
-    if (m.parentId !== null) {
-      if (!map[m.parentId]) map[m.parentId] = new Set();
-      map[m.parentId].add(m.id);
-    }
-  }
-  return map;
-}
-
-function matchesDepartment(
-  itemModuleId: string,
-  filterModuleId: string,
-  childMap: Record<string, Set<string>>
-): boolean {
-  if (!filterModuleId || filterModuleId === 'all') return true;
-  if (itemModuleId === filterModuleId) return true;
-  const children = childMap[filterModuleId];
-  return children ? children.has(itemModuleId) : false;
-}
-
-type SortKey = 'name' | 'currentStock' | 'minThreshold' | 'status';
-type SortDir = 'asc' | 'desc';
-
-const STATUS_ORDER: Record<StockStatus, number> = { critical: 0, 'low-stock': 1, 'in-stock': 2 };
-
-const CAN_ADD_ITEM = true;
+type InventoryTab = 'consumables' | 'assets';
 
 function StockContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { actorId, isSuperAdmin, effectiveAccess } = useSession();
+
+  const paramTab = (searchParams?.get('tab') as InventoryTab) || 'consumables';
   const paramDept = searchParams?.get('dept') || 'all';
 
-  const [modules, setModules] = useState<ApiModule[]>([]);
-  const [modulesLoading, setModulesLoading] = useState(true);
-  const [modulesError, setModulesError] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<InventoryTab>(paramTab);
 
-  const [stockItems, setStockItems] = useState<StockItem[]>([]);
-  const [stockLoading, setStockLoading] = useState(true);
-  const [stockError, setStockError] = useState<string | null>(null);
+  // Departments
+  const [departments, setDepartments] = useState<Department[]>([]);
+  const [deptLoading, setDeptLoading] = useState(true);
 
+  // Consumables state
+  const [consumables, setConsumables] = useState<ConsumableItem[]>([]);
+  const [consumablesLoading, setConsumablesLoading] = useState(true);
+
+  // Assets state
+  const [assets, setAssets] = useState<Asset[]>([]);
+  const [assetsLoading, setAssetsLoading] = useState(true);
+
+  // Filter state
   const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState<StockStatus | 'all'>('all');
   const [deptFilter, setDeptFilter] = useState<string>(paramDept);
-  const [showCriticalOnly, setShowCriticalOnly] = useState(false);
-  const [sortKey, setSortKey] = useState<SortKey>('name');
-  const [sortDir, setSortDir] = useState<SortDir>('asc');
-  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [consumableStatusFilter, setConsumableStatusFilter] = useState<StockStatus | 'all'>('all');
+  const [assetStatusFilter, setAssetStatusFilter] = useState<AssetStatus | 'all'>('all');
+  const [needsAttentionOnly, setNeedsAttentionOnly] = useState(false);
 
-  useEffect(() => {
-    let cancelled = false;
-    async function loadModules() {
-      setModulesLoading(true);
-      setModulesError(null);
-      try {
-        const res = await fetch('/api/modules');
-        if (!res.ok) throw new Error(`Failed to load modules (HTTP ${res.status})`);
-        const data: unknown = await res.json();
-        if (!Array.isArray(data)) throw new Error('Unexpected response from /api/modules');
-        if (!cancelled) { setModules(data as ApiModule[]); setModulesLoading(false); }
-      } catch (err) {
-        if (!cancelled) {
-          setModulesError(err instanceof Error ? err.message : 'Failed to load modules');
-          setModules([]);
-          setModulesLoading(false);
-        }
+  // Sorting
+  const [sortKey, setSortKey] = useState<string>('name');
+  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc');
+
+  // Modals state
+  const [isAddConsumableOpen, setIsAddConsumableOpen] = useState(false);
+  const [isAddAssetOpen, setIsAddAssetOpen] = useState(false);
+  const [editingConsumable, setEditingConsumable] = useState<ConsumableItem | null>(null);
+  const [editingAsset, setEditingAsset] = useState<Asset | null>(null);
+  const [selectedAssetForMaint, setSelectedAssetForMaint] = useState<Asset | null>(null);
+
+  // Modal form states
+  const [modalSubmitting, setModalSubmitting] = useState(false);
+  const [modalError, setModalError] = useState<string | null>(null);
+
+  // New consumable form fields
+  const [newConsumable, setNewConsumable] = useState({
+    name: '',
+    sku: '',
+    moduleId: '',
+    currentStock: 0,
+    minThreshold: 10,
+    reorderQty: 25,
+    unit: 'Units',
+  });
+
+  // Edit consumable form fields
+  const [editConsumableForm, setEditConsumableForm] = useState({
+    name: '',
+    sku: '',
+    moduleId: '',
+    minThreshold: 10,
+    reorderQty: 25,
+    unit: 'Units',
+  });
+
+  // New asset form fields
+  const [newAsset, setNewAsset] = useState({
+    name: '',
+    assetTag: '',
+    serialNumber: '',
+    moduleId: '',
+    status: 'ACTIVE' as AssetStatus,
+    purchaseDate: new Date().toISOString().split('T')[0],
+  });
+
+  // Edit asset form fields
+  const [editAssetForm, setEditAssetForm] = useState({
+    name: '',
+    assetTag: '',
+    serialNumber: '',
+    moduleId: '',
+    status: 'ACTIVE' as AssetStatus,
+  });
+
+  // Maintenance log form fields
+  const [maintenanceForm, setMaintenanceForm] = useState({
+    completedAt: new Date().toISOString().split('T')[0],
+    notes: '',
+    nextMaintenanceDate: '',
+  });
+
+  // Fetch departments
+  const loadDepartments = useCallback(async () => {
+    try {
+      const res = await fetch('/api/modules');
+      if (res.ok) {
+        const data = await res.json();
+        setDepartments(data);
       }
+    } catch (e) {
+      console.error('Failed to load departments', e);
+    } finally {
+      setDeptLoading(false);
     }
-    loadModules();
-    return () => { cancelled = true; };
   }, []);
 
-  useEffect(() => {
-    let cancelled = false;
-    async function loadStock() {
-      setStockLoading(true);
-      setStockError(null);
-      try {
-        const res = await fetch('/api/stock');
-        if (!res.ok) throw new Error(`Failed to load stock items (HTTP ${res.status})`);
-        const data: unknown = await res.json();
-        if (!Array.isArray(data)) throw new Error('Unexpected response from /api/stock');
-        if (!cancelled) {
-          const normalized: StockItem[] = (data as ApiStockItem[]).map((item) => ({
-            ...item,
-            status: item.status ?? computeStatus(item.currentStock, item.minThreshold),
-            department: item.department ?? item.moduleId,
-          }));
-          setStockItems(normalized);
-          setStockLoading(false);
-        }
-      } catch (err) {
-        if (!cancelled) {
-          setStockError(err instanceof Error ? err.message : 'Failed to load stock items');
-          setStockItems([]);
-          setStockLoading(false);
-        }
+  // Fetch consumables
+  const loadConsumables = useCallback(async () => {
+    try {
+      const res = await fetch('/api/stock', {
+        headers: { 'x-user-id': actorId },
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setConsumables(data);
       }
+    } catch (e) {
+      console.error('Failed to load consumables', e);
+    } finally {
+      setConsumablesLoading(false);
     }
-    loadStock();
-    return () => { cancelled = true; };
-  }, []);
+  }, [actorId]);
 
-  useEffect(() => { setDeptFilter(paramDept); }, [paramDept]);
+  // Fetch assets
+  const loadAssets = useCallback(async () => {
+    try {
+      const res = await fetch('/api/assets', {
+        headers: { 'x-user-id': actorId },
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setAssets(data);
+      }
+    } catch (e) {
+      console.error('Failed to load assets', e);
+    } finally {
+      setAssetsLoading(false);
+    }
+  }, [actorId]);
 
-  const deptOptions = useMemo(() => buildDeptOptions(modules), [modules]);
-  const labelMap = useMemo(() => buildLabelMap(modules), [modules]);
-  const childMap = useMemo(() => buildChildMap(modules), [modules]);
+  useEffect(() => {
+    loadDepartments();
+    loadConsumables();
+    loadAssets();
+  }, [loadDepartments, loadConsumables, loadAssets]);
 
-  const resolvedStockItems: StockItem[] = useMemo(() => {
-    if (Object.keys(labelMap).length === 0) return stockItems;
-    return stockItems.map((item) => ({
-      ...item,
-      department: labelMap[item.moduleId] ?? item.moduleId,
-    }));
-  }, [stockItems, labelMap]);
+  // Sync tab with URL
+  const handleTabChange = (tab: InventoryTab) => {
+    setActiveTab(tab);
+    const params = new URLSearchParams(searchParams?.toString() ?? '');
+    params.set('tab', tab);
+    router.push(`/stock?${params.toString()}`);
+  };
 
-  const handleDeptChange = (newDept: string) => {
+  // Sync dept filter with URL
+  const handleDeptFilterChange = (newDept: string) => {
     setDeptFilter(newDept);
-    if (newDept === 'all') router.push('/stock');
-    else router.push(`/stock?dept=${encodeURIComponent(newDept)}`);
+    const params = new URLSearchParams(searchParams?.toString() ?? '');
+    if (newDept === 'all') params.delete('dept');
+    else params.set('dept', newDept);
+    router.push(`/stock?${params.toString()}`);
   };
 
-  const handleSort = (key: SortKey) => {
-    if (sortKey === key) setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'));
-    else { setSortKey(key); setSortDir('asc'); }
-  };
+  // Filter accessible departments for non-superadmin
+  const accessibleDepartments = useMemo(() => {
+    if (isSuperAdmin) return departments;
+    return departments.filter((d) => effectiveAccess[d.id] != null);
+  }, [departments, isSuperAdmin, effectiveAccess]);
 
-  const filteredItems = useMemo(() => {
-    return resolvedStockItems.filter((item) => {
+  const hasAccessToAnyDepartment = isSuperAdmin || accessibleDepartments.length > 0;
+
+  // Consumables and assets are already strictly scoped server-side to the actor's permissions
+  const visibleConsumables = consumables;
+  const visibleAssets = assets;
+
+
+  // Department lookup map
+  const deptMap = useMemo(() => {
+    const map = new Map<string, Department>();
+    departments.forEach((d) => map.set(d.id, d));
+    return map;
+  }, [departments]);
+
+  // Flat department hierarchy for dropdowns
+  const flatDepts = useMemo(() => {
+    const tree = buildDepartmentTree(accessibleDepartments);
+    return flattenDepartmentTree(tree);
+  }, [accessibleDepartments]);
+
+  // Subtree matcher: includes department and all nested children
+  const isDepartmentMatch = useCallback(
+    (itemModuleId: string, filterId: string) => {
+      if (!filterId || filterId === 'all') return true;
+      const descendants = getDescendantIds(filterId, departments);
+      return descendants.has(itemModuleId);
+    },
+    [departments]
+  );
+
+  // Filtered Consumables
+  const filteredConsumables = useMemo(() => {
+    return visibleConsumables.filter((item) => {
       if (search.trim()) {
         const q = search.toLowerCase();
+        const deptName = deptMap.get(item.moduleId)?.name.toLowerCase() ?? '';
         if (
           !item.name.toLowerCase().includes(q) &&
           !item.sku.toLowerCase().includes(q) &&
-          !item.department.toLowerCase().includes(q)
-        ) return false;
+          !deptName.includes(q)
+        ) {
+          return false;
+        }
       }
-      if (!matchesDepartment(item.moduleId, deptFilter, childMap)) return false;
-      if (statusFilter !== 'all' && item.status !== statusFilter) return false;
-      if (showCriticalOnly && item.status === 'in-stock') return false;
+
+      if (deptFilter !== 'all' && !isDepartmentMatch(item.moduleId, deptFilter)) {
+        return false;
+      }
+
+      const status = computeStockStatus(item.currentStock, item.minThreshold);
+      if (consumableStatusFilter !== 'all' && status !== consumableStatusFilter) {
+        return false;
+      }
+
+      if (needsAttentionOnly && status === 'in-stock') {
+        return false;
+      }
+
       return true;
     });
-  }, [resolvedStockItems, search, deptFilter, statusFilter, showCriticalOnly, childMap]);
+  }, [
+    visibleConsumables,
+    search,
+    deptFilter,
+    consumableStatusFilter,
+    needsAttentionOnly,
+    deptMap,
+    isDepartmentMatch,
+  ]);
 
-  const sortedItems = useMemo(() => {
-    return [...filteredItems].sort((a, b) => {
-      let cmp = 0;
-      if (sortKey === 'name') cmp = a.name.localeCompare(b.name);
-      else if (sortKey === 'currentStock') cmp = a.currentStock - b.currentStock;
-      else if (sortKey === 'minThreshold') cmp = a.minThreshold - b.minThreshold;
-      else if (sortKey === 'status') cmp = STATUS_ORDER[a.status] - STATUS_ORDER[b.status];
-      return sortDir === 'asc' ? cmp : -cmp;
+  // Filtered Assets
+  const filteredAssets = useMemo(() => {
+    return visibleAssets.filter((asset) => {
+      if (search.trim()) {
+        const q = search.toLowerCase();
+        const deptName = deptMap.get(asset.moduleId)?.name.toLowerCase() ?? '';
+        if (
+          !asset.name.toLowerCase().includes(q) &&
+          !asset.assetTag.toLowerCase().includes(q) &&
+          !asset.serialNumber.toLowerCase().includes(q) &&
+          !deptName.includes(q)
+        ) {
+          return false;
+        }
+      }
+
+      if (deptFilter !== 'all' && !isDepartmentMatch(asset.moduleId, deptFilter)) {
+        return false;
+      }
+
+      if (assetStatusFilter !== 'all' && asset.status !== assetStatusFilter) {
+        return false;
+      }
+
+      if (needsAttentionOnly && asset.status === 'ACTIVE') {
+        return false;
+      }
+
+      return true;
     });
-  }, [filteredItems, sortKey, sortDir]);
+  }, [
+    visibleAssets,
+    search,
+    deptFilter,
+    assetStatusFilter,
+    needsAttentionOnly,
+    deptMap,
+    isDepartmentMatch,
+  ]);
 
-  const resetFilters = () => {
-    setSearch('');
-    setStatusFilter('all');
-    setShowCriticalOnly(false);
-    handleDeptChange('all');
+  // Sorting
+  const sortedConsumables = useMemo(() => {
+    return [...filteredConsumables].sort((a, b) => {
+      let vA: any = (a as any)[sortKey];
+      let vB: any = (b as any)[sortKey];
+
+      if (typeof vA === 'string') vA = vA.toLowerCase();
+      if (typeof vB === 'string') vB = vB.toLowerCase();
+
+      if (vA < vB) return sortDir === 'asc' ? -1 : 1;
+      if (vA > vB) return sortDir === 'asc' ? 1 : -1;
+      return 0;
+    });
+  }, [filteredConsumables, sortKey, sortDir]);
+
+  const sortedAssets = useMemo(() => {
+    return [...filteredAssets].sort((a, b) => {
+      let vA: any = (a as any)[sortKey];
+      let vB: any = (b as any)[sortKey];
+
+      if (typeof vA === 'string') vA = vA.toLowerCase();
+      if (typeof vB === 'string') vB = vB.toLowerCase();
+
+      if (vA < vB) return sortDir === 'asc' ? -1 : 1;
+      if (vA > vB) return sortDir === 'asc' ? 1 : -1;
+      return 0;
+    });
+  }, [filteredAssets, sortKey, sortDir]);
+
+  const handleSort = (key: string) => {
+    if (sortKey === key) {
+      setSortDir(sortDir === 'asc' ? 'desc' : 'asc');
+    } else {
+      setSortKey(key);
+      setSortDir('asc');
+    }
+  };
+
+  // Metrics for Consumables
+  const lowStockConsumablesCount = useMemo(() => {
+    return visibleConsumables.filter(
+      (i) => i.currentStock <= i.minThreshold && i.currentStock > 0
+    ).length;
+  }, [visibleConsumables]);
+
+  const criticalConsumablesCount = useMemo(() => {
+    return visibleConsumables.filter((i) => i.currentStock <= 0).length;
+  }, [visibleConsumables]);
+
+  const totalQuantity = useMemo(() => {
+    return visibleConsumables.reduce((acc, i) => acc + Number(i.currentStock || 0), 0);
+  }, [visibleConsumables]);
+
+  // Metrics for Assets
+  const activeAssetsCount = useMemo(() => {
+    return visibleAssets.filter((a) => a.status === 'ACTIVE').length;
+  }, [visibleAssets]);
+
+  const inRepairAssetsCount = useMemo(() => {
+    return visibleAssets.filter((a) => a.status === 'IN_REPAIR').length;
+  }, [visibleAssets]);
+
+  const maintenanceDueCount = useMemo(() => {
+    return visibleAssets.filter((a) => Boolean(a.nextMaintenanceDate)).length;
+  }, [visibleAssets]);
+
+  // Open Edit Consumable modal
+  const openEditConsumable = (item: ConsumableItem) => {
+    setEditingConsumable(item);
+    setEditConsumableForm({
+      name: item.name,
+      sku: item.sku,
+      moduleId: item.moduleId,
+      minThreshold: item.minThreshold,
+      reorderQty: item.reorderQty ?? 25,
+      unit: item.unit,
+    });
+    setModalError(null);
+  };
+
+  // Handle Edit Consumable Submit
+  const handleEditConsumableSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingConsumable) return;
+    setModalSubmitting(true);
+    setModalError(null);
+
+    try {
+      const res = await fetch(`/api/stock/${editingConsumable.id}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-user-id': actorId,
+        },
+        body: JSON.stringify({
+          name: editConsumableForm.name.trim(),
+          sku: editConsumableForm.sku.trim(),
+          moduleId: editConsumableForm.moduleId,
+          minThreshold: Number(editConsumableForm.minThreshold),
+          reorderQty: Number(editConsumableForm.reorderQty),
+          unit: editConsumableForm.unit.trim(),
+        }),
+      });
+
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.error || 'Failed to update item');
+      }
+
+      const updated = await res.json();
+      setConsumables((prev) =>
+        prev.map((c) => (c.id === updated.id ? { ...c, ...updated } : c))
+      );
+      setEditingConsumable(null);
+    } catch (err: any) {
+      setModalError(err.message || 'Error updating item');
+    } finally {
+      setModalSubmitting(false);
+    }
+  };
+
+  // Open Edit Asset modal
+  const openEditAsset = (asset: Asset) => {
+    setEditingAsset(asset);
+    setEditAssetForm({
+      name: asset.name,
+      assetTag: asset.assetTag,
+      serialNumber: asset.serialNumber,
+      moduleId: asset.moduleId,
+      status: asset.status,
+    });
+    setModalError(null);
+  };
+
+  // Handle Edit Asset Submit
+  const handleEditAssetSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingAsset) return;
+    setModalSubmitting(true);
+    setModalError(null);
+
+    try {
+      const res = await fetch(`/api/assets/${editingAsset.id}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-user-id': actorId,
+        },
+        body: JSON.stringify({
+          name: editAssetForm.name.trim(),
+          assetTag: editAssetForm.assetTag.trim(),
+          serialNumber: editAssetForm.serialNumber.trim(),
+          moduleId: editAssetForm.moduleId,
+          status: editAssetForm.status,
+        }),
+      });
+
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.error || 'Failed to update asset');
+      }
+
+      const updated = await res.json();
+      setAssets((prev) =>
+        prev.map((a) => (a.id === updated.id ? { ...a, ...updated } : a))
+      );
+      setEditingAsset(null);
+    } catch (err: any) {
+      setModalError(err.message || 'Error updating asset');
+    } finally {
+      setModalSubmitting(false);
+    }
+  };
+
+  // Handle Add Consumable
+  const handleAddConsumableSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setModalSubmitting(true);
+    setModalError(null);
+
+    try {
+      const res = await fetch('/api/stock', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-user-id': actorId,
+        },
+        body: JSON.stringify({
+          name: newConsumable.name.trim(),
+          sku: newConsumable.sku.trim(),
+          moduleId: newConsumable.moduleId,
+          currentStock: Number(newConsumable.currentStock),
+          minThreshold: Number(newConsumable.minThreshold),
+          reorderQty: Number(newConsumable.reorderQty),
+          unit: newConsumable.unit.trim(),
+        }),
+      });
+
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.error || 'Failed to save consumable item');
+      }
+
+      const created = await res.json();
+      setConsumables((prev) => [created, ...prev]);
+      setIsAddConsumableOpen(false);
+      setNewConsumable({
+        name: '',
+        sku: '',
+        moduleId: '',
+        currentStock: 0,
+        minThreshold: 10,
+        reorderQty: 25,
+        unit: 'Units',
+      });
+    } catch (err: any) {
+      setModalError(err.message || 'An error occurred while creating item');
+    } finally {
+      setModalSubmitting(false);
+    }
+  };
+
+  // Handle Add Asset
+  const handleAddAssetSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setModalSubmitting(true);
+    setModalError(null);
+
+    try {
+      const res = await fetch('/api/assets', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-user-id': actorId,
+        },
+        body: JSON.stringify({
+          name: newAsset.name.trim(),
+          assetTag: newAsset.assetTag.trim(),
+          serialNumber: newAsset.serialNumber.trim(),
+          moduleId: newAsset.moduleId,
+          status: newAsset.status,
+          purchaseDate: newAsset.purchaseDate || null,
+        }),
+      });
+
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.error || 'Failed to save asset');
+      }
+
+      const created = await res.json();
+      setAssets((prev) => [created, ...prev]);
+      setIsAddAssetOpen(false);
+      setNewAsset({
+        name: '',
+        assetTag: '',
+        serialNumber: '',
+        moduleId: '',
+        status: 'ACTIVE',
+        purchaseDate: new Date().toISOString().split('T')[0],
+      });
+    } catch (err: any) {
+      setModalError(err.message || 'An error occurred while registering asset');
+    } finally {
+      setModalSubmitting(false);
+    }
+  };
+
+  // Handle Asset Status Change
+  const handleAssetStatusChange = async (assetId: string, newStatus: AssetStatus) => {
+    try {
+      const res = await fetch(`/api/assets/${assetId}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-user-id': actorId,
+        },
+        body: JSON.stringify({ status: newStatus }),
+      });
+      if (res.ok) {
+        setAssets((prev) =>
+          prev.map((a) => (a.id === assetId ? { ...a, status: newStatus } : a))
+        );
+      }
+    } catch (e) {
+      console.error('Failed to update asset status', e);
+    }
+  };
+
+  // Handle Log Maintenance Submit
+  const handleMaintenanceSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedAssetForMaint) return;
+    setModalSubmitting(true);
+    setModalError(null);
+
+    try {
+      const res = await fetch(`/api/assets/${selectedAssetForMaint.id}/maintenance`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          completedAt: maintenanceForm.completedAt,
+          notes: maintenanceForm.notes.trim() || undefined,
+          nextMaintenanceDate: maintenanceForm.nextMaintenanceDate || undefined,
+        }),
+      });
+
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.error || 'Failed to log maintenance');
+      }
+
+      loadAssets();
+      setSelectedAssetForMaint(null);
+      setMaintenanceForm({
+        completedAt: new Date().toISOString().split('T')[0],
+        notes: '',
+        nextMaintenanceDate: '',
+      });
+    } catch (err: any) {
+      setModalError(err.message || 'Error saving maintenance');
+    } finally {
+      setModalSubmitting(false);
+    }
   };
 
   const hasActiveFilters =
-    search.trim() !== '' || deptFilter !== 'all' || statusFilter !== 'all' || showCriticalOnly;
-
-  if (stockLoading || modulesLoading) {
-    return (
-      <div className="p-8 text-center text-sm" style={{ color: 'var(--color-fg-muted)' }}>
-        Loading stock registry…
-      </div>
-    );
-  }
-
-  if (stockError) {
-    return (
-      <div
-        className="rounded border p-6 text-sm"
-        style={{ borderColor: 'var(--color-danger)', backgroundColor: '#fff5f5', color: 'var(--color-danger)' }}
-      >
-        <p className="font-semibold mb-1">Failed to load stock data</p>
-        <p>{stockError}</p>
-      </div>
-    );
-  }
+    search.trim() !== '' ||
+    deptFilter !== 'all' ||
+    consumableStatusFilter !== 'all' ||
+    assetStatusFilter !== 'all' ||
+    needsAttentionOnly;
 
   return (
-    <div>
-      {modulesError && (
-        <div
-          className="rounded border px-4 py-2 mb-4 text-xs"
-          style={{ borderColor: 'var(--color-warning)', backgroundColor: '#fffbeb', color: 'var(--color-warning)' }}
-        >
-          Department filter unavailable: {modulesError}
-        </div>
-      )}
-
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+    <div className="space-y-6">
+      {/* Top Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold" style={{ color: 'var(--color-fg)' }}>Stock Registry</h1>
-          <p className="text-sm mt-0.5" style={{ color: 'var(--color-fg-muted)' }}>
-            Real-time inventory levels, reorder thresholds, and low-stock tracking
+          <h1 className="text-2xl font-bold text-gray-900">Stock &amp; Assets</h1>
+          <p className="text-sm text-gray-500 mt-1">
+            Manage consumables and equipment across departments.
           </p>
         </div>
-        {CAN_ADD_ITEM && (
-          <button
-            type="button"
-            onClick={() => setIsAddModalOpen(true)}
-            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded text-white shadow-sm hover:opacity-95 focus:ring-2 focus:ring-blue-500 transition-opacity self-start sm:self-auto"
-            style={{ backgroundColor: 'var(--color-primary)' }}
-          >
-            <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} aria-hidden="true">
-              <path d="M12 5v14M5 12h14" />
-            </svg>
-            Add Item
-          </button>
-        )}
-      </div>
 
-      <div
-        className="rounded border p-4 mb-4 space-y-3"
-        style={{ borderColor: 'var(--color-border)', backgroundColor: 'var(--color-surface)' }}
-      >
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          <div className="relative">
-            <svg
-              className="absolute inset-y-0 left-2.5 my-auto w-3.5 h-3.5 pointer-events-none"
-              style={{ color: 'var(--color-fg-muted)' }}
-              viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true"
-            >
-              <circle cx="11" cy="11" r="8" />
-              <path d="M21 21l-4.35-4.35" />
-            </svg>
-            <input
-              type="search" value={search} onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search by name, SKU…" aria-label="Search stock items"
-              className="w-full pl-8 pr-3 py-1.5 text-xs rounded border bg-transparent placeholder:text-gray-400 focus:ring-2 focus:ring-blue-500 transition-colors"
-              style={{ borderColor: 'var(--color-border)', color: 'var(--color-fg)' }}
-            />
-          </div>
-
-          <div>
-            <select
-              value={deptFilter} onChange={(e) => handleDeptChange(e.target.value)}
-              aria-label="Filter by department"
-              className="w-full px-2.5 py-1.5 text-xs rounded border focus:ring-2 focus:ring-blue-500 transition-colors"
-              style={{ borderColor: 'var(--color-border)', color: 'var(--color-fg)', backgroundColor: 'var(--color-surface)' }}
-            >
-              <option value="all">All departments</option>
-              {deptOptions.map((opt) => (
-                <option key={opt.id} value={opt.id}>{opt.label}</option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <select
-              value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as StockStatus | 'all')}
-              aria-label="Filter by stock status"
-              className="w-full px-2.5 py-1.5 text-xs rounded border focus:ring-2 focus:ring-blue-500 transition-colors"
-              style={{ borderColor: 'var(--color-border)', color: 'var(--color-fg)', backgroundColor: 'var(--color-surface)' }}
-            >
-              <option value="all">All stock statuses</option>
-              <option value="in-stock">Healthy (In Stock)</option>
-              <option value="low-stock">Low Stock</option>
-              <option value="critical">Critical (Out of Stock)</option>
-            </select>
-          </div>
-
-          <div className="flex items-center">
-            <label className="inline-flex items-center gap-2 cursor-pointer select-none text-xs" style={{ color: 'var(--color-fg)' }}>
-              <input
-                type="checkbox" checked={showCriticalOnly}
-                onChange={(e) => setShowCriticalOnly(e.target.checked)}
-                className="rounded text-blue-600 focus:ring-blue-500 w-3.5 h-3.5"
-              />
-              <span>Needs attention only</span>
-            </label>
-          </div>
-        </div>
-
-        <div
-          className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t text-xs"
-          style={{ borderColor: 'var(--color-border)', color: 'var(--color-fg-muted)' }}
-        >
-          <div>
-            Showing{' '}
-            <span className="font-semibold" style={{ color: 'var(--color-fg)' }}>{sortedItems.length}</span>
-            {' '}of {resolvedStockItems.length} items
-            {deptFilter !== 'all' && (
-              <span className="ml-2 inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 font-medium">
-                Dept: {deptOptions.find((o) => o.id === deptFilter)?.label || deptFilter}
-              </span>
+        {/* Action Button */}
+        {hasAccessToAnyDepartment && (
+          <div className="flex items-center gap-2">
+            {activeTab === 'consumables' ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setModalError(null);
+                  setIsAddConsumableOpen(true);
+                }}
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-md text-white bg-blue-600 hover:bg-blue-700 shadow-sm transition-colors"
+              >
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                </svg>
+                Add Consumable
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setModalError(null);
+                  setIsAddAssetOpen(true);
+                }}
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-md text-white bg-blue-600 hover:bg-blue-700 shadow-sm transition-colors"
+              >
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                </svg>
+                Add Asset
+              </button>
             )}
           </div>
-          {hasActiveFilters && (
-            <button type="button" onClick={resetFilters} className="text-xs font-medium text-blue-600 hover:underline focus:outline-none">
-              Reset filters
-            </button>
-          )}
-        </div>
-      </div>
-
-      <div className="rounded border overflow-hidden" style={{ borderColor: 'var(--color-border)', backgroundColor: 'var(--color-surface)' }}>
-        {stockItems.length === 0 ? (
-          <div className="p-8">
-            <EmptyState
-              title="No inventory items available"
-              description="The stock service returned no inventory items. Add items or check back later."
-            />
-          </div>
-        ) : sortedItems.length === 0 ? (
-          <div className="p-8">
-            <EmptyState
-              title="No items found"
-              description="No inventory matches the current search or filter criteria."
-              actionLabel="Clear all filters"
-              actionHref="/stock"
-            />
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs" aria-label="Stock registry items">
-              <thead className="border-b" style={{ borderColor: 'var(--color-border)', backgroundColor: '#f8fafc' }}>
-                <tr>
-                  <th scope="col" className="py-2.5 px-4 font-semibold" style={{ color: 'var(--color-fg)' }}>
-                    <button type="button" onClick={() => handleSort('name')}
-                      className="inline-flex items-center gap-1 hover:text-blue-600 focus:outline-none"
-                      aria-sort={sortKey === 'name' ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}>
-                      Item Name<span aria-hidden="true">{sortKey === 'name' ? (sortDir === 'asc' ? ' ▲' : ' ▼') : ' ↕'}</span>
-                    </button>
-                  </th>
-                  <th scope="col" className="py-2.5 px-4 font-semibold" style={{ color: 'var(--color-fg)' }}>SKU</th>
-                  <th scope="col" className="py-2.5 px-4 font-semibold" style={{ color: 'var(--color-fg)' }}>Department</th>
-                  <th scope="col" className="py-2.5 px-4 font-semibold text-right" style={{ color: 'var(--color-fg)' }}>
-                    <button type="button" onClick={() => handleSort('currentStock')}
-                      className="inline-flex items-center gap-1 hover:text-blue-600 focus:outline-none ml-auto"
-                      aria-sort={sortKey === 'currentStock' ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}>
-                      Current Stock<span aria-hidden="true">{sortKey === 'currentStock' ? (sortDir === 'asc' ? ' ▲' : ' ▼') : ' ↕'}</span>
-                    </button>
-                  </th>
-                  <th scope="col" className="py-2.5 px-4 font-semibold text-right" style={{ color: 'var(--color-fg)' }}>
-                    <button type="button" onClick={() => handleSort('minThreshold')}
-                      className="inline-flex items-center gap-1 hover:text-blue-600 focus:outline-none ml-auto"
-                      aria-sort={sortKey === 'minThreshold' ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}>
-                      Threshold<span aria-hidden="true">{sortKey === 'minThreshold' ? (sortDir === 'asc' ? ' ▲' : ' ▼') : ' ↕'}</span>
-                    </button>
-                  </th>
-                  <th scope="col" className="py-2.5 px-4 font-semibold" style={{ color: 'var(--color-fg)' }}>Unit</th>
-                  <th scope="col" className="py-2.5 px-4 font-semibold" style={{ color: 'var(--color-fg)' }}>
-                    <button type="button" onClick={() => handleSort('status')}
-                      className="inline-flex items-center gap-1 hover:text-blue-600 focus:outline-none"
-                      aria-sort={sortKey === 'status' ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}>
-                      Status<span aria-hidden="true">{sortKey === 'status' ? (sortDir === 'asc' ? ' ▲' : ' ▼') : ' ↕'}</span>
-                    </button>
-                  </th>
-                  <th scope="col" className="py-2.5 px-4 font-semibold text-right" style={{ color: 'var(--color-fg)' }}>Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y" style={{ borderColor: 'var(--color-border)' }}>
-                {sortedItems.map((item) => (
-                  <tr key={item.id} className="hover:bg-gray-50/75 transition-colors">
-                    <td className="py-2.5 px-4 font-medium" style={{ color: 'var(--color-fg)' }}>
-                      <Link href={`/stock/${item.id}`} className="hover:underline hover:text-blue-600 block truncate max-w-[10rem] sm:max-w-[14rem]">{item.name}</Link>
-                    </td>
-                    <td className="py-2.5 px-4 font-mono text-[11px] whitespace-nowrap" style={{ color: 'var(--color-fg-muted)' }}>{item.sku}</td>
-                    <td className="py-2.5 px-4 max-w-[8rem] truncate" style={{ color: 'var(--color-fg-muted)' }}>{item.department}</td>
-                    <td className="py-2.5 px-4 text-right font-medium whitespace-nowrap" style={{ color: 'var(--color-fg)' }}>{item.currentStock.toLocaleString()}</td>
-                    <td className="py-2.5 px-4 text-right whitespace-nowrap" style={{ color: 'var(--color-fg-muted)' }}>{item.minThreshold.toLocaleString()}</td>
-                    <td className="py-2.5 px-4 whitespace-nowrap" style={{ color: 'var(--color-fg-muted)' }}>{item.unit}</td>
-                    <td className="py-2.5 px-4 whitespace-nowrap"><StatusBadge status={item.status} /></td>
-                    <td className="py-2.5 px-4 text-right whitespace-nowrap">
-                      <Link href={`/stock/${item.id}`} className="inline-flex items-center px-2 py-1 rounded text-xs font-medium text-blue-600 hover:bg-blue-50 focus:ring-2 focus:ring-blue-500 transition-colors">
-                        Details
-                      </Link>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
         )}
       </div>
 
-      {isAddModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" role="dialog" aria-modal="true" aria-labelledby="modal-add-title">
-          <div className="w-full max-w-md rounded-lg shadow-xl border p-5 space-y-4" style={{ borderColor: 'var(--color-border)', backgroundColor: 'var(--color-surface)' }}>
-            <div className="flex items-center justify-between border-b pb-3" style={{ borderColor: 'var(--color-border)' }}>
-              <div>
-                <h3 id="modal-add-title" className="text-base font-semibold" style={{ color: 'var(--color-fg)' }}>Add Inventory Item</h3>
-                <p className="text-xs" style={{ color: 'var(--color-fg-muted)' }}>
-                  Presentational UI preview — inventory mutation logic is handled by backend services
-                </p>
-              </div>
-              <button type="button" onClick={() => setIsAddModalOpen(false)}
-                className="p-1 rounded text-gray-400 hover:text-gray-600 hover:bg-gray-100" aria-label="Close dialog">
-                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
-                  <path d="M18 6L6 18M6 6l12 12" />
-                </svg>
-              </button>
-            </div>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                alert('Item creation preview: Backend stock transaction logic is maintained by team services.');
-                setIsAddModalOpen(false);
-              }}
-              className="space-y-3 text-xs"
+      {/* Main Tabs */}
+      <div className="border-b border-gray-200">
+        <nav className="flex space-x-6" aria-label="Inventory Types">
+          <button
+            type="button"
+            onClick={() => handleTabChange('consumables')}
+            className={`py-3 px-1 border-b-2 font-semibold text-sm transition-colors ${
+              activeTab === 'consumables'
+                ? 'border-blue-600 text-blue-600'
+                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+            }`}
+          >
+            Consumables
+            <span
+              className={`ml-2 py-0.5 px-2 rounded-full text-xs font-mono ${
+                activeTab === 'consumables'
+                  ? 'bg-blue-100 text-blue-700'
+                  : 'bg-gray-100 text-gray-600'
+              }`}
             >
-              <div>
-                <label className="block font-medium mb-1" style={{ color: 'var(--color-fg)' }}>Item Name</label>
-                <input type="text" required placeholder="e.g., Cement Bags Grade 43"
-                  className="w-full px-2.5 py-1.5 rounded border focus:ring-2 focus:ring-blue-500"
-                  style={{ borderColor: 'var(--color-border)' }} />
+              {visibleConsumables.length}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleTabChange('assets')}
+            className={`py-3 px-1 border-b-2 font-semibold text-sm transition-colors ${
+              activeTab === 'assets'
+                ? 'border-blue-600 text-blue-600'
+                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+            }`}
+          >
+            Assets
+            <span
+              className={`ml-2 py-0.5 px-2 rounded-full text-xs font-mono ${
+                activeTab === 'assets'
+                  ? 'bg-blue-100 text-blue-700'
+                  : 'bg-gray-100 text-gray-600'
+              }`}
+            >
+              {visibleAssets.length}
+            </span>
+          </button>
+        </nav>
+      </div>
+
+      {!hasAccessToAnyDepartment ? (
+        <div className="bg-white rounded-lg border border-gray-200 p-8 text-center">
+          <h3 className="text-base font-semibold text-gray-900">No Department Access</h3>
+          <p className="text-sm text-gray-500 mt-1 max-w-md mx-auto">
+            You have not been assigned permissions to any department. Contact an administrator to be granted access.
+          </p>
+        </div>
+      ) : (
+        <>
+          {/* Metric Cards */}
+          {activeTab === 'consumables' ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <MetricCard
+                title="Total Items"
+                value={visibleConsumables.length}
+                subtitle="Catalog entries"
+              />
+              <MetricCard
+                title="Low Stock"
+                value={lowStockConsumablesCount}
+                trend={lowStockConsumablesCount > 0 ? 'down' : 'neutral'}
+                subtitle="At or below minimum threshold"
+              />
+              <MetricCard
+                title="Out of Stock"
+                value={criticalConsumablesCount}
+                trend={criticalConsumablesCount > 0 ? 'down' : 'neutral'}
+                subtitle="Zero balance"
+              />
+              <MetricCard
+                title="Total Units On Hand"
+                value={totalQuantity.toLocaleString()}
+                subtitle="Aggregated stock quantity"
+              />
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <MetricCard
+                title="Total Assets"
+                value={visibleAssets.length}
+                subtitle="Tracked equipment units"
+              />
+              <MetricCard
+                title="Active"
+                value={activeAssetsCount}
+                trend="up"
+                subtitle="Operational in service"
+              />
+              <MetricCard
+                title="In Repair"
+                value={inRepairAssetsCount}
+                trend={inRepairAssetsCount > 0 ? 'down' : 'neutral'}
+                subtitle="Undergoing service"
+              />
+              <MetricCard
+                title="Maintenance Scheduled"
+                value={maintenanceDueCount}
+                subtitle="Upcoming service dates"
+              />
+            </div>
+          )}
+
+          {/* Filter Bar */}
+          <div className="bg-white rounded-lg border border-gray-200 p-4 shadow-xs space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              {/* Text Search */}
+              <div className="relative">
+                <svg
+                  className="absolute inset-y-0 left-2.5 my-auto w-3.5 h-3.5 text-gray-400 pointer-events-none"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                >
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="M21 21l-4.35-4.35" />
+                </svg>
+                <input
+                  type="search"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder={
+                    activeTab === 'consumables' ? 'Search by name, SKU...' : 'Search by name, tag, serial...'
+                  }
+                  className="w-full pl-8 pr-3 py-1.5 text-xs rounded border border-gray-300 bg-white placeholder:text-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                />
               </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-medium mb-1" style={{ color: 'var(--color-fg)' }}>SKU</label>
-                  <input type="text" required placeholder="CIV-010"
-                    className="w-full px-2.5 py-1.5 rounded border focus:ring-2 focus:ring-blue-500"
-                    style={{ borderColor: 'var(--color-border)' }} />
-                </div>
-                <div>
-                  <label className="block font-medium mb-1" style={{ color: 'var(--color-fg)' }}>Unit</label>
-                  <input type="text" required placeholder="bags, meters, pcs"
-                    className="w-full px-2.5 py-1.5 rounded border focus:ring-2 focus:ring-blue-500"
-                    style={{ borderColor: 'var(--color-border)' }} />
-                </div>
-              </div>
+
+              {/* Department Hierarchical Filter */}
               <div>
-                <label className="block font-medium mb-1" style={{ color: 'var(--color-fg)' }}>Department</label>
-                <select className="w-full px-2.5 py-1.5 rounded border focus:ring-2 focus:ring-blue-500"
-                  style={{ borderColor: 'var(--color-border)', color: 'var(--color-fg)', backgroundColor: 'var(--color-surface)' }}>
-                  {deptOptions.filter((o) => o.isChild).map((o) => (
-                    <option key={o.id} value={o.id}>{o.label.replace(/^— /, '')}</option>
+                <select
+                  value={deptFilter}
+                  onChange={(e) => handleDeptFilterChange(e.target.value)}
+                  className="w-full py-1.5 px-3 text-xs rounded border border-gray-300 bg-white text-gray-700 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                >
+                  <option value="all">All Departments</option>
+                  {flatDepts.map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.depth > 0 ? '— '.repeat(d.depth) : ''}
+                      {d.name} {d.areaCode ? `[${d.areaCode}]` : ''}
+                    </option>
                   ))}
                 </select>
               </div>
+
+              {/* Status Filter */}
+              <div>
+                {activeTab === 'consumables' ? (
+                  <select
+                    value={consumableStatusFilter}
+                    onChange={(e) => setConsumableStatusFilter(e.target.value as StockStatus | 'all')}
+                    className="w-full py-1.5 px-3 text-xs rounded border border-gray-300 bg-white text-gray-700 focus:ring-2 focus:ring-blue-500 transition-colors"
+                  >
+                    <option value="all">All Statuses</option>
+                    <option value="in-stock">In Stock</option>
+                    <option value="low-stock">Low Stock</option>
+                    <option value="critical">Out of Stock</option>
+                  </select>
+                ) : (
+                  <select
+                    value={assetStatusFilter}
+                    onChange={(e) => setAssetStatusFilter(e.target.value as AssetStatus | 'all')}
+                    className="w-full py-1.5 px-3 text-xs rounded border border-gray-300 bg-white text-gray-700 focus:ring-2 focus:ring-blue-500 transition-colors"
+                  >
+                    <option value="all">All Statuses</option>
+                    <option value="ACTIVE">ACTIVE</option>
+                    <option value="IN_REPAIR">IN_REPAIR</option>
+                    <option value="RETIRED">RETIRED</option>
+                    <option value="LOST">LOST</option>
+                  </select>
+                )}
+              </div>
+
+              {/* Attention Quick Toggle */}
+              <div className="flex items-center">
+                <label className="inline-flex items-center gap-2 cursor-pointer select-none text-xs text-gray-700">
+                  <input
+                    type="checkbox"
+                    checked={needsAttentionOnly}
+                    onChange={(e) => setNeedsAttentionOnly(e.target.checked)}
+                    className="rounded border-gray-300 text-blue-600 focus:ring-blue-500 w-3.5 h-3.5"
+                  />
+                  <span>Needs Attention Only</span>
+                </label>
+              </div>
+            </div>
+
+            {hasActiveFilters && (
+              <div className="flex items-center justify-between pt-2 border-t border-gray-100 text-xs text-gray-500">
+                <span>
+                  Showing{' '}
+                  <strong className="text-gray-900">
+                    {activeTab === 'consumables' ? filteredConsumables.length : filteredAssets.length}
+                  </strong>{' '}
+                  matching items
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearch('');
+                    handleDeptFilterChange('all');
+                    setConsumableStatusFilter('all');
+                    setAssetStatusFilter('all');
+                    setNeedsAttentionOnly(false);
+                  }}
+                  className="text-blue-600 hover:text-blue-800 font-semibold"
+                >
+                  Clear Filters
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* Consumables Table */}
+          {activeTab === 'consumables' && (
+            <div className="bg-white rounded-lg border border-gray-200 overflow-hidden shadow-xs">
+              {consumablesLoading ? (
+                <div className="p-8 text-center text-sm text-gray-500">Loading consumables...</div>
+              ) : sortedConsumables.length === 0 ? (
+                <div className="p-12 text-center">
+                  <EmptyState
+                    title="No consumables found"
+                    description={
+                      hasActiveFilters
+                        ? 'No consumables match your search or filter criteria.'
+                        : 'No consumable stock items registered yet.'
+                    }
+                    actionLabel={hasActiveFilters ? 'Clear Filters' : 'Add Consumable'}
+                    actionHref={hasActiveFilters ? '/stock' : undefined}
+                  />
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs" aria-label="Consumables inventory">
+                    <thead className="bg-gray-50/80 border-b border-gray-200 text-gray-700">
+                      <tr>
+                        <th scope="col" className="py-3 px-4 font-semibold">
+                          <button
+                            type="button"
+                            onClick={() => handleSort('name')}
+                            className="inline-flex items-center gap-1 hover:text-blue-600"
+                          >
+                            Item Name
+                          </button>
+                        </th>
+                        <th scope="col" className="py-3 px-4 font-semibold">
+                          SKU
+                        </th>
+                        <th scope="col" className="py-3 px-4 font-semibold">
+                          Department
+                        </th>
+                        <th scope="col" className="py-3 px-4 font-semibold text-right">
+                          <button
+                            type="button"
+                            onClick={() => handleSort('currentStock')}
+                            className="inline-flex items-center gap-1 hover:text-blue-600 ml-auto"
+                          >
+                            Current Stock
+                          </button>
+                        </th>
+                        <th scope="col" className="py-3 px-4 font-semibold text-right">
+                          <button
+                            type="button"
+                            onClick={() => handleSort('minThreshold')}
+                            className="inline-flex items-center gap-1 hover:text-blue-600 ml-auto"
+                          >
+                            Min Threshold
+                          </button>
+                        </th>
+                        <th scope="col" className="py-3 px-4 font-semibold text-right">
+                          Reorder Qty
+                        </th>
+                        <th scope="col" className="py-3 px-4 font-semibold">
+                          Unit
+                        </th>
+                        <th scope="col" className="py-3 px-4 font-semibold">
+                          Status
+                        </th>
+                        <th scope="col" className="py-3 px-4 font-semibold text-right">
+                          Actions
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-100 text-gray-700">
+                      {sortedConsumables.map((item) => {
+                        const status = computeStockStatus(item.currentStock, item.minThreshold);
+                        const deptPathStr = departmentPath(item.moduleId, deptMap);
+
+                        return (
+                          <tr key={item.id} className="hover:bg-gray-50/80 transition-colors">
+                            <td className="py-3 px-4 font-medium text-gray-900">
+                              <Link href={`/stock/${item.id}`} className="hover:underline hover:text-blue-600 block font-semibold">
+                                {item.name}
+                              </Link>
+                            </td>
+                            <td className="py-3 px-4 font-mono text-[11px] text-gray-500 whitespace-nowrap">
+                              {item.sku}
+                            </td>
+                            <td className="py-3 px-4 max-w-[12rem] truncate" title={deptPathStr}>
+                              <span className="text-gray-900 font-medium">
+                                {deptMap.get(item.moduleId)?.name || item.moduleId}
+                              </span>
+                              {deptMap.get(item.moduleId)?.parentId && (
+                                <span className="block text-[10px] text-gray-400 truncate">{deptPathStr}</span>
+                              )}
+                            </td>
+                            <td className="py-3 px-4 text-right font-semibold text-gray-900 whitespace-nowrap">
+                              <span
+                                className={
+                                  item.currentStock <= 0
+                                    ? 'text-red-600 font-bold'
+                                    : item.currentStock <= item.minThreshold
+                                    ? 'text-amber-600 font-bold'
+                                    : ''
+                                }
+                              >
+                                {item.currentStock.toLocaleString()}
+                              </span>
+                            </td>
+                            <td className="py-3 px-4 text-right text-gray-500 whitespace-nowrap">
+                              {item.minThreshold.toLocaleString()}
+                            </td>
+                            <td className="py-3 px-4 text-right text-gray-500 whitespace-nowrap">
+                              {item.reorderQty ?? 1}
+                            </td>
+                            <td className="py-3 px-4 text-gray-500 whitespace-nowrap">{item.unit}</td>
+                            <td className="py-3 px-4 whitespace-nowrap">
+                              <StatusBadge status={status} />
+                            </td>
+                            <td className="py-3 px-4 text-right whitespace-nowrap">
+                              <button
+                                type="button"
+                                onClick={() => openEditConsumable(item)}
+                                className="inline-flex items-center px-2 py-1 rounded text-xs font-medium text-gray-700 hover:bg-gray-100 transition-colors mr-1"
+                              >
+                                Edit
+                              </button>
+                              <Link
+                                href={`/stock/${item.id}`}
+                                className="inline-flex items-center px-2.5 py-1 rounded text-xs font-semibold text-blue-600 hover:bg-blue-50 transition-colors"
+                              >
+                                View
+                              </Link>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Assets Table */}
+          {activeTab === 'assets' && (
+            <div className="bg-white rounded-lg border border-gray-200 overflow-hidden shadow-xs">
+              {assetsLoading ? (
+                <div className="p-8 text-center text-sm text-gray-500">Loading assets...</div>
+              ) : sortedAssets.length === 0 ? (
+                <div className="p-12 text-center">
+                  <EmptyState
+                    title="No assets found"
+                    description={
+                      hasActiveFilters
+                        ? 'No assets match your search or filter criteria.'
+                        : 'No assets registered yet.'
+                    }
+                    actionLabel={hasActiveFilters ? 'Clear Filters' : 'Add Asset'}
+                    actionHref={hasActiveFilters ? '/stock?tab=assets' : undefined}
+                  />
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs" aria-label="Assets inventory">
+                    <thead className="bg-gray-50/80 border-b border-gray-200 text-gray-700">
+                      <tr>
+                        <th scope="col" className="py-3 px-4 font-semibold">
+                          <button
+                            type="button"
+                            onClick={() => handleSort('name')}
+                            className="inline-flex items-center gap-1 hover:text-blue-600"
+                          >
+                            Asset Name
+                          </button>
+                        </th>
+                        <th scope="col" className="py-3 px-4 font-semibold">
+                          Asset Tag &amp; Serial
+                        </th>
+                        <th scope="col" className="py-3 px-4 font-semibold">
+                          Department
+                        </th>
+                        <th scope="col" className="py-3 px-4 font-semibold">
+                          Status
+                        </th>
+                        <th scope="col" className="py-3 px-4 font-semibold">
+                          Next Maintenance Date
+                        </th>
+                        <th scope="col" className="py-3 px-4 font-semibold text-right">
+                          Actions
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-100 text-gray-700">
+                      {sortedAssets.map((asset) => {
+                        const deptPathStr = departmentPath(asset.moduleId, deptMap);
+
+                        return (
+                          <tr key={asset.id} className="hover:bg-gray-50/80 transition-colors">
+                            <td className="py-3 px-4 font-medium text-gray-900">
+                              <p className="font-semibold text-gray-900">{asset.name}</p>
+                              {asset.purchaseDate && (
+                                <p className="text-[11px] text-gray-400">
+                                  Registered: {asset.purchaseDate}
+                                </p>
+                              )}
+                            </td>
+                            <td className="py-3 px-4 whitespace-nowrap">
+                              <span className="font-mono font-semibold text-gray-800 bg-gray-100 px-1.5 py-0.5 rounded text-[11px]">
+                                {asset.assetTag}
+                              </span>
+                              <span className="block font-mono text-[10px] text-gray-400 mt-0.5">
+                                SN: {asset.serialNumber}
+                              </span>
+                            </td>
+                            <td className="py-3 px-4 max-w-[12rem] truncate" title={deptPathStr}>
+                              <span className="text-gray-900 font-medium">
+                                {deptMap.get(asset.moduleId)?.name || asset.moduleId}
+                              </span>
+                              {deptMap.get(asset.moduleId)?.parentId && (
+                                <span className="block text-[10px] text-gray-400 truncate">{deptPathStr}</span>
+                              )}
+                            </td>
+                            <td className="py-3 px-4 whitespace-nowrap">
+                              <select
+                                value={asset.status}
+                                disabled={asset.status === 'RETIRED' || asset.status === 'LOST'}
+                                onChange={(e) => handleAssetStatusChange(asset.id, e.target.value as AssetStatus)}
+                                className={`text-xs font-semibold px-2 py-0.5 rounded border ${
+                                  asset.status === 'ACTIVE'
+                                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                    : asset.status === 'IN_REPAIR'
+                                    ? 'bg-amber-50 text-amber-700 border-amber-200'
+                                    : 'bg-gray-100 text-gray-600 border-gray-300'
+                                }`}
+                              >
+                                <option value="ACTIVE">ACTIVE</option>
+                                <option value="IN_REPAIR">IN_REPAIR</option>
+                                <option value="RETIRED">RETIRED</option>
+                                <option value="LOST">LOST</option>
+                              </select>
+                            </td>
+                            <td className="py-3 px-4 whitespace-nowrap">
+                              {asset.nextMaintenanceDate ? (
+                                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200">
+                                  <span className="w-1.5 h-1.5 rounded-full bg-blue-600" />
+                                  Due: {asset.nextMaintenanceDate}
+                                </span>
+                              ) : (
+                                <span className="text-gray-400 italic">No schedule set</span>
+                              )}
+                            </td>
+                            <td className="py-3 px-4 text-right whitespace-nowrap">
+                              <button
+                                type="button"
+                                onClick={() => openEditAsset(asset)}
+                                className="inline-flex items-center px-2 py-1 rounded text-xs font-medium text-gray-700 hover:bg-gray-100 transition-colors mr-1"
+                              >
+                                Edit
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setSelectedAssetForMaint(asset);
+                                  setModalError(null);
+                                }}
+                                className="inline-flex items-center px-2.5 py-1 rounded text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 transition-colors"
+                              >
+                                Log Service
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          )}
+        </>
+      )}
+
+      {/* Add Consumable Modal */}
+      {isAddConsumableOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+          <div className="w-full max-w-lg rounded-xl shadow-2xl border bg-white p-6 space-y-4">
+            <div className="flex items-center justify-between border-b pb-3">
+              <div>
+                <h3 className="text-base font-bold text-gray-900">Add Consumable</h3>
+                <p className="text-xs text-gray-500">
+                  Consumables deplete upon usage and track minimum stock safety thresholds.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsAddConsumableOpen(false)}
+                className="p-1 rounded text-gray-400 hover:text-gray-600 hover:bg-gray-100"
+                aria-label="Close"
+              >
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            <form onSubmit={handleAddConsumableSubmit} className="space-y-4 text-xs">
+              {modalError && (
+                <div className="p-3 rounded-md bg-red-50 text-red-700 border border-red-200">
+                  {modalError}
+                </div>
+              )}
+
+              <div>
+                <label className="block font-semibold text-gray-700 mb-1">
+                  Item Name <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={newConsumable.name}
+                  onChange={(e) => setNewConsumable({ ...newConsumable, name: e.target.value })}
+                  placeholder="e.g. Handwash 5L Can"
+                  className="w-full px-3 py-2 rounded-md border border-gray-300 focus:ring-2 focus:ring-blue-500 text-sm"
+                />
+              </div>
+
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-medium mb-1" style={{ color: 'var(--color-fg)' }}>Initial Quantity</label>
-                  <input type="number" min="0" defaultValue="0"
-                    className="w-full px-2.5 py-1.5 rounded border focus:ring-2 focus:ring-blue-500"
-                    style={{ borderColor: 'var(--color-border)' }} />
+                  <label className="block font-semibold text-gray-700 mb-1">
+                    SKU Code <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={newConsumable.sku}
+                    onChange={(e) => setNewConsumable({ ...newConsumable, sku: e.target.value })}
+                    placeholder="CIV-SAN-001"
+                    className="w-full px-3 py-2 rounded-md border border-gray-300 focus:ring-2 focus:ring-blue-500 font-mono text-sm"
+                  />
                 </div>
+
                 <div>
-                  <label className="block font-medium mb-1" style={{ color: 'var(--color-fg)' }}>Low-Stock Alert Level</label>
-                  <input type="number" min="1" defaultValue="10"
-                    className="w-full px-2.5 py-1.5 rounded border focus:ring-2 focus:ring-blue-500"
-                    style={{ borderColor: 'var(--color-border)' }} />
+                  <label className="block font-semibold text-gray-700 mb-1">
+                    Unit of Measure <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={newConsumable.unit}
+                    onChange={(e) => setNewConsumable({ ...newConsumable, unit: e.target.value })}
+                    placeholder="Bottles, Litres, Cans, Boxes"
+                    className="w-full px-3 py-2 rounded-md border border-gray-300 focus:ring-2 focus:ring-blue-500 text-sm"
+                  />
                 </div>
               </div>
-              <div className="flex items-center justify-end gap-2 pt-3 border-t" style={{ borderColor: 'var(--color-border)' }}>
-                <button type="button" onClick={() => setIsAddModalOpen(false)}
-                  className="px-3 py-1.5 rounded border hover:opacity-80 focus:ring-2 focus:ring-gray-300 transition-colors"
-                  style={{ borderColor: 'var(--color-border)', color: 'var(--color-fg)' }}>
+
+              <div>
+                <label className="block font-semibold text-gray-700 mb-1">
+                  Department <span className="text-red-500">*</span>
+                </label>
+                <select
+                  required
+                  value={newConsumable.moduleId}
+                  onChange={(e) => setNewConsumable({ ...newConsumable, moduleId: e.target.value })}
+                  className="w-full px-3 py-2 rounded-md border border-gray-300 bg-white focus:ring-2 focus:ring-blue-500 text-sm"
+                >
+                  <option value="" disabled>
+                    Select Department
+                  </option>
+                  {flatDepts.map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.depth > 0 ? '— '.repeat(d.depth) : ''}
+                      {d.name} {d.areaCode ? `[${d.areaCode}]` : ''}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="grid grid-cols-3 gap-3">
+                <div>
+                  <label className="block font-semibold text-gray-700 mb-1">Initial Stock</label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={newConsumable.currentStock}
+                    onChange={(e) =>
+                      setNewConsumable({ ...newConsumable, currentStock: parseInt(e.target.value, 10) || 0 })
+                    }
+                    className="w-full px-3 py-2 rounded-md border border-gray-300 focus:ring-2 focus:ring-blue-500 text-sm"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-semibold text-gray-700 mb-1">Min Threshold</label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={newConsumable.minThreshold}
+                    onChange={(e) =>
+                      setNewConsumable({ ...newConsumable, minThreshold: parseInt(e.target.value, 10) || 0 })
+                    }
+                    className="w-full px-3 py-2 rounded-md border border-gray-300 focus:ring-2 focus:ring-blue-500 text-sm"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-semibold text-gray-700 mb-1">Reorder Qty</label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={newConsumable.reorderQty}
+                    onChange={(e) =>
+                      setNewConsumable({ ...newConsumable, reorderQty: parseInt(e.target.value, 10) || 1 })
+                    }
+                    className="w-full px-3 py-2 rounded-md border border-gray-300 focus:ring-2 focus:ring-blue-500 text-sm"
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-3 border-t">
+                <button
+                  type="button"
+                  onClick={() => setIsAddConsumableOpen(false)}
+                  className="px-4 py-2 rounded-md border border-gray-300 text-gray-700 hover:bg-gray-50 font-medium"
+                >
                   Cancel
                 </button>
-                <button type="submit"
-                  className="px-3 py-1.5 rounded text-white font-medium hover:opacity-95 focus:ring-2 focus:ring-blue-500 transition-opacity"
-                  style={{ backgroundColor: 'var(--color-primary)' }}>
-                  Save (Preview)
+                <button
+                  type="submit"
+                  disabled={modalSubmitting}
+                  className="px-4 py-2 rounded-md bg-blue-600 text-white font-semibold hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
+                >
+                  {modalSubmitting ? 'Saving...' : 'Save Consumable'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Consumable Modal */}
+      {editingConsumable && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+          <div className="w-full max-w-lg rounded-xl shadow-2xl border bg-white p-6 space-y-4">
+            <div className="flex items-center justify-between border-b pb-3">
+              <div>
+                <h3 className="text-base font-bold text-gray-900">Edit Consumable</h3>
+                <p className="text-xs text-gray-500">Update item details, thresholds, and department.</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditingConsumable(null)}
+                className="p-1 rounded text-gray-400 hover:text-gray-600 hover:bg-gray-100"
+                aria-label="Close"
+              >
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            <form onSubmit={handleEditConsumableSubmit} className="space-y-4 text-xs">
+              {modalError && (
+                <div className="p-3 rounded-md bg-red-50 text-red-700 border border-red-200">
+                  {modalError}
+                </div>
+              )}
+
+              <div>
+                <label className="block font-semibold text-gray-700 mb-1">
+                  Item Name <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={editConsumableForm.name}
+                  onChange={(e) => setEditConsumableForm({ ...editConsumableForm, name: e.target.value })}
+                  className="w-full px-3 py-2 rounded-md border border-gray-300 focus:ring-2 focus:ring-blue-500 text-sm"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold text-gray-700 mb-1">
+                    SKU Code <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={editConsumableForm.sku}
+                    onChange={(e) => setEditConsumableForm({ ...editConsumableForm, sku: e.target.value })}
+                    className="w-full px-3 py-2 rounded-md border border-gray-300 focus:ring-2 focus:ring-blue-500 font-mono text-sm"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-semibold text-gray-700 mb-1">
+                    Unit of Measure <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={editConsumableForm.unit}
+                    onChange={(e) => setEditConsumableForm({ ...editConsumableForm, unit: e.target.value })}
+                    className="w-full px-3 py-2 rounded-md border border-gray-300 focus:ring-2 focus:ring-blue-500 text-sm"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-semibold text-gray-700 mb-1">
+                  Department <span className="text-red-500">*</span>
+                </label>
+                <select
+                  required
+                  value={editConsumableForm.moduleId}
+                  onChange={(e) => setEditConsumableForm({ ...editConsumableForm, moduleId: e.target.value })}
+                  className="w-full px-3 py-2 rounded-md border border-gray-300 bg-white focus:ring-2 focus:ring-blue-500 text-sm"
+                >
+                  {flatDepts.map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.depth > 0 ? '— '.repeat(d.depth) : ''}
+                      {d.name} {d.areaCode ? `[${d.areaCode}]` : ''}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold text-gray-700 mb-1">Min Threshold</label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={editConsumableForm.minThreshold}
+                    onChange={(e) =>
+                      setEditConsumableForm({
+                        ...editConsumableForm,
+                        minThreshold: parseInt(e.target.value, 10) || 0,
+                      })
+                    }
+                    className="w-full px-3 py-2 rounded-md border border-gray-300 focus:ring-2 focus:ring-blue-500 text-sm"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-semibold text-gray-700 mb-1">Reorder Qty</label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={editConsumableForm.reorderQty}
+                    onChange={(e) =>
+                      setEditConsumableForm({
+                        ...editConsumableForm,
+                        reorderQty: parseInt(e.target.value, 10) || 1,
+                      })
+                    }
+                    className="w-full px-3 py-2 rounded-md border border-gray-300 focus:ring-2 focus:ring-blue-500 text-sm"
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-3 border-t">
+                <button
+                  type="button"
+                  onClick={() => setEditingConsumable(null)}
+                  className="px-4 py-2 rounded-md border border-gray-300 text-gray-700 hover:bg-gray-50 font-medium"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={modalSubmitting}
+                  className="px-4 py-2 rounded-md bg-blue-600 text-white font-semibold hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
+                >
+                  {modalSubmitting ? 'Saving...' : 'Update Consumable'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Add Asset Modal */}
+      {isAddAssetOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+          <div className="w-full max-w-lg rounded-xl shadow-2xl border bg-white p-6 space-y-4">
+            <div className="flex items-center justify-between border-b pb-3">
+              <div>
+                <h3 className="text-base font-bold text-gray-900">Add Asset</h3>
+                <p className="text-xs text-gray-500">
+                  Assets are equipment units tracked individually by asset tag and serial number.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsAddAssetOpen(false)}
+                className="p-1 rounded text-gray-400 hover:text-gray-600 hover:bg-gray-100"
+                aria-label="Close"
+              >
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            <form onSubmit={handleAddAssetSubmit} className="space-y-4 text-xs">
+              {modalError && (
+                <div className="p-3 rounded-md bg-red-50 text-red-700 border border-red-200">
+                  {modalError}
+                </div>
+              )}
+
+              <div>
+                <label className="block font-semibold text-gray-700 mb-1">
+                  Asset Name <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={newAsset.name}
+                  onChange={(e) => setNewAsset({ ...newAsset, name: e.target.value })}
+                  placeholder="e.g. Submersible Water Pump 5HP"
+                  className="w-full px-3 py-2 rounded-md border border-gray-300 focus:ring-2 focus:ring-blue-500 text-sm"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold text-gray-700 mb-1">
+                    Asset Tag <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={newAsset.assetTag}
+                    onChange={(e) => setNewAsset({ ...newAsset, assetTag: e.target.value })}
+                    placeholder="PLM-PMP-002"
+                    className="w-full px-3 py-2 rounded-md border border-gray-300 focus:ring-2 focus:ring-blue-500 font-mono text-sm"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-semibold text-gray-700 mb-1">
+                    Serial Number <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={newAsset.serialNumber}
+                    onChange={(e) => setNewAsset({ ...newAsset, serialNumber: e.target.value })}
+                    placeholder="SN-998822"
+                    className="w-full px-3 py-2 rounded-md border border-gray-300 focus:ring-2 focus:ring-blue-500 font-mono text-sm"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-semibold text-gray-700 mb-1">
+                  Department <span className="text-red-500">*</span>
+                </label>
+                <select
+                  required
+                  value={newAsset.moduleId}
+                  onChange={(e) => setNewAsset({ ...newAsset, moduleId: e.target.value })}
+                  className="w-full px-3 py-2 rounded-md border border-gray-300 bg-white focus:ring-2 focus:ring-blue-500 text-sm"
+                >
+                  <option value="" disabled>
+                    Select Department
+                  </option>
+                  {flatDepts.map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.depth > 0 ? '— '.repeat(d.depth) : ''}
+                      {d.name} {d.areaCode ? `[${d.areaCode}]` : ''}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold text-gray-700 mb-1">Status</label>
+                  <select
+                    value={newAsset.status}
+                    onChange={(e) => setNewAsset({ ...newAsset, status: e.target.value as AssetStatus })}
+                    className="w-full px-3 py-2 rounded-md border border-gray-300 bg-white focus:ring-2 focus:ring-blue-500 text-sm"
+                  >
+                    <option value="ACTIVE">ACTIVE</option>
+                    <option value="IN_REPAIR">IN_REPAIR</option>
+                    <option value="RETIRED">RETIRED</option>
+                    <option value="LOST">LOST</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block font-semibold text-gray-700 mb-1">Registration Date</label>
+                  <input
+                    type="date"
+                    value={newAsset.purchaseDate}
+                    onChange={(e) => setNewAsset({ ...newAsset, purchaseDate: e.target.value })}
+                    className="w-full px-3 py-2 rounded-md border border-gray-300 focus:ring-2 focus:ring-blue-500 text-sm"
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-3 border-t">
+                <button
+                  type="button"
+                  onClick={() => setIsAddAssetOpen(false)}
+                  className="px-4 py-2 rounded-md border border-gray-300 text-gray-700 hover:bg-gray-50 font-medium"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={modalSubmitting}
+                  className="px-4 py-2 rounded-md bg-blue-600 text-white font-semibold hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
+                >
+                  {modalSubmitting ? 'Registering...' : 'Save Asset'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Asset Modal */}
+      {editingAsset && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+          <div className="w-full max-w-lg rounded-xl shadow-2xl border bg-white p-6 space-y-4">
+            <div className="flex items-center justify-between border-b pb-3">
+              <div>
+                <h3 className="text-base font-bold text-gray-900">Edit Asset</h3>
+                <p className="text-xs text-gray-500">Update asset identification, department, and operational status.</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditingAsset(null)}
+                className="p-1 rounded text-gray-400 hover:text-gray-600 hover:bg-gray-100"
+                aria-label="Close"
+              >
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            <form onSubmit={handleEditAssetSubmit} className="space-y-4 text-xs">
+              {modalError && (
+                <div className="p-3 rounded-md bg-red-50 text-red-700 border border-red-200">
+                  {modalError}
+                </div>
+              )}
+
+              <div>
+                <label className="block font-semibold text-gray-700 mb-1">
+                  Asset Name <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={editAssetForm.name}
+                  onChange={(e) => setEditAssetForm({ ...editAssetForm, name: e.target.value })}
+                  className="w-full px-3 py-2 rounded-md border border-gray-300 focus:ring-2 focus:ring-blue-500 text-sm"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold text-gray-700 mb-1">
+                    Asset Tag <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={editAssetForm.assetTag}
+                    onChange={(e) => setEditAssetForm({ ...editAssetForm, assetTag: e.target.value })}
+                    className="w-full px-3 py-2 rounded-md border border-gray-300 focus:ring-2 focus:ring-blue-500 font-mono text-sm"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-semibold text-gray-700 mb-1">
+                    Serial Number <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={editAssetForm.serialNumber}
+                    onChange={(e) => setEditAssetForm({ ...editAssetForm, serialNumber: e.target.value })}
+                    className="w-full px-3 py-2 rounded-md border border-gray-300 focus:ring-2 focus:ring-blue-500 font-mono text-sm"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-semibold text-gray-700 mb-1">
+                  Department <span className="text-red-500">*</span>
+                </label>
+                <select
+                  required
+                  value={editAssetForm.moduleId}
+                  onChange={(e) => setEditAssetForm({ ...editAssetForm, moduleId: e.target.value })}
+                  className="w-full px-3 py-2 rounded-md border border-gray-300 bg-white focus:ring-2 focus:ring-blue-500 text-sm"
+                >
+                  {flatDepts.map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.depth > 0 ? '— '.repeat(d.depth) : ''}
+                      {d.name} {d.areaCode ? `[${d.areaCode}]` : ''}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block font-semibold text-gray-700 mb-1">Status</label>
+                <select
+                  value={editAssetForm.status}
+                  onChange={(e) => setEditAssetForm({ ...editAssetForm, status: e.target.value as AssetStatus })}
+                  className="w-full px-3 py-2 rounded-md border border-gray-300 bg-white focus:ring-2 focus:ring-blue-500 text-sm"
+                >
+                  <option value="ACTIVE">ACTIVE</option>
+                  <option value="IN_REPAIR">IN_REPAIR</option>
+                  <option value="RETIRED">RETIRED</option>
+                  <option value="LOST">LOST</option>
+                </select>
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-3 border-t">
+                <button
+                  type="button"
+                  onClick={() => setEditingAsset(null)}
+                  className="px-4 py-2 rounded-md border border-gray-300 text-gray-700 hover:bg-gray-50 font-medium"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={modalSubmitting}
+                  className="px-4 py-2 rounded-md bg-blue-600 text-white font-semibold hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
+                >
+                  {modalSubmitting ? 'Saving...' : 'Update Asset'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Log Maintenance Modal */}
+      {selectedAssetForMaint && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-xl shadow-2xl border bg-white p-6 space-y-4">
+            <div className="flex items-center justify-between border-b pb-3">
+              <div>
+                <h3 className="text-base font-bold text-gray-900">Log Asset Service</h3>
+                <p className="text-xs text-gray-500">{selectedAssetForMaint.name}</p>
+                <p className="text-[11px] font-mono text-gray-400">
+                  Tag: {selectedAssetForMaint.assetTag} · SN: {selectedAssetForMaint.serialNumber}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedAssetForMaint(null)}
+                className="p-1 rounded text-gray-400 hover:text-gray-600 hover:bg-gray-100"
+                aria-label="Close"
+              >
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            <form onSubmit={handleMaintenanceSubmit} className="space-y-4 text-xs">
+              {modalError && (
+                <div className="p-3 rounded-md bg-red-50 text-red-700 border border-red-200">
+                  {modalError}
+                </div>
+              )}
+
+              <div>
+                <label className="block font-semibold text-gray-700 mb-1">
+                  Service Date <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="date"
+                  required
+                  value={maintenanceForm.completedAt}
+                  onChange={(e) => setMaintenanceForm({ ...maintenanceForm, completedAt: e.target.value })}
+                  className="w-full px-3 py-2 rounded-md border border-gray-300 focus:ring-2 focus:ring-blue-500 text-sm"
+                />
+              </div>
+
+              <div>
+                <label className="block font-semibold text-gray-700 mb-1">Service Notes &amp; Findings</label>
+                <textarea
+                  rows={3}
+                  value={maintenanceForm.notes}
+                  onChange={(e) => setMaintenanceForm({ ...maintenanceForm, notes: e.target.value })}
+                  placeholder="Engine oil replaced, filter cleaned, electrical load test passed"
+                  className="w-full px-3 py-2 rounded-md border border-gray-300 focus:ring-2 focus:ring-blue-500 text-xs"
+                />
+              </div>
+
+              <div>
+                <label className="block font-semibold text-gray-700 mb-1">
+                  Next Maintenance Schedule <span className="text-gray-400">(Optional)</span>
+                </label>
+                <input
+                  type="date"
+                  value={maintenanceForm.nextMaintenanceDate}
+                  onChange={(e) =>
+                    setMaintenanceForm({ ...maintenanceForm, nextMaintenanceDate: e.target.value })
+                  }
+                  className="w-full px-3 py-2 rounded-md border border-gray-300 focus:ring-2 focus:ring-blue-500 text-sm"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-3 border-t">
+                <button
+                  type="button"
+                  onClick={() => setSelectedAssetForMaint(null)}
+                  className="px-4 py-2 rounded-md border border-gray-300 text-gray-700 hover:bg-gray-50 font-medium"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={modalSubmitting}
+                  className="px-4 py-2 rounded-md bg-blue-600 text-white font-semibold hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
+                >
+                  {modalSubmitting ? 'Saving...' : 'Save Record'}
                 </button>
               </div>
             </form>
@@ -546,11 +1839,13 @@ function StockContent() {
 
 export default function StockPage() {
   return (
-    <Suspense fallback={
-      <div className="p-8 text-center text-sm" style={{ color: 'var(--color-fg-muted)' }}>
-        Loading stock registry…
-      </div>
-    }>
+    <Suspense
+      fallback={
+        <div className="flex items-center justify-center min-h-[300px]">
+          <div className="text-center text-sm text-gray-500">Loading stock &amp; assets...</div>
+        </div>
+      }
+    >
       <StockContent />
     </Suspense>
   );

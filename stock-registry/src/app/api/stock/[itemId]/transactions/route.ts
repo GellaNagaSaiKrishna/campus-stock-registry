@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { RowDataPacket } from 'mysql2';
 import pool from '@/lib/db';
+import { getActorId } from '@/lib/identity';
 import {
   validateTransaction,
   applyTransaction,
@@ -81,7 +82,7 @@ export async function POST(
     itemId,
     type: body.type as TransactionRequest['type'],
     quantity: body.quantity as number,
-    performedBy: body.performedBy as string,
+    performedBy: ((body.performedBy as string) || getActorId(request)).trim(),
     referenceId: body.referenceId as string | undefined,
     notes: body.notes as string | undefined,
   };

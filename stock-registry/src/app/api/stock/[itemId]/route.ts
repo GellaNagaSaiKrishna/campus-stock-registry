@@ -6,14 +6,21 @@ interface RouteContext {
   params: { itemId: string; };
 }
 
+const itemSelect = `
+  SELECT s.id, s.name, s.sku, s.current_stock AS currentStock,
+         s.min_threshold AS minThreshold, s.reorder_qty AS reorderQty,
+         s.unit, s.unit_cost AS unitCost,
+         s.module_id AS moduleId,
+         m.name AS departmentName
+  FROM stock_items s
+  LEFT JOIN modules m ON m.id = s.module_id
+`;
+
 export async function GET(request: NextRequest, { params }: RouteContext) {
   try {
     const { itemId } = params;
     const [rows] = await pool.query<RowDataPacket[]>(
-      `SELECT id, name, sku, current_stock AS currentStock,
-              min_threshold AS minThreshold, unit, unit_cost AS unitCost,
-              module_id AS moduleId
-       FROM stock_items WHERE id = ? LIMIT 1`,
+      `${itemSelect} WHERE s.id = ? LIMIT 1`,
       [itemId]
     );
 
@@ -43,6 +50,7 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
       { requestField: 'moduleId', column: 'module_id', validate: (value: unknown) => typeof value === 'string' && value.trim() },
       { requestField: 'unit', column: 'unit', validate: (value: unknown) => typeof value === 'string' && value.trim() },
       { requestField: 'minThreshold', column: 'min_threshold', validate: (value: unknown) => Number.isInteger(value) && (value as number) >= 0 },
+      { requestField: 'reorderQty', column: 'reorder_qty', validate: (value: unknown) => Number.isInteger(value) && (value as number) > 0 },
       { requestField: 'unitCost', column: 'unit_cost', validate: (value: unknown) => typeof value === 'number' && Number.isFinite(value) && value >= 0 },
     ] as const;
 
@@ -72,10 +80,7 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
     await pool.query(`UPDATE stock_items SET ${updates.join(', ')} WHERE id = ?`, values);
 
     const [rows] = await pool.query<RowDataPacket[]>(
-      `SELECT id, name, sku, current_stock AS currentStock,
-              min_threshold AS minThreshold, unit, unit_cost AS unitCost,
-              module_id AS moduleId
-       FROM stock_items WHERE id = ? LIMIT 1`,
+      `${itemSelect} WHERE s.id = ? LIMIT 1`,
       [itemId]
     );
 
