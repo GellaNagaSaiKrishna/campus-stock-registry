@@ -8,16 +8,17 @@ export interface ModuleItem {
   name: string;
   parentId: string | null;
   areaCode: string;
+  description?: string | null;
 }
 
 /**
  * GET /api/modules
- * Returns a flat array of modules with parentId references representing the hierarchy.
+ * Returns a flat array of departments with parentId references representing the hierarchy.
  */
 export async function GET(_request: NextRequest) {
   try {
     const [modules] = await pool.query<RowDataPacket[]>(
-      `SELECT id, name, parent_id AS parentId, area_code AS areaCode
+      `SELECT id, name, parent_id AS parentId, area_code AS areaCode, description
        FROM modules
        ORDER BY COALESCE(parent_id, id), name ASC`
     );
@@ -31,7 +32,7 @@ export async function GET(_request: NextRequest) {
 
 /**
  * POST /api/modules
- * Reads body: { name, parentId, areaCode }
+ * Reads body: { name, parentId, areaCode, description }
  * Returns 201 with the created module.
  */
 export async function POST(request: NextRequest) {
@@ -55,19 +56,20 @@ export async function POST(request: NextRequest) {
   const name = body.name;
   const parentId = body.parentId;
   const areaCode = body.areaCode;
+  const description = typeof body.description === 'string' ? body.description.trim() : null;
 
   if (typeof name !== 'string' || !name.trim()) {
-      return NextResponse.json(
-        { error: 'Module name is required.' },
-        { status: 400 }
-      );
+    return NextResponse.json(
+      { error: 'Module name is required.' },
+      { status: 400 }
+    );
   }
 
   if (typeof areaCode !== 'string' || !areaCode.trim()) {
-      return NextResponse.json(
-        { error: 'Module areaCode is required.' },
-        { status: 400 }
-      );
+    return NextResponse.json(
+      { error: 'Module areaCode is required.' },
+      { status: 400 }
+    );
   }
 
   if (parentId !== undefined && parentId !== null &&
@@ -96,13 +98,13 @@ export async function POST(request: NextRequest) {
 
     const id = randomUUID();
     await pool.query(
-      `INSERT INTO modules (id, name, parent_id, area_code)
-       VALUES (?, ?, ?, ?)`,
-      [id, name.trim(), normalizedParentId, areaCode.trim().toUpperCase()]
+      `INSERT INTO modules (id, name, parent_id, area_code, description)
+       VALUES (?, ?, ?, ?, ?)`,
+      [id, name.trim(), normalizedParentId, areaCode.trim().toUpperCase(), description]
     );
 
     const [rows] = await pool.query<RowDataPacket[]>(
-      `SELECT id, name, parent_id AS parentId, area_code AS areaCode
+      `SELECT id, name, parent_id AS parentId, area_code AS areaCode, description
        FROM modules WHERE id = ? LIMIT 1`,
       [id]
     );

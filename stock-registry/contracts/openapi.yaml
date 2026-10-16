@@ -1,0 +1,763 @@
+openapi: 3.0.3
+info:
+  title: Stock Registry API
+  description: |
+    API contract for the Campus Infrastructure Management System Stock Registry.
+    Consumables and durable assets are separate resources. SuperApp authentication,
+    authorization, and Calendar Service contracts are external dependencies.
+  version: 1.0.0
+  contact:
+    name: Stock Registry Team
+
+servers:
+  - url: /
+    description: Relative URL for the hosting SuperApp or local development server
+
+tags:
+  - name: Consumables
+  - name: Transactions
+  - name: Alerts
+  - name: Modules
+  - name: Permissions
+  - name: Assets
+  - name: Maintenance
+
+paths:
+  /api/stock:
+    get:
+      tags: [Consumables]
+      summary: List consumable stock items
+      parameters:
+        - $ref: '#/components/parameters/ModuleIdQuery'
+        - name: lowStockOnly
+          in: query
+          description: Return only items at or below their minimum threshold.
+          schema:
+            type: boolean
+            default: false
+      responses:
+        '200':
+          description: Consumable stock items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Consumable'
+        '500':
+          $ref: '#/components/responses/DatabaseError'
+    post:
+      tags: [Consumables]
+      summary: Register a consumable
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConsumableCreate'
+      responses:
+        '201':
+          description: Consumable created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Consumable'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          description: SKU already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          $ref: '#/components/responses/DatabaseError'
+
+  /api/stock/{itemId}:
+    parameters:
+      - $ref: '#/components/parameters/ItemId'
+    get:
+      tags: [Consumables]
+      summary: Get a consumable
+      responses:
+        '200':
+          description: Consumable item
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Consumable'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/DatabaseError'
+    patch:
+      tags: [Consumables]
+      summary: Update a consumable
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConsumableUpdate'
+      responses:
+        '200':
+          description: Updated consumable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Consumable'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: SKU already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          $ref: '#/components/responses/DatabaseError'
+
+  /api/stock/{itemId}/transactions:
+    parameters:
+      - $ref: '#/components/parameters/ItemId'
+    get:
+      tags: [Transactions]
+      summary: Get the complete transaction history for a consumable
+      description: Pagination is deferred and is not part of version 1.0.0.
+      responses:
+        '200':
+          description: Immutable transaction history
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StockTransaction'
+        '500':
+          $ref: '#/components/responses/DatabaseError'
+    post:
+      tags: [Transactions]
+      summary: Apply a stock transaction
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransactionCreate'
+      responses:
+        '201':
+          description: Transaction committed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockTransaction'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          description: Business rule violation, such as insufficient stock
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          $ref: '#/components/responses/DatabaseError'
+
+  /api/alerts:
+    get:
+      tags: [Alerts]
+      summary: List active low-stock alerts
+      parameters:
+        - $ref: '#/components/parameters/ModuleIdQuery'
+      responses:
+        '200':
+          description: Critical alerts followed by warning alerts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StockAlert'
+        '500':
+          $ref: '#/components/responses/DatabaseError'
+
+  /api/modules:
+    get:
+      tags: [Modules]
+      summary: List modules
+      responses:
+        '200':
+          description: Flat module hierarchy
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Module'
+        '500':
+          $ref: '#/components/responses/DatabaseError'
+    post:
+      tags: [Modules]
+      summary: Create a module
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ModuleCreate'
+      responses:
+        '201':
+          description: Module created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Module'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          description: Parent module not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/DatabaseError'
+
+  /api/permissions:
+    get:
+      tags: [Permissions]
+      summary: List permission records
+      description: |
+        Permission ownership is expected to remain with SuperApp. This endpoint
+        is provisional and may become a forwarding or read-only integration API.
+      parameters:
+        - name: userId
+          in: query
+          schema:
+            type: string
+        - $ref: '#/components/parameters/ModuleIdQuery'
+      responses:
+        '200':
+          description: Explicit permission records
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Permission'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '502':
+          $ref: '#/components/responses/BadGateway'
+    post:
+      tags: [Permissions]
+      summary: Forward a permission mutation
+      description: |
+        Provisional endpoint. The authoritative endpoint, authentication, and
+        request/response schema for permission mutations must be supplied by SuperApp.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PermissionMutation'
+      responses:
+        '200':
+          description: Permission mutation accepted by the authoritative service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PermissionMutationResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '502':
+          $ref: '#/components/responses/BadGateway'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /api/assets:
+    get:
+      tags: [Assets]
+      summary: List durable assets
+      parameters:
+        - $ref: '#/components/parameters/ModuleIdQuery'
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/AssetStatus'
+      responses:
+        '200':
+          description: Durable assets
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Asset'
+        '500':
+          $ref: '#/components/responses/DatabaseError'
+    post:
+      tags: [Assets]
+      summary: Register a durable asset
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetCreate'
+      responses:
+        '201':
+          description: Asset created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Asset'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          description: Asset tag or serial number already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          $ref: '#/components/responses/DatabaseError'
+
+  /api/assets/{assetId}:
+    parameters:
+      - $ref: '#/components/parameters/AssetId'
+    get:
+      tags: [Assets]
+      summary: Get a durable asset
+      responses:
+        '200':
+          description: Asset
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Asset'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags: [Assets]
+      summary: Update an asset lifecycle status
+      description: Asset identity and purchase fields are immutable. Delete is deferred; retire assets instead.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetStatusUpdate'
+      responses:
+        '200':
+          description: Updated asset
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Asset'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+  /api/assets/{assetId}/maintenance:
+    parameters:
+      - $ref: '#/components/parameters/AssetId'
+    get:
+      tags: [Maintenance]
+      summary: Get maintenance history and next scheduled date
+      responses:
+        '200':
+          description: Maintenance history and current schedule
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MaintenanceSummary'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags: [Maintenance]
+      summary: Record completed maintenance
+      description: The caller may manually provide the next maintenance date. The server does not calculate it from an interval.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MaintenanceCreate'
+      responses:
+        '201':
+          description: Maintenance record created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MaintenanceRecord'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/maintenance/{maintenanceId}:
+    parameters:
+      - $ref: '#/components/parameters/MaintenanceId'
+    patch:
+      tags: [Maintenance]
+      summary: Reschedule or cancel a future maintenance schedule
+      description: Completed maintenance history cannot be rewritten.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MaintenanceUpdate'
+      responses:
+        '200':
+          description: Updated maintenance record
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MaintenanceRecord'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+components:
+  parameters:
+    ItemId:
+      name: itemId
+      in: path
+      required: true
+      schema:
+        type: string
+    AssetId:
+      name: assetId
+      in: path
+      required: true
+      schema:
+        type: string
+    MaintenanceId:
+      name: maintenanceId
+      in: path
+      required: true
+      schema:
+        type: string
+    ModuleIdQuery:
+      name: moduleId
+      in: query
+      required: false
+      schema:
+        type: string
+
+  schemas:
+    Error:
+      type: object
+      required: [error, code, details]
+      properties:
+        error:
+          type: string
+        code:
+          type: string
+        details:
+          nullable: true
+          description: Structured endpoint-specific error details.
+
+    Consumable:
+      type: object
+      required: [id, name, sku, moduleId, currentStock, minThreshold, unit, unitCost]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        sku: { type: string }
+        moduleId: { type: string }
+        currentStock: { type: integer, minimum: 0 }
+        minThreshold: { type: integer, minimum: 0 }
+        unit: { type: string }
+        unitCost: { type: number, format: double, minimum: 0 }
+
+    ConsumableCreate:
+      type: object
+      required: [name, sku, moduleId, unit]
+      additionalProperties: false
+      allOf:
+        - $ref: '#/components/schemas/ConsumableUpdate'
+      properties:
+        name: { type: string, minLength: 1 }
+        sku: { type: string, minLength: 1 }
+        moduleId: { type: string, minLength: 1 }
+        currentStock: { type: integer, minimum: 0, default: 0 }
+        minThreshold: { type: integer, minimum: 0, default: 0 }
+        unit: { type: string, minLength: 1 }
+        unitCost: { type: number, format: double, minimum: 0, default: 0 }
+
+    ConsumableUpdate:
+      type: object
+      minProperties: 1
+      additionalProperties: false
+      properties:
+        name: { type: string, minLength: 1 }
+        sku: { type: string, minLength: 1 }
+        moduleId: { type: string, minLength: 1 }
+        minThreshold: { type: integer, minimum: 0 }
+        unit: { type: string, minLength: 1 }
+        unitCost: { type: number, format: double, minimum: 0 }
+
+    TransactionType:
+      type: string
+      enum: [RESTOCK, ISSUE, ADJUST, SCRAP]
+
+    TransactionCreate:
+      type: object
+      required: [type, quantity]
+      additionalProperties: false
+      properties:
+        type: { $ref: '#/components/schemas/TransactionType' }
+        quantity: { type: integer, minimum: 0 }
+        performedBy:
+          type: string
+          description: Provisional until the trusted SuperApp identity contract is finalized.
+        referenceId: { type: string }
+        notes: { type: string }
+      description: |
+        quantity must be positive for RESTOCK, ISSUE, and SCRAP. For ADJUST,
+        quantity is the absolute physical stock count and may be zero.
+
+    StockTransaction:
+      type: object
+      required: [id, itemId, type, quantity, balanceBefore, balanceAfter, performedBy, createdAt]
+      properties:
+        id: { type: string }
+        itemId: { type: string }
+        type: { $ref: '#/components/schemas/TransactionType' }
+        quantity: { type: integer, minimum: 0 }
+        balanceBefore: { type: integer, minimum: 0 }
+        balanceAfter: { type: integer, minimum: 0 }
+        performedBy: { type: string }
+        referenceId: { type: string, nullable: true }
+        notes: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
+
+    StockAlert:
+      type: object
+      required: [itemId, itemName, currentStock, minThreshold, severity]
+      properties:
+        itemId: { type: string }
+        itemName: { type: string }
+        currentStock: { type: integer, minimum: 0 }
+        minThreshold: { type: integer, minimum: 0 }
+        severity:
+          type: string
+          enum: [CRITICAL, WARNING]
+
+    Module:
+      type: object
+      required: [id, name, parentId, areaCode]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        parentId: { type: string, nullable: true }
+        areaCode: { type: string }
+
+    ModuleCreate:
+      type: object
+      required: [name, areaCode]
+      additionalProperties: false
+      properties:
+        name: { type: string, minLength: 1 }
+        areaCode: { type: string, minLength: 1 }
+        parentId: { type: string, nullable: true }
+
+    Privilege:
+      type: string
+      enum: [VIEW, EDIT, ASSIGN]
+
+    Permission:
+      type: object
+      required: [userId, moduleId, privilege, grantedBy]
+      properties:
+        id: { type: integer }
+        userId: { type: string }
+        moduleId: { type: string }
+        privilege: { $ref: '#/components/schemas/Privilege' }
+        grantedBy: { type: string }
+        grantedAt: { type: string, format: date-time }
+
+    PermissionMutation:
+      type: object
+      required: [userId, moduleId, privilege, action]
+      additionalProperties: false
+      properties:
+        userId: { type: string, minLength: 1 }
+        moduleId: { type: string, minLength: 1 }
+        privilege: { $ref: '#/components/schemas/Privilege' }
+        action:
+          type: string
+          enum: [GRANT, REVOKE]
+
+    PermissionMutationResult:
+      type: object
+      properties:
+        success: { type: boolean }
+        message: { type: string }
+        data:
+          allOf:
+            - $ref: '#/components/schemas/PermissionMutation'
+          properties:
+            grantedBy: { type: string }
+            timestamp: { type: string, format: date-time }
+
+    AssetStatus:
+      type: string
+      enum: [ACTIVE, IN_REPAIR, RETIRED, LOST]
+
+    Asset:
+      type: object
+      required: [id, name, assetTag, serialNumber, moduleId, status, createdAt, updatedAt]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        assetTag: { type: string }
+        serialNumber: { type: string }
+        moduleId: { type: string }
+        status: { $ref: '#/components/schemas/AssetStatus' }
+        purchaseDate: { type: string, format: date, nullable: true }
+        purchaseCost: { type: number, format: double, minimum: 0, nullable: true }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    AssetCreate:
+      type: object
+      required: [name, assetTag, serialNumber, moduleId]
+      additionalProperties: false
+      properties:
+        name: { type: string, minLength: 1 }
+        assetTag: { type: string, minLength: 1 }
+        serialNumber: { type: string, minLength: 1 }
+        moduleId: { type: string, minLength: 1 }
+        status:
+          allOf:
+            - $ref: '#/components/schemas/AssetStatus'
+          default: ACTIVE
+        purchaseDate: { type: string, format: date, nullable: true }
+        purchaseCost: { type: number, format: double, minimum: 0, nullable: true }
+
+    AssetStatusUpdate:
+      type: object
+      required: [status]
+      additionalProperties: false
+      properties:
+        status: { $ref: '#/components/schemas/AssetStatus' }
+
+    MaintenanceStatus:
+      type: string
+      enum: [COMPLETED, SCHEDULED, CANCELLED]
+
+    MaintenanceCreate:
+      type: object
+      required: [completedAt]
+      additionalProperties: false
+      properties:
+        completedAt: { type: string, format: date }
+        notes: { type: string }
+        nextMaintenanceDate: { type: string, format: date, nullable: true }
+
+    MaintenanceRecord:
+      type: object
+      required: [id, assetId, completedAt, status, createdBy, createdAt]
+      properties:
+        id: { type: string }
+        assetId: { type: string }
+        completedAt: { type: string, format: date }
+        notes: { type: string, nullable: true }
+        nextMaintenanceDate: { type: string, format: date, nullable: true }
+        status: { $ref: '#/components/schemas/MaintenanceStatus' }
+        createdBy: { type: string }
+        createdAt: { type: string, format: date-time }
+
+    MaintenanceUpdate:
+      type: object
+      minProperties: 1
+      additionalProperties: false
+      properties:
+        nextMaintenanceDate: { type: string, format: date, nullable: true }
+        status:
+          type: string
+          enum: [COMPLETED, SCHEDULED, CANCELLED]
+
+    MaintenanceSummary:
+      type: object
+      required: [assetId, nextMaintenanceDate, history]
+      properties:
+        assetId: { type: string }
+        nextMaintenanceDate: { type: string, format: date, nullable: true }
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/MaintenanceRecord'
+
+  responses:
+    BadRequest:
+      description: Invalid request body or parameters
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unauthorized:
+      description: Missing or invalid trusted upstream context
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Forbidden:
+      description: Caller is not authorized for the requested operation
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Requested resource was not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Conflict:
+      description: Resource conflict
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    UnprocessableEntity:
+      description: Business rule violation
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    DatabaseError:
+      description: Unexpected database or internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    BadGateway:
+      description: External service returned an unsuccessful or invalid response
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    ServiceUnavailable:
+      description: External service is unavailable
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'

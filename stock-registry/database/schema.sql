@@ -46,9 +46,9 @@ CREATE TABLE IF NOT EXISTS user_permissions (
 
 -- ============================================================================
 -- Table: stock_items
--- Purpose: Master catalog of inventory items, materials, and spare parts bound
--- to specific modules. Tracks live balance, safety min_threshold for low-stock
--- alerting, standard reorder quantity, and unit cost.
+-- Purpose: Master catalog of consumable inventory items bound to specific
+-- modules. Tracks bulk quantities, low-stock thresholds, reorder quantities,
+-- and unit cost. Durable serialised assets are stored separately in assets.
 -- ============================================================================
 CREATE TABLE IF NOT EXISTS stock_items (
   id VARCHAR(36) PRIMARY KEY,
@@ -65,6 +65,61 @@ CREATE TABLE IF NOT EXISTS stock_items (
   CONSTRAINT fk_stock_items_module FOREIGN KEY (module_id) REFERENCES modules(id) ON DELETE RESTRICT,
   INDEX idx_module_stock (module_id, current_stock),
   CONSTRAINT chk_reorder_qty CHECK (reorder_qty > 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================================
+-- Table: assets
+-- Purpose: Registry of durable, individually identifiable campus assets such
+-- as lawn mowers and water pumps. Assets do not use consumable stock balances.
+-- ============================================================================
+CREATE TABLE IF NOT EXISTS assets (
+  id VARCHAR(36) PRIMARY KEY,
+  module_id VARCHAR(36) NOT NULL,
+  name VARCHAR(150) NOT NULL,
+  asset_tag VARCHAR(64) NOT NULL UNIQUE,
+  serial_number VARCHAR(100) NOT NULL UNIQUE,
+  status ENUM('ACTIVE', 'IN_REPAIR', 'RETIRED', 'LOST') NOT NULL DEFAULT 'ACTIVE',
+  purchase_date DATE DEFAULT NULL,
+  purchase_cost DECIMAL(10, 2) DEFAULT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_assets_module FOREIGN KEY (module_id) REFERENCES modules(id) ON DELETE RESTRICT,
+  INDEX idx_assets_module (module_id),
+  INDEX idx_assets_status (status),
+  CONSTRAINT chk_asset_purchase_cost CHECK (purchase_cost IS NULL OR purchase_cost >= 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================================
+-- Table: asset_maintenance_records
+-- Purpose: Append-only history of completed maintenance work on durable assets.
+-- ============================================================================
+CREATE TABLE IF NOT EXISTS asset_maintenance_records (
+  id VARCHAR(36) PRIMARY KEY,
+  asset_id VARCHAR(36) NOT NULL,
+  completed_at DATE NOT NULL,
+  notes TEXT,
+  created_by VARCHAR(64) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_maintenance_record_asset FOREIGN KEY (asset_id) REFERENCES assets(id) ON DELETE RESTRICT,
+  INDEX idx_maintenance_record_asset (asset_id, completed_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================================
+-- Table: asset_maintenance_schedules
+-- Purpose: Mutable future maintenance schedule. Completed history remains in
+-- asset_maintenance_records and is never rewritten by schedule updates.
+-- ============================================================================
+CREATE TABLE IF NOT EXISTS asset_maintenance_schedules (
+  id VARCHAR(36) PRIMARY KEY,
+  asset_id VARCHAR(36) NOT NULL,
+  next_maintenance_date DATE NOT NULL,
+  status ENUM('SCHEDULED', 'CANCELLED') NOT NULL DEFAULT 'SCHEDULED',
+  updated_by VARCHAR(64) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_maintenance_schedule_asset FOREIGN KEY (asset_id) REFERENCES assets(id) ON DELETE RESTRICT,
+  UNIQUE KEY uq_active_asset_schedule (asset_id, status),
+  INDEX idx_maintenance_schedule_due (status, next_maintenance_date)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================================================

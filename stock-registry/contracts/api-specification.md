@@ -22,6 +22,8 @@ Authentication is provided by the SuperApp gateway. The exact credentials, heade
 
 The Stock Registry consumes the authenticated identity and authorization context supplied by the gateway. Requests without valid upstream authentication are rejected according to the SuperApp integration agreement. The module remains responsible for applying the authorization decision to its own resources and operations, unless the SuperApp contract explicitly delegates that decision to the gateway.
 
+The SuperApp is expected to remain the authoritative owner of users, roles, and permissions. The Stock Registry must not treat a local permission table as a second source of truth. If permission management is exposed through this module's frontend, the Stock Registry backend forwards the approved mutation to the authoritative SuperApp authorization API; the exact outbound endpoint and schema are defined by the SuperApp contract. If permission administration remains entirely within the SuperApp, the local permission mutation endpoints are not required.
+
 ### 1.3 Standard Error Response Structure
 All error responses return a standardized JSON envelope:
 
@@ -37,10 +39,24 @@ Common HTTP Status Codes:
 * `200 OK`: Request succeeded (used for queries and updates).
 * `201 Created`: Resource successfully created or transaction committed.
 * `400 Bad Request`: Mandatory fields missing or invalid data types.
+* `401 Unauthorized`: Missing or invalid upstream identity or authentication context.
 * `403 Forbidden`: User lacks sufficient privilege level (`VIEW`, `EDIT`, or `ASSIGN`).
 * `404 Not Found`: Targeted resource (item, module, or user) does not exist.
+* `409 Conflict`: Resource identity or lifecycle conflict, such as a duplicate asset tag or serial number.
 * `422 Unprocessable Entity`: Business logic violation (e.g. attempting to issue more stock than currently available).
 * `500 Internal Server Error`: Unexpected server or database exception.
+* `502 Bad Gateway`: An external service returned an invalid or unsuccessful response.
+* `503 Service Unavailable`: A required external service is unavailable.
+
+All endpoint-specific errors use the standard envelope above. For example:
+
+```json
+{
+  "error": "Asset tag already exists",
+  "code": "DUPLICATE_ASSET_TAG",
+  "details": null
+}
+```
 
 ---
 
@@ -154,12 +170,16 @@ Updates specific fields of an existing item (e.g. updating thresholds or unit co
   ```
 * **Response `200 OK`:** Returns the full updated item object.
 
+* **Deletion scope:** `DELETE /api/stock/{itemId}` is deferred and is not part of the finalized version of this contract. Its behavior will be documented after the deletion policy is decided.
+
 ---
 
 ### 2.2 Inventory Transactions & Audit Ledger (`/api/stock/{itemId}/transactions`)
 
 #### `GET /api/stock/{itemId}/transactions`
 Retrieves the complete immutable audit trail of stock movements for an item.
+
+The initial version returns the history as an array. Pagination, such as cursor-based `limit` and `cursor` parameters, is a future enhancement and is not required for the current contract.
 
 * **URL Parameter:** `itemId` (*string, required*)
 * **Response `200 OK`:**
@@ -324,6 +344,134 @@ Grants or revokes a privilege for a user over a department subtree.
 
 ---
 
+### 2.6 Durable Asset Registry (`/api/assets`)
+
+Assets are durable, individually identifiable equipment such as lawn mowers, water pumps, and generators. They are separate from consumable stock items and do not use bulk stock quantities, low-stock thresholds, or consumable stock transactions.
+
+#### `GET /api/assets`
+Returns durable assets. Supports optional filtering by module and lifecycle status.
+
+* **Query Parameters:**
+  * `moduleId` (*string, optional*): Restrict results to a module.
+  * `status` (*string, optional*): Filter by `ACTIVE`, `IN_REPAIR`, `RETIRED`, or `LOST`.
+
+* **Response `200 OK`:** An array of asset objects.
+
+#### `POST /api/assets`
+Registers a durable asset.
+
+* **Request Body:**
+  ```json
+  {
+    "name": "Honda Lawn Mower",
+    "assetTag": "LAND-MOW-001",
+    "serialNumber": "HRX217-2026-001",
+    "moduleId": "mod-landscaping",
+    "status": "ACTIVE",
+    "purchaseDate": "2026-01-15",
+    "purchaseCost": 85000.00
+  }
+  ```
+* **Validation Rules:**
+  * `name`, `assetTag`, `serialNumber`, and `moduleId` are required non-empty strings.
+  * `assetTag` and `serialNumber` must be unique.
+  * `status`, when supplied, must be `ACTIVE`, `IN_REPAIR`, `RETIRED`, or `LOST`; the default is `ACTIVE`.
+  * `purchaseDate` must be an ISO 8601 calendar date when supplied.
+  * `purchaseCost` must be a finite non-negative number when supplied.
+  * Assets do not accept `currentStock`, `minThreshold`, or `reorderQty`.
+
+* **Response `201 Created`:** Returns the created asset object.
+
+#### `GET /api/assets/{assetId}`
+Returns one asset by ID.
+
+* **Response `200 OK`:** Returns the asset object.
+* **Response `404 Not Found`:** Uses the standard error envelope with code `ASSET_NOT_FOUND`.
+
+#### `PATCH /api/assets/{assetId}`
+Updates the lifecycle status of an asset. Asset identity and purchase fields are immutable after creation in the initial API version.
+
+* **Request Body:**
+  ```json
+  {
+    "status": "RETIRED"
+  }
+  ```
+* **Validation Rules:**
+  * Only `status` is mutable in the initial version.
+  * Deletion is not supported; assets remain stored for audit history.
+  * Invalid lifecycle transitions return `422 Unprocessable Entity`.
+* **Response `200 OK`:** Returns the full updated asset object.
+
+---
+
+### 2.7 Asset Maintenance (`/api/assets/{assetId}/maintenance`)
+
+Maintenance is recorded manually. The Stock Registry does not calculate the next maintenance date from an interval. When maintenance is completed, the caller may provide the next date explicitly.
+
+Completed maintenance history and future maintenance schedules are separate persistence concerns. Completed history is append-only; the future schedule may be rescheduled or cancelled without rewriting historical records. The API may return both views together for convenience.
+
+#### `GET /api/assets/{assetId}/maintenance`
+Returns maintenance history and the current next scheduled date.
+
+* **Response `200 OK`:**
+  ```json
+  {
+    "assetId": "asset-001",
+    "nextMaintenanceDate": "2027-04-12",
+    "history": [
+      {
+        "id": "maint-001",
+        "assetId": "asset-001",
+        "completedAt": "2026-10-12",
+        "notes": "Engine oil and blades serviced",
+        "nextMaintenanceDate": "2027-04-12",
+        "status": "COMPLETED",
+        "createdBy": "usr-maintenance-01",
+        "createdAt": "2026-10-12T10:30:00.000Z"
+      }
+    ]
+  }
+  ```
+  If no future date is scheduled, `nextMaintenanceDate` is `null`.
+
+#### `POST /api/assets/{assetId}/maintenance`
+Records completed maintenance and optionally schedules the next maintenance date.
+
+* **Request Body:**
+  ```json
+  {
+    "completedAt": "2026-10-12",
+    "notes": "Engine oil and blades serviced",
+    "nextMaintenanceDate": "2027-04-12"
+  }
+  ```
+* **Validation Rules:**
+  * `completedAt` is a required ISO 8601 calendar date.
+  * `notes` is optional text.
+  * `nextMaintenanceDate` is optional; when present it is a manually selected ISO 8601 calendar date.
+  * `createdBy` is obtained from the trusted SuperApp identity context and is not accepted in the request body.
+  * Completed maintenance history is append-only.
+* **Response `201 Created`:** Returns the completed maintenance record.
+
+#### `PATCH /api/maintenance/{maintenanceId}`
+Updates or cancels a future maintenance schedule associated with a maintenance record. It does not rewrite completed historical work.
+
+* **Request Body:** One or more supported fields:
+  ```json
+  {
+    "nextMaintenanceDate": "2027-05-01",
+    "status": "CANCELLED"
+  }
+  ```
+* **Validation Rules:**
+  * A future schedule may be rescheduled or cancelled.
+  * Completed maintenance details cannot be changed through this endpoint.
+  * Supported statuses are `COMPLETED`, `SCHEDULED`, and `CANCELLED`.
+* **Response `200 OK`:** Returns the updated maintenance record.
+
+---
+
 ## 3. External Service Dependencies
 
 ### 3.1 Central Campus Calendar Service
@@ -335,6 +483,7 @@ The Calendar Service contract is the source of truth for the target endpoint, au
 The Stock Registry integration must:
 
 * Use the currently approved version of the Calendar Service contract.
+* When a maintenance record contains `nextMaintenanceDate`, request a calendar event through the approved Calendar Service integration. The caller does not call the Calendar Service directly.
 * Translate low-stock and maintenance events into that contract's request format.
 * Persist any local scheduling state and returned central event identifier required by the integration.
 * Define local behavior for timeouts, non-success responses, and unavailable calendar service in the implementation plan.
