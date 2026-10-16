@@ -1,4 +1,4 @@
-# Weekly Project Progress Report — Week 3
+# Weekly Project Progress Report — Week 4
 
 **Project:** Campus Infrastructure Management System (IMS) — Stock Registry & Alert Subsystem  
 **Group:** Project Group 27 (Module 28)  
