@@ -63,7 +63,6 @@ Retrieves a list of stock items. Supports optional filtering by department and l
       "name": "Portland Cement (50kg)",
       "sku": "CIV-CEM-001",
       "moduleId": "mod-masonry",
-      "type": "CONSUMABLE",
       "currentStock": 45,
       "minThreshold": 50,
       "unit": "bags",
@@ -74,7 +73,6 @@ Retrieves a list of stock items. Supports optional filtering by department and l
       "name": "Copper Wire 2.5mm",
       "sku": "ELE-WIR-001",
       "moduleId": "mod-wiring",
-      "type": "ASSET",
       "currentStock": 0,
       "minThreshold": 20,
       "unit": "meters",
@@ -101,8 +99,7 @@ Registers a new consumable item in the central catalog.
   }
   ```
 * **Validation Rules:**
-  * `name`, `sku`, `moduleId`, `type`, and `unit` are strictly required non-empty strings.
-  * `type` must be either 'ASSET' or 'CONSUMABLE'.
+  * `name`, `sku`, `moduleId`, and `unit` are strictly required non-empty strings.
   * `currentStock` and `minThreshold` must be non-negative integers ($\ge 0$).
   * `unitCost` must be a non-negative number ($\ge 0$).
 
@@ -132,7 +129,6 @@ Fetches the detailed metadata for a single item by its ID.
     "id": "item-001",
     "name": "Portland Cement (50kg)",
     "sku": "CIV-CEM-001",
-    "type": "CONSUMABLE",
     "moduleId": "mod-masonry",
     "currentStock": 45,
     "minThreshold": 50,

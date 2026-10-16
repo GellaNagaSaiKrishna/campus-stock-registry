@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { ResultSetHeader, RowDataPacket } from 'mysql2';
 import pool from '@/lib/db';
-import { checkPermission, Privilege } from '@/lib/rbac';
 
 export type PrivilegeType = 'VIEW' | 'EDIT' | 'ASSIGN';
 export type PermissionAction = 'GRANT' | 'REVOKE';
@@ -103,33 +102,15 @@ export async function POST(request: NextRequest) {
 
   try {
     const grantedBy = request.headers.get('x-user-id') || 'usr-local-development';
-    
-    // Check if the current user has the privilege they are trying to grant/revoke
-    // We bypass this check if the user is 'usr-local-development' for testing, or we can just enforce it.
-    // Let's enforce it unless they are a super admin. 
-    // Wait, let's use the rbac library.
-    if (grantedBy !== 'usr-local-development') {
-      const hasPerm = await checkPermission(grantedBy, moduleId, privilege as Privilege);
-      if (!hasPerm) {
-        return NextResponse.json(
-          { error: `You do not have sufficient privileges to ${action.toLowerCase()} '${privilege}' on this department.` },
-          { status: 403 }
-        );
-      }
-    }
 
     if (action === 'GRANT') {
-      // Clear any existing privilege for this user on this module
-      // to ensure they only have one record (e.g., upgrading VIEW to ASSIGN)
-      await pool.query(
-        `DELETE FROM user_permissions WHERE user_id = ? AND module_id = ?`,
-        [userId, moduleId]
-      );
-
       await pool.query(
         `INSERT INTO user_permissions
           (user_id, module_id, privilege, granted_by)
-         VALUES (?, ?, ?, ?)`,
+         VALUES (?, ?, ?, ?)
+         ON DUPLICATE KEY UPDATE
+           granted_by = VALUES(granted_by),
+           created_at = CURRENT_TIMESTAMP`,
         [userId, moduleId, privilege, grantedBy]
       );
     } else {

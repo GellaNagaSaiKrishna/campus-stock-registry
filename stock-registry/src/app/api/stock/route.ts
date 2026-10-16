@@ -10,7 +10,7 @@ export async function GET(request: NextRequest) {
     let sql = `
       SELECT id, name, sku, current_stock AS currentStock,
              min_threshold AS minThreshold, unit, unit_cost AS unitCost,
-             module_id AS moduleId, type
+             module_id AS moduleId
       FROM stock_items
       WHERE 1=1
     `;
@@ -57,7 +57,6 @@ export async function POST(request: NextRequest) {
     const currentStock = body.currentStock ?? 0;
     const minThreshold = body.minThreshold ?? 0;
     const unitCost = body.unitCost ?? 0;
-    const type = body.type === 'ASSET' ? 'ASSET' : 'CONSUMABLE';
 
     if (!Number.isInteger(currentStock) || currentStock < 0) {
       return NextResponse.json(
@@ -83,8 +82,8 @@ export async function POST(request: NextRequest) {
     const newId = `item-${Date.now()}`;
     
     await pool.query(
-      `INSERT INTO stock_items (id, module_id, sku, name, current_stock, min_threshold, unit, unit_cost, type) 
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO stock_items (id, module_id, sku, name, current_stock, min_threshold, unit, unit_cost) 
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         newId,
         body.moduleId.trim(),
@@ -93,15 +92,14 @@ export async function POST(request: NextRequest) {
         currentStock,
         minThreshold,
         body.unit.trim(),
-        unitCost,
-        type
+        unitCost
       ]
     );
 
     const [rows] = await pool.query(
       `SELECT id, name, sku, current_stock AS currentStock,
               min_threshold AS minThreshold, unit, unit_cost AS unitCost,
-              module_id AS moduleId, type
+              module_id AS moduleId
        FROM stock_items WHERE id = ? LIMIT 1`,
       [newId]
     );

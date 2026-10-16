@@ -212,7 +212,7 @@ export default function ModulesPage() {
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Departments</h1>
           <p className="text-sm text-gray-500">
-            Browse organizational hierarchy and department tree
+            Browse organizational hierarchy and module tree
           </p>
         </div>
         <button
@@ -221,7 +221,7 @@ export default function ModulesPage() {
           onClick={() => setShowForm(!showForm)}
           className="inline-flex items-center rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors"
         >
-          {showForm ? '✕ Cancel' : '+ Add Department'}
+          {showForm ? '✕ Cancel' : '+ Add Module'}
         </button>
       </div>
 
@@ -231,7 +231,7 @@ export default function ModulesPage() {
           id="add-module-form"
           className="bg-white rounded-lg border border-gray-200 p-5 shadow-sm max-w-2xl mb-6"
         >
-          <h2 className="text-base font-semibold text-gray-900 mb-4">New Department</h2>
+          <h2 className="text-base font-semibold text-gray-900 mb-4">New Module</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
             <div>
               <label
@@ -270,7 +270,7 @@ export default function ModulesPage() {
                 htmlFor="mod-parent-select"
                 className="block text-xs font-medium text-gray-700 mb-1"
               >
-                Parent Department (optional)
+                Parent Module (optional)
               </label>
               <select
                 id="mod-parent-select"
@@ -278,7 +278,7 @@ export default function ModulesPage() {
                 onChange={(e) => setNewParentId(e.target.value)}
                 className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
               >
-                <option value="">— Root Department —</option>
+                <option value="">— Root Module —</option>
                 {flatModules.map((m) => (
                   <option key={m.id} value={m.id}>
                     {m.name}
@@ -300,18 +300,18 @@ export default function ModulesPage() {
             disabled={submitting}
             className="inline-flex items-center rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {submitting ? 'Creating…' : 'Create Department'}
+            {submitting ? 'Creating…' : 'Create Module'}
           </button>
         </form>
       )}
 
       <div className="bg-white rounded-lg border border-gray-200 p-6 shadow-sm max-w-3xl">
         {loading ? (
-          <p className="text-sm text-gray-500">Loading department tree…</p>
+          <p className="text-sm text-gray-500">Loading module tree…</p>
         ) : error ? (
           <p className="text-sm text-red-600">{error}</p>
         ) : tree.length === 0 ? (
-          <p className="text-sm text-gray-400">No departments found.</p>
+          <p className="text-sm text-gray-400">No modules found.</p>
         ) : (
           <div className="space-y-1" role="tree" aria-label="Department hierarchy">
             {tree.map((node) => (

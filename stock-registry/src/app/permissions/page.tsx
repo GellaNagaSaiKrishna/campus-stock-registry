@@ -13,18 +13,20 @@ interface PermissionEntry {
   grantedAt?: string;
 }
 
-interface ApiModule {
-  id: string;
-  name: string;
-  parentId: string | null;
-  areaCode: string;
-}
-
 const USERS = [
   { id: 'usr-anvit', label: 'Anvit Aggarwal' },
   { id: 'usr-eshaan', label: 'Eshaan Jaiswal' },
   { id: 'usr-sai', label: 'Sai Krishna' },
   { id: 'usr-divyansh', label: 'Divyansh Sharma' },
+];
+
+const MODULES = [
+  { id: 'mod-civil', label: 'Civil Engineering' },
+  { id: 'mod-electrical', label: 'Electrical' },
+  { id: 'mod-plumbing', label: 'Plumbing' },
+  { id: 'mod-masonry', label: 'Masonry' },
+  { id: 'mod-wiring', label: 'Wiring' },
+  { id: 'mod-fixtures', label: 'Fixtures' },
 ];
 
 const PRIVILEGES = ['VIEW', 'EDIT', 'ASSIGN'] as const;
@@ -55,25 +57,14 @@ export default function PermissionsPage() {
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [formSuccess, setFormSuccess] = useState<string | null>(null);
-  
-  const [departments, setDepartments] = useState<ApiModule[]>([]);
 
-  // Load existing permissions and departments from API on mount
+  // Load existing permissions from API on mount
   useEffect(() => {
-    async function loadData() {
+    async function loadPermissions() {
       try {
-        const [permRes, deptRes] = await Promise.all([
-          fetch('/api/permissions'),
-          fetch('/api/modules')
-        ]);
-        if (!permRes.ok) throw new Error(`HTTP ${permRes.status}`);
-        if (!deptRes.ok) throw new Error(`HTTP ${deptRes.status}`);
-        
-        const data = await permRes.json();
-        const deptData: ApiModule[] = await deptRes.json();
-        
-        setDepartments(deptData);
-
+        const res = await fetch('/api/permissions');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
         // Map API records to display entries
         const mapped: PermissionEntry[] = data.map(
           (p: {
@@ -88,7 +79,7 @@ export default function PermissionsPage() {
             userId: p.userId,
             user: USERS.find((u) => u.id === p.userId)?.label ?? p.userId,
             moduleId: p.moduleId,
-            module: deptData.find((m) => m.id === p.moduleId)?.name ?? p.moduleId,
+            module: MODULES.find((m) => m.id === p.moduleId)?.label ?? p.moduleId,
             privilege: p.privilege,
             grantedBy: p.grantedBy,
             grantedAt: p.grantedAt,
@@ -101,7 +92,7 @@ export default function PermissionsPage() {
         setLoading(false);
       }
     }
-    loadData();
+    loadPermissions();
   }, []);
 
   async function handleGrant(e: React.FormEvent) {
@@ -141,17 +132,12 @@ export default function PermissionsPage() {
         user: USERS.find((u) => u.id === selectedUserId)?.label ?? selectedUserId,
         moduleId: selectedModuleId,
         module:
-          departments.find((m) => m.id === selectedModuleId)?.name ?? selectedModuleId,
+          MODULES.find((m) => m.id === selectedModuleId)?.label ?? selectedModuleId,
         privilege: selectedPrivilege as Privilege,
         grantedBy: 'Current User',
         grantedAt: new Date().toISOString(),
       };
-      setPermissions((prev) => {
-        const filtered = prev.filter(
-          (p) => !(p.userId === selectedUserId && p.moduleId === selectedModuleId)
-        );
-        return [newEntry, ...filtered];
-      });
+      setPermissions((prev) => [...prev, newEntry]);
       setFormSuccess(
         `Permission '${selectedPrivilege}' granted to ${newEntry.user} on ${newEntry.module}.`
       );
@@ -166,38 +152,12 @@ export default function PermissionsPage() {
     }
   }
 
-  async function handleRevoke(userId: string, moduleId: string, privilege: string) {
-    if (!confirm(`Are you sure you want to revoke ${privilege} from this user?`)) return;
-    try {
-      const res = await fetch('/api/permissions', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          userId,
-          moduleId,
-          privilege,
-          action: 'REVOKE',
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        alert(data.error ?? 'Failed to revoke permission.');
-        return;
-      }
-      setPermissions((prev) => prev.filter(
-        (p) => !(p.userId === userId && p.moduleId === moduleId && p.privilege === privilege)
-      ));
-    } catch (err) {
-      alert('Network error');
-    }
-  }
-
   return (
     <div>
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-gray-900">Team &amp; Permissions</h1>
         <p className="text-sm text-gray-500">
-          Manage department access privileges and role delegations via RBAC
+          Manage module access privileges and role delegations via RBAC
         </p>
       </div>
 
@@ -212,10 +172,9 @@ export default function PermissionsPage() {
             <thead>
               <tr className="bg-gray-50 border-b border-gray-200 text-xs font-semibold uppercase tracking-wider text-gray-500">
                 <th className="px-6 py-3.5">User</th>
-                <th className="px-6 py-3.5">Department</th>
+                <th className="px-6 py-3.5">Module</th>
                 <th className="px-6 py-3.5">Privilege</th>
                 <th className="px-6 py-3.5">Granted By</th>
-                <th className="px-6 py-3.5 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200 text-sm text-gray-700">
@@ -232,14 +191,6 @@ export default function PermissionsPage() {
                     <td className="px-6 py-4">{row.module}</td>
                     <td className="px-6 py-4">{getPrivilegeBadge(row.privilege)}</td>
                     <td className="px-6 py-4 text-gray-500">{row.grantedBy}</td>
-                    <td className="px-6 py-4 text-right">
-                      <button 
-                        onClick={() => handleRevoke(row.userId, row.moduleId, row.privilege)}
-                        className="text-xs font-medium text-red-600 hover:text-red-800 focus:outline-none"
-                      >
-                        Revoke
-                      </button>
-                    </td>
                   </tr>
                 ))
               )}
@@ -283,7 +234,7 @@ export default function PermissionsPage() {
                 htmlFor="module-select"
                 className="block text-xs font-medium text-gray-700 mb-1"
               >
-                Department
+                Module
               </label>
               <select
                 id="module-select"
@@ -292,11 +243,11 @@ export default function PermissionsPage() {
                 className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
               >
                 <option value="" disabled>
-                  Select Department…
+                  Select Module…
                 </option>
-                {departments.map((m) => (
+                {MODULES.map((m) => (
                   <option key={m.id} value={m.id}>
-                    {m.parentId ? `— ${m.name}` : m.name}
+                    {m.label}
                   </option>
                 ))}
               </select>
