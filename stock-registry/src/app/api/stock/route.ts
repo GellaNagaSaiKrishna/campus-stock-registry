@@ -1,19 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import pool from '@/lib/db';
 import { RowDataPacket } from 'mysql2';
-import { getActorId } from '@/lib/identity';
-import { isSuperAdmin } from '@/lib/users';
-import { loadServerRbac } from '@/lib/rbac-server';
-import { getEffectiveAccess } from '@/lib/rbac';
 
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
     const moduleId = searchParams.get('moduleId');
     const lowStockOnly = searchParams.get('lowStockOnly') === 'true';
-
-    const actorId = getActorId(request);
-    const superAdmin = isSuperAdmin(actorId);
 
     let sql = `
       SELECT s.id, s.name, s.sku, s.current_stock AS currentStock,
@@ -27,23 +20,7 @@ export async function GET(request: NextRequest) {
     `;
     const params: any[] = [];
 
-    if (!superAdmin) {
-      const { departments, grants, parentMap } = await loadServerRbac(actorId);
-      const accessibleDeptIds = departments
-        .filter((d) => getEffectiveAccess(actorId, d.id, grants, parentMap) !== null)
-        .map((d) => d.id);
-
-      if (accessibleDeptIds.length === 0) {
-        return NextResponse.json([], { status: 200 });
-      }
-
-      if (moduleId && !accessibleDeptIds.includes(moduleId)) {
-        return NextResponse.json([], { status: 200 });
-      }
-
-      sql += ` AND s.module_id IN (${accessibleDeptIds.map(() => '?').join(',')})`;
-      params.push(...accessibleDeptIds);
-    } else if (moduleId) {
+    if (moduleId) {
       sql += ' AND s.module_id = ?';
       params.push(moduleId);
     }

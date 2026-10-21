@@ -2,16 +2,10 @@
  * Core Domain Types for IITGN Stock Registry Subsystem
  */
 
-export type Privilege = 'VIEW' | 'EDIT' | 'ASSIGN';
-export const PRIVILEGES: readonly Privilege[] = ['VIEW', 'EDIT', 'ASSIGN'] as const;
-
-export type UserRole = 'super_admin' | 'staff' | 'viewer';
-
 export interface DirectoryUser {
   id: string;
   name: string;
   email: string;
-  role: 'super_admin' | 'staff';
   title: string;
   department?: string;
 }
@@ -27,17 +21,6 @@ export interface Department {
 
 export interface DepartmentNode extends Department {
   children: DepartmentNode[];
-}
-
-export interface PermissionGrant {
-  id?: number;
-  userId: string;
-  userName?: string;
-  moduleId: string;
-  moduleName?: string;
-  privilege: Privilege;
-  grantedBy: string;
-  grantedAt?: string;
 }
 
 export type StockStatus = 'critical' | 'low-stock' | 'in-stock';

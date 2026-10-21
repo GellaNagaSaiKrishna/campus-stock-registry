@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { RowDataPacket } from 'mysql2';
 import pool from '@/lib/db';
 
+export const dynamic = 'force-dynamic';
+
 /**
  * GET /api/alerts
  * Returns an array of active stock alerts ordered by severity (CRITICAL first).

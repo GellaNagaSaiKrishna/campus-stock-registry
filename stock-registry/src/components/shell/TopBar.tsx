@@ -9,7 +9,7 @@ import { userInitials } from '@/lib/users';
 
 export default function TopBar() {
   const router = useRouter();
-  const { user, isSuperAdmin, allUsers, switchUser } = useSession();
+  const { user, allUsers, switchUser } = useSession();
 
   // Search state
   const [searchQuery, setSearchQuery] = useState('');
@@ -328,7 +328,7 @@ export default function TopBar() {
         )}
       </div>
 
-      {/* Right: Acting As User Switcher (No notification bell - removed per prompt!) */}
+      {/* Right: Acting User Profile / Switcher */}
       <div className="flex items-center gap-3">
         <div ref={userMenuRef} className="relative">
           <button
@@ -337,13 +337,9 @@ export default function TopBar() {
             className="flex items-center gap-2 p-1.5 rounded-lg border border-gray-200 hover:border-blue-400 hover:bg-blue-50/40 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500"
             aria-expanded={isUserMenuOpen}
             aria-haspopup="true"
-            title="Click to switch user account and test RBAC privileges"
+            title="Active user account"
           >
-            <div
-              className={`h-7 w-7 rounded-full text-white flex items-center justify-center text-xs font-semibold shrink-0 select-none ${
-                isSuperAdmin ? 'bg-red-600' : 'bg-blue-600'
-              }`}
-            >
+            <div className="h-7 w-7 rounded-full text-white bg-blue-600 flex items-center justify-center text-xs font-semibold shrink-0 select-none">
               {userInitials(user.id)}
             </div>
             <div className="text-left hidden sm:block max-w-[140px]">
@@ -354,7 +350,7 @@ export default function TopBar() {
                 </svg>
               </div>
               <p className="text-[10px] text-gray-500 truncate mt-0.5">
-                {isSuperAdmin ? 'Super Admin' : user.title}
+                {user.title}
               </p>
             </div>
           </button>
@@ -369,14 +365,11 @@ export default function TopBar() {
                 <span className="text-[10px] font-bold uppercase tracking-wider text-blue-900">Current User</span>
                 <p className="text-xs font-semibold text-gray-900 mt-1">{user.name}</p>
                 <p className="text-[11px] text-gray-500">{user.email}</p>
-                <p className="text-[10px] text-blue-700 font-medium mt-1">
-                  Role: {isSuperAdmin ? 'Admin' : 'Staff'}
-                </p>
               </div>
 
               <div className="py-1">
                 <p className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-gray-400">
-                  Switch User
+                  Switch Active User
                 </p>
                 <div className="max-h-64 overflow-y-auto space-y-0.5">
                   {allUsers.map((u) => {
@@ -399,15 +392,6 @@ export default function TopBar() {
                           <p className="truncate text-xs">{u.name}</p>
                           <p className="text-[10px] text-gray-500 truncate">{u.title}</p>
                         </div>
-                        <span
-                          className={`shrink-0 text-[9px] font-semibold px-1.5 py-0.5 rounded ${
-                            u.role === 'super_admin'
-                              ? 'bg-red-100 text-red-700'
-                              : 'bg-gray-100 text-gray-600'
-                          }`}
-                        >
-                          {u.role === 'super_admin' ? 'ADMIN' : 'STAFF'}
-                        </span>
                       </button>
                     );
                   })}

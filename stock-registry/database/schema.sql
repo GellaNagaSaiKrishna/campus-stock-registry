@@ -27,22 +27,6 @@ CREATE TABLE IF NOT EXISTS modules (
   INDEX idx_area_code (area_code)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ============================================================================
--- Table: user_permissions
--- Purpose: RBAC permission assignments mapping users to modules with granular
--- privilege levels ('VIEW', 'EDIT', 'ASSIGN'). Cascades delete when modules
--- are removed. Supports inheritance evaluations via recursive CTEs.
--- ============================================================================
-CREATE TABLE IF NOT EXISTS user_permissions (
-  id BIGINT AUTO_INCREMENT PRIMARY KEY,
-  user_id VARCHAR(64) NOT NULL,
-  module_id VARCHAR(36) NOT NULL,
-  privilege ENUM('VIEW', 'EDIT', 'ASSIGN') NOT NULL,
-  granted_by VARCHAR(64) NOT NULL,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  UNIQUE KEY uq_user_module_priv (user_id, module_id, privilege),
-  CONSTRAINT fk_user_permissions_module FOREIGN KEY (module_id) REFERENCES modules(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================================================
 -- Table: stock_items

@@ -21,7 +21,7 @@ type InventoryTab = 'consumables' | 'assets';
 function StockContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { actorId, isSuperAdmin, effectiveAccess } = useSession();
+  const { actorId } = useSession();
 
   const paramTab = (searchParams?.get('tab') as InventoryTab) || 'consumables';
   const paramDept = searchParams?.get('dept') || 'all';
@@ -181,15 +181,8 @@ function StockContent() {
     router.push(`/stock?${params.toString()}`);
   };
 
-  // Filter accessible departments for non-superadmin
-  const accessibleDepartments = useMemo(() => {
-    if (isSuperAdmin) return departments;
-    return departments.filter((d) => effectiveAccess[d.id] != null);
-  }, [departments, isSuperAdmin, effectiveAccess]);
-
-  const hasAccessToAnyDepartment = isSuperAdmin || accessibleDepartments.length > 0;
-
-  // Consumables and assets are already strictly scoped server-side to the actor's permissions
+  // All departments and items are accessible across the module
+  const accessibleDepartments = departments;
   const visibleConsumables = consumables;
   const visibleAssets = assets;
 
@@ -642,39 +635,37 @@ function StockContent() {
         </div>
 
         {/* Action Button */}
-        {hasAccessToAnyDepartment && (
-          <div className="flex items-center gap-2">
-            {activeTab === 'consumables' ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setModalError(null);
-                  setIsAddConsumableOpen(true);
-                }}
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-md text-white bg-blue-600 hover:bg-blue-700 shadow-sm transition-colors"
-              >
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                </svg>
-                Add Consumable
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => {
-                  setModalError(null);
-                  setIsAddAssetOpen(true);
-                }}
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-md text-white bg-blue-600 hover:bg-blue-700 shadow-sm transition-colors"
-              >
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                </svg>
-                Add Asset
-              </button>
-            )}
-          </div>
-        )}
+        <div className="flex items-center gap-2">
+          {activeTab === 'consumables' ? (
+            <button
+              type="button"
+              onClick={() => {
+                setModalError(null);
+                setIsAddConsumableOpen(true);
+              }}
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-md text-white bg-blue-600 hover:bg-blue-700 shadow-sm transition-colors"
+            >
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+              </svg>
+              Add Consumable
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                setModalError(null);
+                setIsAddAssetOpen(true);
+              }}
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-md text-white bg-blue-600 hover:bg-blue-700 shadow-sm transition-colors"
+            >
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+              </svg>
+              Add Asset
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Main Tabs */}
@@ -724,16 +715,7 @@ function StockContent() {
         </nav>
       </div>
 
-      {!hasAccessToAnyDepartment ? (
-        <div className="bg-white rounded-lg border border-gray-200 p-8 text-center">
-          <h3 className="text-base font-semibold text-gray-900">No Department Access</h3>
-          <p className="text-sm text-gray-500 mt-1 max-w-md mx-auto">
-            You have not been assigned permissions to any department. Contact an administrator to be granted access.
-          </p>
-        </div>
-      ) : (
-        <>
-          {/* Metric Cards */}
+      {/* Metric Cards */}
           {activeTab === 'consumables' ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <MetricCard
@@ -1174,8 +1156,6 @@ function StockContent() {
               )}
             </div>
           )}
-        </>
-      )}
 
       {/* Add Consumable Modal */}
       {isAddConsumableOpen && (

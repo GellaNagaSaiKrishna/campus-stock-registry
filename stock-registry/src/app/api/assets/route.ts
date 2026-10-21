@@ -2,10 +2,6 @@ import { randomUUID } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { RowDataPacket } from 'mysql2';
 import pool from '@/lib/db';
-import { getActorId } from '@/lib/identity';
-import { isSuperAdmin } from '@/lib/users';
-import { loadServerRbac } from '@/lib/rbac-server';
-import { getEffectiveAccess } from '@/lib/rbac';
 
 const ASSET_STATUSES = ['ACTIVE', 'IN_REPAIR', 'RETIRED', 'LOST'] as const;
 type AssetStatus = (typeof ASSET_STATUSES)[number];
@@ -35,23 +31,6 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const conditions: string[] = [];
     const values: string[] = [];
-
-    const actorId = getActorId(request);
-    const superAdmin = isSuperAdmin(actorId);
-
-    if (!superAdmin) {
-      const { departments, grants, parentMap } = await loadServerRbac(actorId);
-      const accessibleDeptIds = departments
-        .filter((d) => getEffectiveAccess(actorId, d.id, grants, parentMap) !== null)
-        .map((d) => d.id);
-
-      if (accessibleDeptIds.length === 0) {
-        return NextResponse.json([], { status: 200 });
-      }
-
-      conditions.push(`a.module_id IN (${accessibleDeptIds.map(() => '?').join(',')})`);
-      values.push(...accessibleDeptIds);
-    }
 
     const moduleId = searchParams.get('moduleId');
     const status = searchParams.get('status');

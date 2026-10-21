@@ -39,16 +39,6 @@ INSERT INTO stock_items (id, module_id, sku, name, current_stock, min_threshold,
   ('item-teak-plywood', 'mod-carpentry', 'CRP-PLY-001', 'Commercial Teak Plywood Board 8x4 ft 18mm', 4, 10, 20, 'Sheets', 2150.00)
 ON DUPLICATE KEY UPDATE name = VALUES(name), current_stock = VALUES(current_stock);
 
--- ============================================================================
--- Seed Data: user_permissions
--- 4 RBAC privilege records demonstrating role assignments across modules.
--- ============================================================================
-INSERT INTO user_permissions (user_id, module_id, privilege, granted_by) VALUES
-  ('usr-admin-01', 'mod-civil', 'ASSIGN', 'usr-superadmin'),
-  ('usr-civil-lead', 'mod-civil', 'EDIT', 'usr-admin-01'),
-  ('usr-elec-tech', 'mod-electrical', 'EDIT', 'usr-superadmin'),
-  ('usr-audit-staff', 'mod-plumbing', 'VIEW', 'usr-superadmin')
-ON DUPLICATE KEY UPDATE privilege = VALUES(privilege), granted_by = VALUES(granted_by);
 
 -- ============================================================================
 -- Seed Data: stock_transactions

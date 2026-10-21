@@ -2,9 +2,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
 /**
- * Inline copy of the buildTree helper from modules/page.tsx.
- * Tests exercise the tree-building logic in isolation without importing
- * the React component (which requires a DOM environment).
+ * Unit tests for hierarchical department/module tree resolution.
+ * Tests exercise tree-building logic in isolation.
  */
 
 interface ModuleFlat {
