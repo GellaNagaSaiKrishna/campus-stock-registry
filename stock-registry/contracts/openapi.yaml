@@ -301,27 +301,46 @@ paths:
   /api/recycle-bin:
     get:
       tags: [Recycle Bin]
-      summary: List items held in the 30-day Recycle Bin
-      description: Returns soft-deleted items with remaining auto-purge countdown. Items older than 30 days are automatically purged.
+      summary: List items and handover notes held in the 30-day Recycle Bin
+      description: Returns soft-deleted items or notes with remaining auto-purge countdown. Records older than 30 days are automatically purged.
+      parameters:
+        - name: type
+          in: query
+          description: Filter by quarantined entity type ('items', 'notes', or 'all')
+          schema:
+            type: string
+            enum: [items, notes, all]
+            default: items
       responses:
         '200':
-          description: Quarantined consumable items
+          description: Quarantined consumable items or handover notes
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/RecycledItem'
+                oneOf:
+                  - type: array
+                    items:
+                      $ref: '#/components/schemas/RecycledItem'
+                  - type: array
+                    items:
+                      $ref: '#/components/schemas/RecycledNote'
         '500':
           $ref: '#/components/responses/DatabaseError'
     delete:
       tags: [Recycle Bin]
-      summary: Permanently empty all items in the Recycle Bin
+      summary: Permanently empty items or notes in the Recycle Bin
       parameters:
         - name: performedBy
           in: query
           schema:
             type: string
+        - name: type
+          in: query
+          description: Quarantined entity type to empty ('items', 'notes', or 'all')
+          schema:
+            type: string
+            enum: [items, notes, all]
+            default: items
       responses:
         '200':
           description: Recycle bin emptied
@@ -342,7 +361,14 @@ paths:
       - $ref: '#/components/parameters/ItemId'
     post:
       tags: [Recycle Bin]
-      summary: Restore an item from the Recycle Bin back to active inventory
+      summary: Restore an item or note from the Recycle Bin back to active use
+      parameters:
+        - name: type
+          in: query
+          description: Explicit entity type ('item' or 'note'). Auto-detected if ID starts with 'note-'.
+          schema:
+            type: string
+            enum: [item, note]
       requestBody:
         content:
           application/json:
@@ -351,9 +377,12 @@ paths:
               properties:
                 performedBy:
                   type: string
+                type:
+                  type: string
+                  enum: [item, note]
       responses:
         '200':
-          description: Item restored to inventory
+          description: Record restored to active catalog or bulletin board
           content:
             application/json:
               schema:
@@ -365,15 +394,21 @@ paths:
           $ref: '#/components/responses/DatabaseError'
     delete:
       tags: [Recycle Bin]
-      summary: Permanently delete an item from the Recycle Bin immediately
+      summary: Permanently delete an item or note from the Recycle Bin immediately
       parameters:
         - name: performedBy
           in: query
           schema:
             type: string
+        - name: type
+          in: query
+          description: Explicit entity type ('item' or 'note')
+          schema:
+            type: string
+            enum: [item, note]
       responses:
         '204':
-          description: Item permanently deleted
+          description: Record permanently deleted
         '500':
           $ref: '#/components/responses/DatabaseError'
 
@@ -507,7 +542,8 @@ paths:
           $ref: '#/components/responses/DatabaseError'
     delete:
       tags: [Handover Notes]
-      summary: Delete a handover note
+      summary: Soft-delete a handover note and move to 30-day Recycle Bin
+      description: Quarantines the note in the Recycle Bin with a 30-day auto-purge countdown. Can be restored or permanently purged.
       parameters:
         - name: performedBy
           in: query
@@ -515,7 +551,7 @@ paths:
             type: string
       responses:
         '204':
-          description: Note deleted
+          description: Note moved to Recycle Bin
         '500':
           $ref: '#/components/responses/DatabaseError'
 
@@ -969,6 +1005,19 @@ components:
     RecycledItem:
       allOf:
         - $ref: '#/components/schemas/Consumable'
+        - type: object
+          required: [deletedAt, daysRemaining]
+          properties:
+            deletedAt:
+              type: string
+              format: date-time
+            daysRemaining:
+              type: integer
+              description: Calendar days remaining before automated permanent database purge (out of 30)
+
+    RecycledNote:
+      allOf:
+        - $ref: '#/components/schemas/HandoverNote'
         - type: object
           required: [deletedAt, daysRemaining]
           properties:

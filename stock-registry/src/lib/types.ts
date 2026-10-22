@@ -96,6 +96,11 @@ export interface RecycledItem extends ConsumableItem {
   daysRemaining: number;
 }
 
+export interface RecycledNote extends HandoverNote {
+  deletedAt: string;
+  daysRemaining: number;
+}
+
 export type AuditActionType =
   | 'STOCK_RESTOCK'
   | 'STOCK_ISSUE'
@@ -111,6 +116,9 @@ export type AuditActionType =
   | 'HANDOVER_NOTE_POSTED'
   | 'HANDOVER_NOTE_EDITED'
   | 'HANDOVER_NOTE_DELETED'
+  | 'HANDOVER_NOTE_RECYCLED'
+  | 'HANDOVER_NOTE_RESTORED'
+  | 'HANDOVER_NOTE_PERMANENTLY_DELETED'
   | 'ASSET_CREATED'
   | 'ASSET_UPDATED'
   | 'ASSET_MAINTENANCE_RECORDED';
@@ -143,6 +151,7 @@ export interface HandoverNote {
   isPinned: boolean;
   createdAt: string;
   updatedAt: string;
+  deletedAt?: string | null;
 }
 
 export interface StockAlert {

@@ -378,9 +378,11 @@ Creates a new department or sub-unit in the hierarchy tree.
 ### 2.6 30-Day Recycle Bin (`/api/recycle-bin`)
 
 #### `GET /api/recycle-bin`
-Retrieves all soft-deleted items currently quarantined in the Recycle Bin. Automatically purges items older than 30 calendar days.
+Retrieves quarantined items or handover notes currently soft-deleted in the Recycle Bin. Automatically purges records older than 30 calendar days.
 
-* **Response `200 OK`:**
+* **Query Parameters:**
+  * `type` (*string, optional, default: "items"*): Quarantined entity type: `items` (stock items), `notes` (handover notes), or `all` (`{ items: [...], notes: [...] }`).
+* **Response `200 OK` (when `type=items` or omitted):**
   ```json
   [
     {
@@ -396,12 +398,28 @@ Retrieves all soft-deleted items currently quarantined in the Recycle Bin. Autom
     }
   ]
   ```
+* **Response `200 OK` (when `type=notes`):**
+  ```json
+  [
+    {
+      "id": "note-001",
+      "authorName": "Prof. Sushobhan Sen",
+      "title": "IMS Module Handover & Operational Policy",
+      "content": "All authenticated staff have full operational rights...",
+      "category": "HANDOVER",
+      "isPinned": true,
+      "deletedAt": "2026-10-18T10:00:00.000Z",
+      "daysRemaining": 26
+    }
+  ]
+  ```
 
 #### `DELETE /api/recycle-bin`
-Permanently empties all items currently in the Recycle Bin without waiting for the 30-day automatic expiration.
+Permanently empties quarantined records currently in the Recycle Bin without waiting for the 30-day automatic expiration.
 
 * **Query Parameters:**
   * `performedBy` (*string, optional*): Operator identity.
+  * `type` (*string, optional, default: "items"*): `items`, `notes`, or `all`.
 * **Response `200 OK`:**
   ```json
   {
@@ -411,13 +429,16 @@ Permanently empties all items currently in the Recycle Bin without waiting for t
   ```
 
 #### `POST /api/recycle-bin/{itemId}`
-Restores a quarantined item from the Recycle Bin back to the active inventory catalog (`deleted_at = NULL`).
+Restores a quarantined stock item or handover note from the Recycle Bin back to active use (`deleted_at = NULL`).
 
-* **URL Parameter:** `itemId` (*string, required*)
+* **URL Parameter:** `itemId` (*string, required*): The ID of the stock item or handover note.
+* **Query Parameters:**
+  * `type` (*string, optional*): Explicit entity type (`item` or `note`). Auto-detected if ID starts with `note-`.
 * **Request Body:**
   ```json
   {
-    "performedBy": "Divyansh Sharma"
+    "performedBy": "Divyansh Sharma",
+    "type": "note"
   }
   ```
 * **Response `200 OK`:**
@@ -428,11 +449,12 @@ Restores a quarantined item from the Recycle Bin back to the active inventory ca
   ```
 
 #### `DELETE /api/recycle-bin/{itemId}`
-Permanently deletes a specific item immediately from the database and transaction history.
+Permanently deletes a specific stock item or handover note immediately from the database.
 
 * **URL Parameter:** `itemId` (*string, required*)
 * **Query Parameters:**
   * `performedBy` (*string, optional*): Operator identity.
+  * `type` (*string, optional*): `item` or `note`. Auto-detected if ID starts with `note-`.
 * **Response `204 No Content`**
 
 ---
@@ -541,9 +563,11 @@ Edits an existing note's content or toggles sticky pin status.
 * **Response `200 OK`**
 
 #### `DELETE /api/notes/{noteId}`
-Removes a note from the bulletin feed.
+Soft-deletes a note and moves it into the 30-Day Recycle Bin (`deleted_at = NOW()`), safely quarantining it for 30 calendar days before automated purge.
 
 * **URL Parameter:** `noteId` (*string, required*)
+* **Query Parameters:**
+  * `performedBy` (*string, optional*): Operator identity.
 * **Response `204 No Content`**
 
 ---

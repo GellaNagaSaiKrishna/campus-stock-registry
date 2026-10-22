@@ -1,6 +1,6 @@
 import pool from './db';
 import { recordAuditLog } from './audit';
-import type { HandoverNote, HandoverCategory } from './types';
+import type { HandoverNote, HandoverCategory, RecycledNote } from './types';
 import { RowDataPacket } from 'mysql2';
 
 declare global {
@@ -68,9 +68,10 @@ export async function getHandoverNotes(category?: string, search?: string): Prom
     let sql = `
       SELECT id, author_name AS authorName, author_id AS authorId,
              title, content, category, is_pinned AS isPinned,
-             created_at AS createdAt, updated_at AS updatedAt
+             created_at AS createdAt, updated_at AS updatedAt,
+             deleted_at AS deletedAt
       FROM handover_notes
-      WHERE 1=1
+      WHERE (deleted_at IS NULL)
     `;
     const params: any[] = [];
 
@@ -99,6 +100,7 @@ export async function getHandoverNotes(category?: string, search?: string): Prom
         isPinned: Boolean(r.isPinned),
         createdAt: r.createdAt instanceof Date ? r.createdAt.toISOString() : String(r.createdAt),
         updatedAt: r.updatedAt instanceof Date ? r.updatedAt.toISOString() : String(r.updatedAt),
+        deletedAt: r.deletedAt ? (r.deletedAt instanceof Date ? r.deletedAt.toISOString() : String(r.deletedAt)) : null,
       }));
     }
   } catch (err) {
@@ -107,6 +109,8 @@ export async function getHandoverNotes(category?: string, search?: string): Prom
 
   // Memory fallback
   let notes = global.__memoryHandoverNotes ? [...global.__memoryHandoverNotes] : [...SEED_HANDOVER_NOTES];
+  // Filter out soft-deleted notes
+  notes = notes.filter((n) => !n.deletedAt);
 
   if (category && category !== 'ALL') {
     notes = notes.filter((n) => n.category === category);
@@ -234,8 +238,141 @@ export async function updateHandoverNote(
   return null;
 }
 
+// Soft-delete: Move note to 30-day Recycle Bin
 export async function deleteHandoverNote(noteId: string, performedBy: string): Promise<boolean> {
   let noteTitle = noteId;
+  const deletedAt = new Date().toISOString();
+
+  if (global.__memoryHandoverNotes) {
+    const found = global.__memoryHandoverNotes.find((n) => n.id === noteId);
+    if (found) {
+      if (found.title) noteTitle = found.title;
+      found.deletedAt = deletedAt;
+    }
+  }
+
+  try {
+    await pool.query('UPDATE handover_notes SET deleted_at = NOW() WHERE id = ?', [noteId]);
+  } catch (err) {
+    console.warn('[HandoverNotes] DB soft delete skipped:', (err as Error).message);
+  }
+
+  await recordAuditLog({
+    action: 'HANDOVER_NOTE_RECYCLED',
+    entityType: 'HANDOVER_NOTE',
+    entityId: noteId,
+    entityName: noteTitle,
+    performedBy,
+    details: 'Moved handover note to Recycle Bin (30-day retention before permanent purge)',
+  });
+
+  return true;
+}
+
+// Retrieve soft-deleted notes quarantined in the Recycle Bin
+export async function getRecycledNotes(): Promise<RecycledNote[]> {
+  try {
+    // 1. Purge notes older than 30 days
+    await pool.query(
+      'DELETE FROM handover_notes WHERE deleted_at IS NOT NULL AND deleted_at < DATE_SUB(NOW(), INTERVAL 30 DAY)'
+    );
+
+    // 2. Fetch soft-deleted notes with remaining days countdown
+    const [rows] = await pool.query<RowDataPacket[]>(`
+      SELECT id, author_name AS authorName, author_id AS authorId,
+             title, content, category, is_pinned AS isPinned,
+             created_at AS createdAt, updated_at AS updatedAt,
+             deleted_at AS deletedAt,
+             GREATEST(0, 30 - DATEDIFF(NOW(), deleted_at)) AS daysRemaining
+      FROM handover_notes
+      WHERE deleted_at IS NOT NULL
+      ORDER BY deleted_at DESC
+    `);
+
+    if (rows && rows.length >= 0) {
+      return rows.map((r: any) => ({
+        id: r.id,
+        authorName: r.authorName,
+        authorId: r.authorId,
+        title: r.title,
+        content: r.content,
+        category: r.category as HandoverCategory,
+        isPinned: Boolean(r.isPinned),
+        createdAt: r.createdAt instanceof Date ? r.createdAt.toISOString() : String(r.createdAt),
+        updatedAt: r.updatedAt instanceof Date ? r.updatedAt.toISOString() : String(r.updatedAt),
+        deletedAt: r.deletedAt instanceof Date ? r.deletedAt.toISOString() : String(r.deletedAt),
+        daysRemaining: Number(r.daysRemaining ?? 30),
+      }));
+    }
+  } catch (err) {
+    console.warn('[HandoverNotes] DB recycled notes read fallback to memory:', (err as Error).message);
+  }
+
+  // Fallback to memory
+  const memoryRecycled = (global.__memoryHandoverNotes || []).filter((n) => Boolean(n.deletedAt));
+  return memoryRecycled.map((n) => {
+    const elapsedDays = Math.floor(
+      (Date.now() - new Date(n.deletedAt!).getTime()) / (1000 * 60 * 60 * 24)
+    );
+    return {
+      ...n,
+      deletedAt: n.deletedAt!,
+      daysRemaining: Math.max(0, 30 - elapsedDays),
+    };
+  });
+}
+
+// Restore a soft-deleted note from the Recycle Bin
+export async function restoreHandoverNote(noteId: string, performedBy: string): Promise<boolean> {
+  let noteTitle = noteId;
+
+  try {
+    const [rows] = await pool.query<RowDataPacket[]>(
+      'SELECT title, author_name FROM handover_notes WHERE id = ? LIMIT 1',
+      [noteId]
+    );
+    if (rows.length > 0) noteTitle = rows[0].title || `Note by ${rows[0].author_name}`;
+
+    await pool.query('UPDATE handover_notes SET deleted_at = NULL WHERE id = ?', [noteId]);
+  } catch (err) {
+    console.warn('[HandoverNotes] DB restore skipped:', (err as Error).message);
+  }
+
+  if (global.__memoryHandoverNotes) {
+    const found = global.__memoryHandoverNotes.find((n) => n.id === noteId);
+    if (found) {
+      if (found.title) noteTitle = found.title;
+      found.deletedAt = null;
+    }
+  }
+
+  await recordAuditLog({
+    action: 'HANDOVER_NOTE_RESTORED',
+    entityType: 'HANDOVER_NOTE',
+    entityId: noteId,
+    entityName: noteTitle,
+    performedBy,
+    details: 'Restored handover note from Recycle Bin to active notice board',
+  });
+
+  return true;
+}
+
+// Permanently delete a note immediately
+export async function permanentlyDeleteHandoverNote(noteId: string, performedBy: string): Promise<boolean> {
+  let noteTitle = noteId;
+
+  try {
+    const [rows] = await pool.query<RowDataPacket[]>(
+      'SELECT title, author_name FROM handover_notes WHERE id = ? LIMIT 1',
+      [noteId]
+    );
+    if (rows.length > 0) noteTitle = rows[0].title || `Note by ${rows[0].author_name}`;
+
+    await pool.query('DELETE FROM handover_notes WHERE id = ?', [noteId]);
+  } catch (err) {
+    console.warn('[HandoverNotes] DB permanent delete skipped:', (err as Error).message);
+  }
 
   if (global.__memoryHandoverNotes) {
     const found = global.__memoryHandoverNotes.find((n) => n.id === noteId);
@@ -243,21 +380,47 @@ export async function deleteHandoverNote(noteId: string, performedBy: string): P
     global.__memoryHandoverNotes = global.__memoryHandoverNotes.filter((n) => n.id !== noteId);
   }
 
-  try {
-    await pool.query('DELETE FROM handover_notes WHERE id = ?', [noteId]);
-  } catch (err) {
-    console.warn('[HandoverNotes] DB delete skipped:', (err as Error).message);
-  }
-
   await recordAuditLog({
-    action: 'HANDOVER_NOTE_DELETED',
+    action: 'HANDOVER_NOTE_PERMANENTLY_DELETED',
     entityType: 'HANDOVER_NOTE',
     entityId: noteId,
     entityName: noteTitle,
     performedBy,
-    details: 'Deleted handover note from institutional notice log',
+    details: 'Permanently purged handover note from system',
   });
 
   return true;
+}
+
+// Empty all quarantined notes from the Recycle Bin
+export async function emptyRecycledNotes(performedBy: string): Promise<number> {
+  let count = 0;
+
+  try {
+    const [rows] = await pool.query<RowDataPacket[]>(
+      'SELECT id FROM handover_notes WHERE deleted_at IS NOT NULL'
+    );
+    count = rows.length;
+    await pool.query('DELETE FROM handover_notes WHERE deleted_at IS NOT NULL');
+  } catch (err) {
+    console.warn('[HandoverNotes] DB empty skipped:', (err as Error).message);
+  }
+
+  if (global.__memoryHandoverNotes) {
+    const memoryDeleted = global.__memoryHandoverNotes.filter((n) => Boolean(n.deletedAt));
+    count = Math.max(count, memoryDeleted.length);
+    global.__memoryHandoverNotes = global.__memoryHandoverNotes.filter((n) => !n.deletedAt);
+  }
+
+  await recordAuditLog({
+    action: 'RECYCLE_BIN_EMPTIED',
+    entityType: 'SYSTEM',
+    entityId: 'recycle-bin-notes',
+    entityName: 'Recycled Notes',
+    performedBy,
+    details: `Permanently purged all ${count} recycled handover notes`,
+  });
+
+  return count;
 }
 

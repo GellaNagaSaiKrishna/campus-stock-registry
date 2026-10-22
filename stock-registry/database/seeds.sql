@@ -76,3 +76,24 @@ INSERT INTO handover_notes (id, author_name, author_id, title, content, category
   ('note-003', 'Anvit Agarwal', 'usr-anvit', 'Monsoon Exterior Paint Pre-order Notice', 'Make sure white exterior paint (CIV-PNT-001) is stocked up by June before monsoons hit. In case of emergency shortage, Asian Paints distributor in Gandhinagar Sector 11 can supply same-day at our pre-negotiated rate.', 'FACILITY_TIP', 0, '2026-10-18 15:45:00'),
   ('note-004', 'GN Sai Krishna', 'usr-sai', 'Electrical Substation 3 Spare Wire Protocol', 'Substation 3 requires only 4.0 sq mm and 2.5 sq mm fire-retardant (FR) wire rolls. Do not issue non-FR cabling to campus high-voltage utility trenches under any circumstances.', 'URGENT', 0, '2026-10-19 09:15:00')
 ON DUPLICATE KEY UPDATE content = VALUES(content);
+
+-- ============================================================================
+-- Seed Data: assets
+-- Durable equipment and infrastructure machinery tracked across modules.
+-- ============================================================================
+INSERT INTO assets (id, module_id, name, asset_tag, serial_number, status, purchase_date, purchase_cost) VALUES
+  ('ast-001', 'mod-landscaping', 'Honda Commercial Lawn Mower HRU196', 'AST-LAND-001', 'HRU-882910', 'ACTIVE', '2025-03-15', 42000.00),
+  ('ast-002', 'mod-plumbing', 'Kirloskar 5HP Submersible Borewell Pump', 'AST-PLM-002', 'KIR-773194', 'ACTIVE', '2024-11-20', 36500.00),
+  ('ast-003', 'mod-civil', 'Bosch Heavy-Duty Demolition Rotary Hammer 1500W', 'AST-CIV-003', 'BSH-441829', 'IN_REPAIR', '2025-06-10', 28900.00),
+  ('ast-004', 'mod-electrical', 'Cummins 125kVA Standby Diesel Generator Set', 'AST-ELE-004', 'CUM-991204', 'ACTIVE', '2023-08-01', 580000.00)
+ON DUPLICATE KEY UPDATE name = VALUES(name), status = VALUES(status);
+
+-- ============================================================================
+-- Seed Data: asset_maintenance_records
+-- Historical maintenance logs for durable assets.
+-- ============================================================================
+INSERT INTO asset_maintenance_records (id, asset_id, completed_at, notes, created_by) VALUES
+  ('mr-001', 'ast-001', '2026-09-01', 'Quarterly blade sharpening, engine oil flush, and air filter replacement.', 'usr-anvit'),
+  ('mr-002', 'ast-002', '2026-08-15', 'Capacitor bank inspection and impeller clearance check; operating at nominal pressure.', 'usr-sai')
+ON DUPLICATE KEY UPDATE notes = VALUES(notes);
+

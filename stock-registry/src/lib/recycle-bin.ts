@@ -223,3 +223,11 @@ export async function emptyRecycleBin(performedBy: string): Promise<number> {
   return count;
 }
 
+// Re-export Handover Notes Recycle Bin operations
+export {
+  getRecycledNotes,
+  restoreHandoverNote,
+  permanentlyDeleteHandoverNote,
+  emptyRecycledNotes,
+} from './handover-notes';
+

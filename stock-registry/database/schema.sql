@@ -154,6 +154,7 @@ CREATE TABLE IF NOT EXISTS audit_logs (
 -- Table: handover_notes
 -- Purpose: Chat-like institutional handover and notice log where departing staff,
 -- store managers, and team members leave practical tips and transfer notes.
+-- Supports 30-day Recycle Bin retention via deleted_at.
 -- ============================================================================
 CREATE TABLE IF NOT EXISTS handover_notes (
   id VARCHAR(36) PRIMARY KEY,
@@ -163,7 +164,9 @@ CREATE TABLE IF NOT EXISTS handover_notes (
   content TEXT NOT NULL,
   category VARCHAR(50) NOT NULL DEFAULT 'GENERAL',
   is_pinned TINYINT(1) NOT NULL DEFAULT 0,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  INDEX idx_notes_pinned (is_pinned, created_at DESC)
+  INDEX idx_notes_pinned (is_pinned, created_at DESC),
+  INDEX idx_notes_deleted (deleted_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

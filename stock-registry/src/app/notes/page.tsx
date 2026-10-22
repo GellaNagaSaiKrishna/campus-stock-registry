@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import Link from 'next/link';
 import { useSession } from '@/lib/session-context';
 import type { HandoverNote, HandoverCategory } from '@/lib/types';
 
@@ -146,9 +147,9 @@ export default function NotesLogPage() {
     }
   };
 
-  // Delete Note
+  // Delete Note (Soft-delete to 30-day Recycle Bin)
   const handleDeleteNote = async (note: HandoverNote) => {
-    if (!confirm(`Delete note "${note.title || note.content.slice(0, 30)}"?`)) return;
+    if (!confirm(`Move note "${note.title || note.content.slice(0, 30)}" to the Recycle Bin? (Quarantined for 30 days before auto-purge)`)) return;
     try {
       const res = await fetch(`/api/notes/${note.id}?performedBy=${encodeURIComponent(user.name)}`, {
         method: 'DELETE',
@@ -218,7 +219,14 @@ export default function NotesLogPage() {
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-xs text-gray-500 font-medium">Posting as:</span>
+          <Link
+            href="/recycle-bin"
+            className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 shadow-2xs transition-colors"
+          >
+            <span>🗑️</span>
+            <span>Recycle Bin</span>
+          </Link>
+          <span className="text-xs text-gray-500 font-medium ml-2">Posting as:</span>
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 text-blue-800 border border-blue-200 text-xs font-semibold">
             <span className="w-2 h-2 rounded-full bg-blue-600"></span>
             {user.name}

@@ -6,6 +6,9 @@ import {
   recycleStockItem,
   restoreStockItem,
   permanentlyDeleteItem,
+  getRecycledNotes,
+  restoreHandoverNote,
+  permanentlyDeleteHandoverNote,
 } from '../src/lib/recycle-bin';
 import {
   getHandoverNotes,
@@ -121,6 +124,44 @@ describe('POC Requirements: Handover Notes Log (Chat App Style)', () => {
     assert.equal(updated?.isPinned, true);
 
     await deleteHandoverNote(note.id, 'Safety Officer');
+  });
+
+  it('quarantines deleted handover notes in the 30-day Recycle Bin with restore capability', async () => {
+    const note = await createHandoverNote({
+      authorName: 'Store Keeper',
+      authorId: 'usr-store',
+      title: 'Specialty Solvent Storage Notice',
+      content: 'Store flammable solvents in Cabinet B.',
+      category: 'FACILITY_TIP',
+      isPinned: false,
+    });
+
+    // Delete note -> should move to recycle bin
+    await deleteHandoverNote(note.id, 'Store Keeper');
+
+    // Should NOT appear in active notes feed
+    const activeFeed = await getHandoverNotes();
+    assert.ok(!activeFeed.some((n) => n.id === note.id), 'Deleted note must not appear in active feed');
+
+    // Should appear in recycled notes with 30-day countdown
+    const recycled = await getRecycledNotes();
+    const found = recycled.find((n) => n.id === note.id);
+    assert.ok(found, 'Deleted note must appear in recycled notes list');
+    assert.ok(found!.daysRemaining >= 29 && found!.daysRemaining <= 30);
+
+    // Restore note -> should return to active feed
+    await restoreHandoverNote(note.id, 'Store Keeper');
+    const restoredActive = await getHandoverNotes();
+    assert.ok(restoredActive.some((n) => n.id === note.id), 'Restored note must reappear in active feed');
+
+    const recycledAfterRestore = await getRecycledNotes();
+    assert.ok(!recycledAfterRestore.some((n) => n.id === note.id), 'Restored note must leave recycle bin');
+
+    // Permanently delete
+    await deleteHandoverNote(note.id, 'Store Keeper');
+    await permanentlyDeleteHandoverNote(note.id, 'Store Keeper');
+    const recycledAfterPurge = await getRecycledNotes();
+    assert.ok(!recycledAfterPurge.some((n) => n.id === note.id), 'Purged note must be completely removed');
   });
 });
 
