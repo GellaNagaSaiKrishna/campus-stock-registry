@@ -40,6 +40,7 @@ export async function GET(request: NextRequest) {
       FROM stock_items s
       LEFT JOIN modules m ON m.id = s.module_id
       WHERE (s.name LIKE ? OR s.sku LIKE ? OR m.name LIKE ?)
+        AND s.deleted_at IS NULL
       ORDER BY s.name ASC LIMIT 10
     `;
     const consumablesParams = [like, like, like];

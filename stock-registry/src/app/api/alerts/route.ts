@@ -46,6 +46,7 @@ export async function GET(request: NextRequest) {
         END AS severity
       FROM stock_items i
       WHERE i.current_stock <= i.min_threshold
+        AND i.deleted_at IS NULL
     `;
 
     if (moduleId) {

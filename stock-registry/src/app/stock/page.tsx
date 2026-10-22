@@ -61,6 +61,7 @@ function StockContent() {
   // Modal form states
   const [modalSubmitting, setModalSubmitting] = useState(false);
   const [modalError, setModalError] = useState<string | null>(null);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   // New consumable form fields
   const [newConsumable, setNewConsumable] = useState({
@@ -411,6 +412,28 @@ function StockContent() {
     }
   };
 
+  // Move consumable to Recycle Bin (30-day soft delete)
+  const handleRecycleConsumable = async (item: ConsumableItem) => {
+    if (!confirm(`Move "${item.name}" to the 30-day Recycle Bin? You can restore it at any time within 30 days.`)) {
+      return;
+    }
+    try {
+      const res = await fetch(`/api/stock/${item.id}?performedBy=${encodeURIComponent(actorId || 'Campus Staff')}`, {
+        method: 'DELETE',
+      });
+      if (res.ok) {
+        setConsumables((prev) => prev.filter((c) => c.id !== item.id));
+        setEditingConsumable(null);
+        setToastMessage(`✓ "${item.name}" moved to Recycle Bin (30 days retention).`);
+      } else {
+        alert('Failed to move item to recycle bin.');
+      }
+    } catch (err) {
+      console.error(err);
+      alert('Error moving item to recycle bin.');
+    }
+  };
+
   // Open Edit Asset modal
   const openEditAsset = (asset: Asset) => {
     setEditingAsset(asset);
@@ -625,6 +648,24 @@ function StockContent() {
 
   return (
     <div className="space-y-6">
+      {/* Toast Banner */}
+      {toastMessage && (
+        <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold rounded-lg shadow-sm flex items-center justify-between animate-in fade-in">
+          <span>{toastMessage}</span>
+          <div className="flex items-center gap-3">
+            <Link href="/recycle-bin" className="underline font-bold hover:text-emerald-950">
+              View Recycle Bin &rarr;
+            </Link>
+            <button
+              onClick={() => setToastMessage(null)}
+              className="text-emerald-600 hover:text-emerald-900 font-bold"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
@@ -636,6 +677,12 @@ function StockContent() {
 
         {/* Action Button */}
         <div className="flex items-center gap-2">
+          <Link
+            href="/recycle-bin"
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-md text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 shadow-2xs transition-colors"
+          >
+            <span>🗑️</span> Recycle Bin
+          </Link>
           {activeTab === 'consumables' ? (
             <button
               type="button"
@@ -1005,10 +1052,18 @@ function StockContent() {
                               </button>
                               <Link
                                 href={`/stock/${item.id}`}
-                                className="inline-flex items-center px-2.5 py-1 rounded text-xs font-semibold text-blue-600 hover:bg-blue-50 transition-colors"
+                                className="inline-flex items-center px-2 py-1 rounded text-xs font-semibold text-blue-600 hover:bg-blue-50 transition-colors mr-1"
                               >
                                 View
                               </Link>
+                              <button
+                                type="button"
+                                onClick={() => handleRecycleConsumable(item)}
+                                className="inline-flex items-center px-1.5 py-1 rounded text-xs text-red-600 hover:text-red-800 hover:bg-red-50 transition-colors"
+                                title="Move to Recycle Bin (30-day retention)"
+                              >
+                                🗑️
+                              </button>
                             </td>
                           </tr>
                         );
@@ -1437,21 +1492,32 @@ function StockContent() {
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-3 border-t">
+              <div className="flex items-center justify-between pt-3 border-t">
                 <button
                   type="button"
-                  onClick={() => setEditingConsumable(null)}
-                  className="px-4 py-2 rounded-md border border-gray-300 text-gray-700 hover:bg-gray-50 font-medium"
+                  onClick={() => {
+                    if (editingConsumable) handleRecycleConsumable(editingConsumable);
+                  }}
+                  className="px-3 py-2 rounded-md text-red-600 hover:bg-red-50 text-xs font-semibold transition-colors"
                 >
-                  Cancel
+                  🗑️ Move to Recycle Bin
                 </button>
-                <button
-                  type="submit"
-                  disabled={modalSubmitting}
-                  className="px-4 py-2 rounded-md bg-blue-600 text-white font-semibold hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
-                >
-                  {modalSubmitting ? 'Saving...' : 'Update Consumable'}
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setEditingConsumable(null)}
+                    className="px-4 py-2 rounded-md border border-gray-300 text-gray-700 hover:bg-gray-50 font-medium"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={modalSubmitting}
+                    className="px-4 py-2 rounded-md bg-blue-600 text-white font-semibold hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
+                  >
+                    {modalSubmitting ? 'Saving...' : 'Update Consumable'}
+                  </button>
+                </div>
               </div>
             </form>
           </div>

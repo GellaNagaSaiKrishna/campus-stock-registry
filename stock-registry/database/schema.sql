@@ -44,10 +44,12 @@ CREATE TABLE IF NOT EXISTS stock_items (
   reorder_qty INT UNSIGNED NOT NULL DEFAULT 1,
   unit VARCHAR(20) NOT NULL,
   unit_cost DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   CONSTRAINT fk_stock_items_module FOREIGN KEY (module_id) REFERENCES modules(id) ON DELETE RESTRICT,
   INDEX idx_module_stock (module_id, current_stock),
+  INDEX idx_stock_deleted_at (deleted_at),
   CONSTRAINT chk_reorder_qty CHECK (reorder_qty > 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -123,7 +125,45 @@ CREATE TABLE IF NOT EXISTS stock_transactions (
   reference_id VARCHAR(100) DEFAULT NULL,
   notes TEXT,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   CONSTRAINT fk_stock_transactions_item FOREIGN KEY (item_id) REFERENCES stock_items(id) ON DELETE RESTRICT,
   INDEX idx_item_created (item_id, created_at),
   CONSTRAINT chk_quantity CHECK (type = 'ADJUST' OR quantity > 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================================
+-- Table: audit_logs
+-- Purpose: Tamper-evident ledger recording every system action, stock movement,
+-- note modification, item deletion/restoration, and handover post.
+-- ============================================================================
+CREATE TABLE IF NOT EXISTS audit_logs (
+  id VARCHAR(36) PRIMARY KEY,
+  action VARCHAR(64) NOT NULL,
+  entity_type VARCHAR(32) NOT NULL,
+  entity_id VARCHAR(64) NOT NULL,
+  entity_name VARCHAR(255) DEFAULT NULL,
+  performed_by VARCHAR(64) NOT NULL,
+  details TEXT DEFAULT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_audit_created (created_at DESC),
+  INDEX idx_audit_action (action),
+  INDEX idx_audit_entity (entity_type, entity_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================================
+-- Table: handover_notes
+-- Purpose: Chat-like institutional handover and notice log where departing staff,
+-- store managers, and team members leave practical tips and transfer notes.
+-- ============================================================================
+CREATE TABLE IF NOT EXISTS handover_notes (
+  id VARCHAR(36) PRIMARY KEY,
+  author_name VARCHAR(100) NOT NULL,
+  author_id VARCHAR(64) NOT NULL,
+  title VARCHAR(200) DEFAULT NULL,
+  content TEXT NOT NULL,
+  category VARCHAR(50) NOT NULL DEFAULT 'GENERAL',
+  is_pinned TINYINT(1) NOT NULL DEFAULT 0,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_notes_pinned (is_pinned, created_at DESC)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

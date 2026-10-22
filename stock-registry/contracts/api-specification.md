@@ -2,7 +2,7 @@
 
 **System:** Campus Infrastructure Management System (IMS)  
 **Module:** Stock Registry & Low-Stock Alert Subsystem (Module 28 / Group 27)  
-**Contract Version:** `1.0.0`  
+**Contract Version:** `1.1.0` (Updated following POC review on October 16, 2026)  
 **Primary Investigator (PI):** Sushobhan Sen (`sushobhan.sen@iitgn.ac.in`)  
 **Point of Contact (PoC):** Hemant Yadav (`hemant.yadav@iitgn.ac.in`)  
 **Lead Author:** Anvit Aggarwal (*Calendar Integration & API Contracts*)  
@@ -18,11 +18,11 @@
 * **Date-Time Format:** ISO 8601 extended format (`YYYY-MM-DDTHH:mm:ss.sssZ`).
 
 ### 1.2 Authentication & Authorization Boundary
-Authentication is provided by the SuperApp gateway. The exact credentials, headers, claims, token validation procedure, and authorization context are defined by the SuperApp security contract and are not duplicated here.
+Authentication is provided upstream by the SuperApp gateway. In accordance with POC directives from Prof. Sushobhan Sen (October 16, 2026), **all module-level role-based authorization (RBAC) and local permission gating have been eliminated**:
 
-The Stock Registry consumes the authenticated identity and authorization context supplied by the gateway. Requests without valid upstream authentication are rejected according to the SuperApp integration agreement. The module remains responsible for applying the authorization decision to its own resources and operations, unless the SuperApp contract explicitly delegates that decision to the gateway.
-
-The SuperApp is expected to remain the authoritative owner of users, roles, and permissions. The Stock Registry must not treat a local permission table as a second source of truth. If permission management is exposed through this module's frontend, the Stock Registry backend forwards the approved mutation to the authoritative SuperApp authorization API; the exact outbound endpoint and schema are defined by the SuperApp contract. If permission administration remains entirely within the SuperApp, the local permission mutation endpoints are not required.
+1. **Unrestricted Operational Access:** Any user authenticated and directed to this module has full operational permissions to record transactions, modify catalog thresholds, register assets, and post notes.
+2. **Identity for Audit & Attribution:** Upstream user identity (`x-user-id` header or gateway identity context) is consumed exclusively for tamper-evident activity attribution in the Audit Log and authorship attribution in the Handover Notes log. Requests are never rejected with `403 Forbidden` for insufficient module roles.
+3. **No Dual-Master Permission Stores:** Local permission tables have been decommissioned. If institutional access control is managed upstream by the SuperApp gateway, the gateway enforces route entry prior to directing traffic to this subsystem.
 
 ### 1.3 Standard Error Response Structure
 All error responses return a standardized JSON envelope:
@@ -170,7 +170,27 @@ Updates specific fields of an existing item (e.g. updating thresholds or unit co
   ```
 * **Response `200 OK`:** Returns the full updated item object.
 
-* **Deletion scope:** `DELETE /api/stock/{itemId}` is deferred and is not part of the finalized version of this contract. Its behavior will be documented after the deletion policy is decided.
+---
+
+#### `DELETE /api/stock/{itemId}`
+Moves a consumable stock item to the **30-Day Recycle Bin** (soft-delete). The item is hidden from active stock listings and low-stock alerts, but preserved for recovery and historical ledger integrity.
+
+* **URL Parameter:** `itemId` (*string, required*)
+* **Query Parameters:**
+  * `performedBy` (*string, optional*): Name or ID of the user executing the deletion (defaults to caller identity).
+* **Behavior:**
+  * Sets `deleted_at = NOW()`.
+  * Preserves existing transaction history.
+  * Automatically records a `STOCK_RECYCLED` entry in the Audit Log.
+  * Held in the Recycle Bin for 30 calendar days before automated permanent deletion.
+* **Response `200 OK`:**
+  ```json
+  {
+    "message": "Item moved to Recycle Bin. It will be permanently removed after 30 days.",
+    "id": "item-001"
+  }
+  ```
+* **Response `404 Not Found`:** If item does not exist or is already recycled.
 
 ---
 
@@ -243,6 +263,33 @@ Executes an atomic inventory mutation (`RESTOCK`, `ISSUE`, `ADJUST`, or `SCRAP`)
   ```json
   {
     "error": "Insufficient stock: requested 10, current balance 5"
+  }
+  ```
+
+---
+
+#### `PATCH /api/transactions/{transactionId}`
+Updates the mutable remark / note of an existing historical transaction. Addresses the requirement that operational notes attached to stock adjustments must remain editable for clarifications, invoice tagging, and audit corrections.
+
+* **URL Parameter:** `transactionId` (*string, required*)
+* **Request Body:**
+  ```json
+  {
+    "notes": "Updated remark: Dispatched to Block 4 walkway repairs under Contractor Sharma",
+    "performedBy": "Anvit Agarwal"
+  }
+  ```
+* **Validation Rules:**
+  * `notes` is required (*string*).
+  * Quantities and balance snapshots (`balanceBefore`, `balanceAfter`) remain immutable.
+  * An automated `TRANSACTION_NOTE_EDITED` trace is recorded in the Audit Log containing the previous note and updated note.
+* **Response `200 OK`:**
+  ```json
+  {
+    "id": "txn-001",
+    "notes": "Updated remark: Dispatched to Block 4 walkway repairs under Contractor Sharma",
+    "updatedAt": "2026-10-22T19:30:00.000Z",
+    "message": "Transaction note successfully updated"
   }
   ```
 
@@ -322,29 +369,186 @@ Creates a new department or sub-unit in the hierarchy tree.
 
 ---
 
-### 2.5 Role-Based Access Control (`/api/permissions`)
+### 2.5 Role-Based Access Control Decommissioning Notice (`/api/permissions`)
+> **Status: DECOMMISSIONED & REMOVED (POC Review Oct 16, 2026)**  
+> In accordance with guidance from Prof. Sushobhan Sen, the local RBAC system, department-level permission hierarchies, and `/api/permissions` endpoints were completely removed. All authenticated operators arriving at the module have equal, unrestricted write/edit/delete authority. User identity headers (`x-user-id`) are retained solely for operator attribution in the tamper-evident Audit Log and author attribution in Handover Notes.
 
-#### `GET /api/permissions`
-Returns current user permission delegations. Supports query filtering by `userId` or `moduleId`.
+---
 
-#### `POST /api/permissions`
-Grants or revokes a privilege for a user over a department subtree.
+### 2.6 30-Day Recycle Bin (`/api/recycle-bin`)
+
+#### `GET /api/recycle-bin`
+Retrieves all soft-deleted items currently quarantined in the Recycle Bin. Automatically purges items older than 30 calendar days.
+
+* **Response `200 OK`:**
+  ```json
+  [
+    {
+      "id": "item-001",
+      "name": "Portland Cement (50kg)",
+      "sku": "CIV-CEM-001",
+      "moduleId": "mod-masonry",
+      "currentStock": 45,
+      "minThreshold": 50,
+      "unit": "bags",
+      "deletedAt": "2026-10-18T10:00:00.000Z",
+      "daysRemaining": 26
+    }
+  ]
+  ```
+
+#### `DELETE /api/recycle-bin`
+Permanently empties all items currently in the Recycle Bin without waiting for the 30-day automatic expiration.
+
+* **Query Parameters:**
+  * `performedBy` (*string, optional*): Operator identity.
+* **Response `200 OK`:**
+  ```json
+  {
+    "message": "Recycle bin emptied",
+    "count": 3
+  }
+  ```
+
+#### `POST /api/recycle-bin/{itemId}`
+Restores a quarantined item from the Recycle Bin back to the active inventory catalog (`deleted_at = NULL`).
+
+* **URL Parameter:** `itemId` (*string, required*)
+* **Request Body:**
+  ```json
+  {
+    "performedBy": "Divyansh Sharma"
+  }
+  ```
+* **Response `200 OK`:**
+  ```json
+  {
+    "message": "Item successfully restored to inventory"
+  }
+  ```
+
+#### `DELETE /api/recycle-bin/{itemId}`
+Permanently deletes a specific item immediately from the database and transaction history.
+
+* **URL Parameter:** `itemId` (*string, required*)
+* **Query Parameters:**
+  * `performedBy` (*string, optional*): Operator identity.
+* **Response `204 No Content`**
+
+---
+
+### 2.7 Tamper-Evident Audit Log (`/api/audit`)
+
+Stores an append-only event trace of all operational movements, note edits, item deletions/restorations, and handover posts.
+
+#### `GET /api/audit`
+Queries the module audit ledger with filtering and pagination.
+
+* **Query Parameters:**
+  * `action` (*string, optional*): Filter by action code (e.g. `STOCK_RESTOCK`, `TRANSACTION_NOTE_EDITED`, `STOCK_RECYCLED`, `HANDOVER_NOTE_POSTED`).
+  * `entityType` (*string, optional*): Filter by entity (`STOCK_ITEM`, `TRANSACTION`, `ASSET`, `HANDOVER_NOTE`, `SYSTEM`).
+  * `search` (*string, optional*): Case-insensitive search across entity name, details, or actor.
+  * `limit` (*integer, optional, default: 100*): Maximum entries to return.
+* **Response `200 OK`:**
+  ```json
+  [
+    {
+      "id": "aud-1729600000",
+      "action": "TRANSACTION_NOTE_EDITED",
+      "entityType": "TRANSACTION",
+      "entityId": "txn-001",
+      "entityName": "Portland Pozzolana Cement",
+      "performedBy": "Anvit Agarwal",
+      "details": "Note updated from 'PO-09' to 'PO-09 verified by site supervisor'",
+      "createdAt": "2026-10-22T14:30:00.000Z"
+    }
+  ]
+  ```
+
+#### `POST /api/audit`
+Records a custom operational event in the audit trail.
 
 * **Request Body:**
   ```json
   {
-    "userId": "usr-intern-02",
-    "moduleId": "mod-masonry",
-    "privilege": "EDIT",
-    "action": "GRANT"
+    "action": "STOCK_AUDIT_VERIFIED",
+    "entityType": "STOCK_ITEM",
+    "entityId": "item-001",
+    "entityName": "Portland Cement (50kg)",
+    "performedBy": "Audit Committee",
+    "details": "Physical cycle count completed and verified against ledger"
   }
   ```
-* **Privilege Hierarchy:** `ASSIGN` (Level 3) > `EDIT` (Level 2) > `VIEW` (Level 1).
-* **Cascading:** Privileges granted at a parent module automatically cascade downward to all child modules.
+* **Response `201 Created`**
 
 ---
 
-### 2.6 Durable Asset Registry (`/api/assets`)
+### 2.8 Institutional Handover Notes Log (`/api/notes`)
+
+Provides a chat/bulletin-style institutional knowledge board for staff transitions, vendor contacts, urgent notices, and recurring equipment advice.
+
+#### `GET /api/notes`
+Fetches the handover notice feed, sorted with pinned notes first (`isPinned DESC, createdAt DESC`).
+
+* **Query Parameters:**
+  * `category` (*string, optional*): Filter by `HANDOVER`, `URGENT`, `FACILITY_TIP`, `PROCUREMENT`, or `GENERAL`.
+  * `search` (*string, optional*): Keyword search.
+* **Response `200 OK`:**
+  ```json
+  [
+    {
+      "id": "note-001",
+      "authorName": "Prof. Sushobhan Sen",
+      "authorId": "usr-sushobhan",
+      "title": "IMS Module Handover & Operational Policy",
+      "content": "All authenticated staff have full operational rights. Maintain detailed transaction notes...",
+      "category": "HANDOVER",
+      "isPinned": true,
+      "createdAt": "2026-10-16T10:00:00.000Z",
+      "updatedAt": "2026-10-16T10:00:00.000Z"
+    }
+  ]
+  ```
+
+#### `POST /api/notes`
+Posts a new handover note or institutional tip.
+
+* **Request Body:**
+  ```json
+  {
+    "authorName": "Eshaan Jaiswal",
+    "authorId": "usr-eshaan",
+    "title": "Substation 3 Spare Wire Protocol",
+    "content": "Only FR cabling may be routed through high-voltage utility trenches.",
+    "category": "URGENT",
+    "isPinned": false
+  }
+  ```
+* **Response `201 Created`**
+
+#### `PATCH /api/notes/{noteId}`
+Edits an existing note's content or toggles sticky pin status.
+
+* **URL Parameter:** `noteId` (*string, required*)
+* **Request Body:**
+  ```json
+  {
+    "content": "Updated notice instructions...",
+    "isPinned": true,
+    "performedBy": "Eshaan Jaiswal"
+  }
+  ```
+* **Response `200 OK`**
+
+#### `DELETE /api/notes/{noteId}`
+Removes a note from the bulletin feed.
+
+* **URL Parameter:** `noteId` (*string, required*)
+* **Response `204 No Content`**
+
+---
+
+### 2.9 Durable Asset Registry (`/api/assets`)
 
 Assets are durable, individually identifiable equipment such as lawn mowers, water pumps, and generators. They are separate from consumable stock items and do not use bulk stock quantities, low-stock thresholds, or consumable stock transactions.
 
@@ -405,7 +609,7 @@ Updates the lifecycle status of an asset. Asset identity and purchase fields are
 
 ---
 
-### 2.7 Asset Maintenance (`/api/assets/{assetId}/maintenance`)
+### 2.10 Asset Maintenance (`/api/assets/{assetId}/maintenance`)
 
 Maintenance is recorded manually. The Stock Registry does not calculate the next maintenance date from an interval. When maintenance is completed, the caller may provide the next date explicitly.
 
@@ -496,6 +700,11 @@ The Stock Registry integration must:
 
 - [x] Consumable vs. Asset models separated in accordance with POC feedback.
 - [x] Negative inventory protection enforced with HTTP 422 standard.
-- [ ] SuperApp authentication and authorization boundary confirmed against the authoritative security contract.
+- [x] Module RBAC and local permission gating stripped per PI/POC instruction (October 16, 2026).
+- [x] Mutable transaction notes contract implemented (`PATCH /api/transactions/{transactionId}`).
+- [x] 30-Day Recycle Bin soft-delete and purge lifecycle contract implemented (`/api/recycle-bin`).
+- [x] Tamper-evident Audit Log contract specified and implemented (`/api/audit`).
+- [x] Institutional Handover Notes Log contract specified and implemented (`/api/notes`).
+- [ ] SuperApp authentication and gateway entry boundary confirmed against the authoritative security contract.
 - [ ] Central Calendar Service integration aligned with its authoritative outbound contract.
 - [x] Verified build compatibility against Next.js 14 App Router and MySQL 8.0 schema.

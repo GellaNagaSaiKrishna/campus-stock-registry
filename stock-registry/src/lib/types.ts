@@ -45,6 +45,7 @@ export interface ConsumableItem {
   departmentName?: string;
   location?: string;
   status?: StockStatus;
+  deletedAt?: string | null;
   updatedAt?: string;
 }
 
@@ -87,6 +88,61 @@ export interface StockTransaction {
   notes?: string;
   note?: string;
   createdAt: string;
+  updatedAt?: string;
+}
+
+export interface RecycledItem extends ConsumableItem {
+  deletedAt: string;
+  daysRemaining: number;
+}
+
+export type AuditActionType =
+  | 'STOCK_RESTOCK'
+  | 'STOCK_ISSUE'
+  | 'STOCK_ADJUST'
+  | 'STOCK_SCRAP'
+  | 'STOCK_CREATED'
+  | 'STOCK_UPDATED'
+  | 'STOCK_RECYCLED'
+  | 'STOCK_RESTORED'
+  | 'STOCK_PERMANENTLY_DELETED'
+  | 'RECYCLE_BIN_EMPTIED'
+  | 'TRANSACTION_NOTE_EDITED'
+  | 'HANDOVER_NOTE_POSTED'
+  | 'HANDOVER_NOTE_EDITED'
+  | 'HANDOVER_NOTE_DELETED'
+  | 'ASSET_CREATED'
+  | 'ASSET_UPDATED'
+  | 'ASSET_MAINTENANCE_RECORDED';
+
+export interface AuditLogEntry {
+  id: string;
+  action: AuditActionType | string;
+  entityType: 'STOCK_ITEM' | 'TRANSACTION' | 'ASSET' | 'HANDOVER_NOTE' | 'SYSTEM' | string;
+  entityId: string;
+  entityName?: string | null;
+  performedBy: string;
+  details?: string | null;
+  createdAt: string;
+}
+
+export type HandoverCategory =
+  | 'HANDOVER'
+  | 'URGENT'
+  | 'FACILITY_TIP'
+  | 'PROCUREMENT'
+  | 'GENERAL';
+
+export interface HandoverNote {
+  id: string;
+  authorName: string;
+  authorId: string;
+  title?: string | null;
+  content: string;
+  category: HandoverCategory;
+  isPinned: boolean;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface StockAlert {

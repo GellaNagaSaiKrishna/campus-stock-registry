@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import pool from '@/lib/db';
 import { RowDataPacket } from 'mysql2';
+import { recordAuditLog } from '@/lib/audit';
 
 export async function GET(request: NextRequest) {
   try {
@@ -16,7 +17,7 @@ export async function GET(request: NextRequest) {
              m.name AS departmentName
       FROM stock_items s
       LEFT JOIN modules m ON m.id = s.module_id
-      WHERE 1=1
+      WHERE s.deleted_at IS NULL
     `;
     const params: any[] = [];
 
@@ -111,7 +112,19 @@ export async function POST(request: NextRequest) {
       [newId]
     );
 
-    return NextResponse.json(rows[0], { status: 201 });
+    const newItem = rows[0];
+    const performedBy = body.performedBy || 'Campus Staff';
+
+    await recordAuditLog({
+      action: 'STOCK_CREATED',
+      entityType: 'STOCK_ITEM',
+      entityId: newId,
+      entityName: newItem.name,
+      performedBy,
+      details: `Created new item SKU ${newItem.sku} with initial balance of ${currentStock} ${newItem.unit}`,
+    });
+
+    return NextResponse.json(newItem, { status: 201 });
   } catch (error: any) {
     if (error.code === 'ER_DUP_ENTRY') {
       return NextResponse.json({ error: 'SKU already exists' }, { status: 409 });
