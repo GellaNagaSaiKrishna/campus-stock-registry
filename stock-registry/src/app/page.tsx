@@ -137,7 +137,7 @@ export default function DashboardPage() {
       }
 
       setToastMessage(
-        `✓ ${activeItemForEdit.name} updated: New balance is ${data.balanceAfter} ${activeItemForEdit.unit}.`
+        `${activeItemForEdit.name} updated: New balance is ${data.balanceAfter} ${activeItemForEdit.unit}.`
       );
       setActiveItemForEdit(null);
       await loadData();
@@ -156,9 +156,12 @@ export default function DashboardPage() {
           <span>{toastMessage}</span>
           <button
             onClick={() => setToastMessage(null)}
-            className="text-emerald-600 hover:text-emerald-900 ml-4 font-bold"
+            className="text-emerald-600 hover:text-emerald-900 ml-4 p-0.5 rounded"
+            aria-label="Dismiss message"
           >
-            ✕
+            <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
           </button>
         </div>
       )}
@@ -170,26 +173,6 @@ export default function DashboardPage() {
           <p className="text-xs text-gray-500 mt-1">
             Real-time campus inventory, low-stock alerts, and direct stock adjustment hub.
           </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Link
-            href="/notes"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200 text-xs font-semibold transition-colors"
-          >
-            <span>💬</span> Notes Log
-          </Link>
-          <Link
-            href="/audit"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-gray-100 text-gray-700 hover:bg-gray-200 border border-gray-300 text-xs font-semibold transition-colors"
-          >
-            <span>🛡️</span> Audit Log
-          </Link>
-          <Link
-            href="/recycle-bin"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-red-50 text-red-700 hover:bg-red-100 border border-red-200 text-xs font-semibold transition-colors"
-          >
-            <span>🗑️</span> Recycle Bin
-          </Link>
         </div>
       </div>
 
@@ -225,7 +208,7 @@ export default function DashboardPage() {
         <div className="p-4 sm:p-5 border-b border-gray-200 flex flex-col md:flex-row md:items-center justify-between gap-3 bg-gray-50/50">
           <div>
             <h2 className="text-base font-bold text-gray-900 flex items-center gap-2">
-              <span>⚡ Direct Stock Action Hub</span>
+              <span>Direct Stock Action Hub</span>
               <span className="text-[11px] font-normal px-2 py-0.5 bg-blue-100 text-blue-800 rounded-full">
                 Instant Editing
               </span>
@@ -289,7 +272,7 @@ export default function DashboardPage() {
         ) : filteredStock.length === 0 ? (
           <div className="p-12 text-center text-xs text-gray-400">
             {filterMode === 'alerts_only'
-              ? '🎉 All stock items are currently above safety thresholds! Click "All Items" to view and adjust any stock.'
+              ? 'All stock items are currently above safety thresholds. Click "All Items" to view and adjust any stock.'
               : 'No matching stock items found.'}
           </div>
         ) : (
@@ -390,7 +373,6 @@ export default function DashboardPage() {
           <div>
             <div className="flex items-center justify-between pb-3 border-b border-gray-100">
               <div className="flex items-center gap-2">
-                <span className="text-lg">💬</span>
                 <div>
                   <h3 className="text-sm font-bold text-gray-900">Notes Log &amp; Handovers</h3>
                   <p className="text-[11px] text-gray-500">Institutional memory and handover tips</p>
@@ -447,7 +429,6 @@ export default function DashboardPage() {
           <div>
             <div className="flex items-center justify-between pb-3 border-b border-gray-100">
               <div className="flex items-center gap-2">
-                <span className="text-lg">🛡️</span>
                 <div>
                   <h3 className="text-sm font-bold text-gray-900">Security &amp; Audit Trail</h3>
                   <p className="text-[11px] text-gray-500">Automatic tamper-evident tracking</p>
@@ -523,7 +504,9 @@ export default function DashboardPage() {
                 className="p-1 rounded text-gray-400 hover:text-gray-600 hover:bg-gray-100"
                 aria-label="Close"
               >
-                ✕
+                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
               </button>
             </div>
 

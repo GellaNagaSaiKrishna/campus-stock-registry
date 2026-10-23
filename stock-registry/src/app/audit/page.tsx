@@ -20,6 +20,11 @@ const ACTION_COLORS: Record<string, string> = {
   HANDOVER_NOTE_POSTED: 'bg-purple-50 text-purple-700 border-purple-200',
   HANDOVER_NOTE_EDITED: 'bg-purple-50 text-purple-700 border-purple-200',
   HANDOVER_NOTE_DELETED: 'bg-gray-100 text-gray-700 border-gray-300',
+  ASSET_CREATED: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  ASSET_UPDATED: 'bg-sky-50 text-sky-700 border-sky-200',
+  ASSET_STATUS_CHANGED: 'bg-amber-50 text-amber-700 border-amber-200',
+  ASSET_DELETED: 'bg-rose-50 text-rose-800 border-rose-300',
+  ASSET_MAINTENANCE_LOGGED: 'bg-indigo-50 text-indigo-700 border-indigo-200',
 };
 
 export default function AuditLogPage() {
@@ -72,6 +77,9 @@ export default function AuditLogPage() {
       if (actionCategory === 'HANDOVER_NOTES') {
         return log.action.startsWith('HANDOVER_NOTE');
       }
+      if (actionCategory === 'ASSETS') {
+        return log.entityType === 'ASSET' || log.action.startsWith('ASSET_');
+      }
 
       return true;
     });
@@ -88,6 +96,10 @@ export default function AuditLogPage() {
   );
   const recycleEventsCount = useMemo(
     () => logs.filter((l) => ['STOCK_RECYCLED', 'STOCK_RESTORED', 'STOCK_PERMANENTLY_DELETED'].includes(l.action)).length,
+    [logs]
+  );
+  const assetEventsCount = useMemo(
+    () => logs.filter((l) => l.entityType === 'ASSET' || l.action.startsWith('ASSET_')).length,
     [logs]
   );
 
@@ -120,8 +132,7 @@ export default function AuditLogPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2">
-            <span className="text-2xl">🛡️</span>
+          <div>
             <h1 className="text-2xl font-bold tracking-tight text-gray-900">Module Audit Log</h1>
           </div>
           <p className="text-xs text-gray-500 mt-1">
@@ -179,6 +190,7 @@ export default function AuditLogPage() {
           {[
             { id: 'ALL', label: `All Events (${logs.length})` },
             { id: 'STOCK_MOVEMENTS', label: `Movements (${stockMovementsCount})` },
+            { id: 'ASSETS', label: `Assets (${assetEventsCount})` },
             { id: 'NOTE_EDITS', label: `Note Edits (${noteEditsCount})` },
             { id: 'RECYCLE_BIN', label: `Recycle Bin (${recycleEventsCount})` },
             { id: 'HANDOVER_NOTES', label: `Handover Posts` },
@@ -307,8 +319,11 @@ export default function AuditLogPage() {
                 type="button"
                 onClick={() => setSelectedLog(null)}
                 className="p-1 rounded text-gray-400 hover:text-gray-600 hover:bg-gray-100"
+                aria-label="Close"
               >
-                ✕
+                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
               </button>
             </div>
 

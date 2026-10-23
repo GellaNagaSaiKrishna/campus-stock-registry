@@ -110,7 +110,7 @@ export default function ItemDetailPage() {
       setShowTxModal(false);
       setTxReference('');
       setTxNotes('');
-      setToastMessage(`✓ Movement recorded: Balance updated to ${data.balanceAfter} ${item.unit}.`);
+      setToastMessage(`Movement recorded: Balance updated to ${data.balanceAfter} ${item.unit}.`);
       loadItemData();
     } catch (err) {
       setTxError(err instanceof Error ? err.message : 'Failed to record transaction');
@@ -146,7 +146,7 @@ export default function ItemDetailPage() {
       setTransactions((prev) =>
         prev.map((t) => (t.id === editingTx.id ? { ...t, notes: editNoteText.trim() } : t))
       );
-      setToastMessage('✓ Transaction note updated & recorded in audit log.');
+      setToastMessage('Transaction note updated & recorded in audit log.');
       setEditingTx(null);
     } catch (err) {
       setNoteEditError(err instanceof Error ? err.message : 'Failed to update note');
@@ -195,9 +195,6 @@ export default function ItemDetailPage() {
           <Link href="/stock" className="text-blue-600 underline font-medium">
             &larr; Back to Stock Registry
           </Link>
-          <Link href="/recycle-bin" className="text-amber-700 underline font-medium">
-            Check Recycle Bin &rarr;
-          </Link>
         </div>
       </div>
     );
@@ -213,9 +210,12 @@ export default function ItemDetailPage() {
           <span>{toastMessage}</span>
           <button
             onClick={() => setToastMessage(null)}
-            className="text-emerald-600 hover:text-emerald-900 ml-4 font-bold"
+            className="text-emerald-600 hover:text-emerald-900 ml-4 p-1 rounded-md transition-colors"
+            aria-label="Dismiss alert"
           >
-            ✕
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            </svg>
           </button>
         </div>
       )}
@@ -248,9 +248,12 @@ export default function ItemDetailPage() {
           <button
             type="button"
             onClick={() => setShowRecycleModal(true)}
-            className="inline-flex items-center justify-center px-3 py-2 text-xs font-semibold rounded-md text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 shadow-2xs transition-colors"
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-md text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 shadow-2xs transition-colors"
           >
-            <span>🗑️</span> Move to Recycle Bin
+            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+            Move to Recycle Bin
           </button>
 
           {/* Record Movement button */}
@@ -368,10 +371,13 @@ export default function ItemDetailPage() {
                             setEditNoteText(tx.notes || '');
                             setNoteEditError(null);
                           }}
-                          className="opacity-70 group-hover:opacity-100 px-1.5 py-0.5 rounded text-[11px] font-semibold text-blue-600 hover:text-blue-800 hover:bg-blue-50 border border-transparent hover:border-blue-200 transition-all shrink-0"
+                          className="opacity-70 group-hover:opacity-100 inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-semibold text-blue-600 hover:text-blue-800 hover:bg-blue-50 border border-transparent hover:border-blue-200 transition-all shrink-0"
                           title="Edit transaction note"
                         >
-                          ✏️ Edit
+                          <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                          </svg>
+                          Edit
                         </button>
                       </div>
                     </td>
@@ -401,9 +407,12 @@ export default function ItemDetailPage() {
               <button
                 type="button"
                 onClick={() => setEditingTx(null)}
-                className="p-1 rounded text-gray-400 hover:text-gray-600 hover:bg-gray-100"
+                className="p-1 rounded text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
+                aria-label="Close"
               >
-                ✕
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
               </button>
             </div>
 
@@ -504,10 +513,12 @@ export default function ItemDetailPage() {
               <button
                 type="button"
                 onClick={() => setShowTxModal(false)}
-                className="p-1 rounded text-gray-400 hover:text-gray-600 hover:bg-gray-100"
+                className="p-1 rounded text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
                 aria-label="Close"
               >
-                ✕
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
               </button>
             </div>
 

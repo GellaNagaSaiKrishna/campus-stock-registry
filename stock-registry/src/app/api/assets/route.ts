@@ -1,7 +1,9 @@
-import { randomUUID } from 'node:crypto';
+import { randomUUID } from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { RowDataPacket } from 'mysql2';
 import pool from '@/lib/db';
+import { ensureDepartment } from '@/lib/departments-server';
+import { recordAuditLog } from '@/lib/audit';
 
 const ASSET_STATUSES = ['ACTIVE', 'IN_REPAIR', 'RETIRED', 'LOST'] as const;
 type AssetStatus = (typeof ASSET_STATUSES)[number];
@@ -66,12 +68,13 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Invalid JSON body provided' }, { status: 400 });
   }
 
-  const { name, assetTag, serialNumber, moduleId, status, purchaseDate } = body;
-  if ([name, assetTag, serialNumber, moduleId].some(
+  const { name, assetTag, serialNumber, moduleId, department, status, purchaseDate } = body;
+  const deptInput = ((department || moduleId) as string | undefined)?.trim();
+  if ([name, assetTag, serialNumber].some(
     (value) => typeof value !== 'string' || !value.trim()
-  )) {
+  ) || !deptInput) {
     return NextResponse.json(
-      { error: 'name, assetTag, serialNumber, and moduleId are required non-empty strings' },
+      { error: 'name, assetTag, serialNumber, and department are required non-empty strings' },
       { status: 400 }
     );
   }
@@ -85,6 +88,8 @@ export async function POST(request: NextRequest) {
 
   const id = randomUUID();
   try {
+    const resolvedDeptId = await ensureDepartment(deptInput);
+
     await pool.query(
       `INSERT INTO assets
         (id, name, asset_tag, serial_number, module_id, status, purchase_date, purchase_cost)
@@ -94,19 +99,28 @@ export async function POST(request: NextRequest) {
         (name as string).trim(),
         (assetTag as string).trim(),
         (serialNumber as string).trim(),
-        (moduleId as string).trim(),
+        resolvedDeptId,
         status ?? 'ACTIVE',
         purchaseDate ?? null,
       ]
     );
     const [rows] = await pool.query<RowDataPacket[]>(`${assetSelect()} WHERE a.id = ?`, [id]);
-    return NextResponse.json(rows[0], { status: 201 });
+    const createdAsset = rows[0];
+
+    const performedBy = (body.performedBy as string) || request.headers.get('x-user-id') || 'Campus Staff';
+    await recordAuditLog({
+      action: 'ASSET_CREATED',
+      entityType: 'ASSET',
+      entityId: id,
+      entityName: createdAsset.name,
+      performedBy,
+      details: `Registered asset "${createdAsset.name}" (Tag: ${createdAsset.assetTag}, SN: ${createdAsset.serialNumber}, Status: ${createdAsset.status}, Dept: ${createdAsset.departmentName || deptInput})`,
+    });
+
+    return NextResponse.json(createdAsset, { status: 201 });
   } catch (error: any) {
     if (error.code === 'ER_DUP_ENTRY') {
       return NextResponse.json({ error: 'Asset tag or serial number already exists' }, { status: 409 });
-    }
-    if (error.code === 'ER_NO_REFERENCED_ROW_2') {
-      return NextResponse.json({ error: 'Department not found' }, { status: 404 });
     }
     console.error('Asset creation error:', error);
     return NextResponse.json({ error: 'Database error' }, { status: 500 });

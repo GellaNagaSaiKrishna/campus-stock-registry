@@ -158,14 +158,6 @@ export default function CalendarPage() {
             Centralized calendar bridge: scheduled equipment maintenance, periodic audits, and stock replenishment dates
           </p>
         </div>
-
-        <button
-          type="button"
-          onClick={() => setIsModalOpen(true)}
-          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-md text-white bg-blue-600 hover:bg-blue-700 shadow-sm transition-colors"
-        >
-          Schedule Event
-        </button>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -274,7 +266,7 @@ export default function CalendarPage() {
               onClick={() => setIsModalOpen(true)}
               className="w-full inline-flex items-center justify-center rounded-md bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 transition-colors"
             >
-              + Create Maintenance Reminder
+              Create Event
             </button>
           </div>
         </div>

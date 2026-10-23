@@ -21,7 +21,7 @@ type InventoryTab = 'consumables' | 'assets';
 function StockContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { actorId } = useSession();
+  const { user, actorId } = useSession();
 
   const paramTab = (searchParams?.get('tab') as InventoryTab) || 'consumables';
   const paramDept = searchParams?.get('dept') || 'all';
@@ -201,14 +201,31 @@ function StockContent() {
     return flattenDepartmentTree(tree);
   }, [accessibleDepartments]);
 
-  // Subtree matcher: includes department and all nested children
+  // Unique department list extracted from active consumables and assets
+  const uniqueDepartments = useMemo(() => {
+    const set = new Set<string>();
+    consumables.forEach((c) => {
+      const name = c.departmentName || deptMap.get(c.moduleId)?.name || c.moduleId;
+      if (name) set.add(name);
+    });
+    assets.forEach((a) => {
+      const name = a.departmentName || deptMap.get(a.moduleId)?.name || a.moduleId;
+      if (name) set.add(name);
+    });
+    return Array.from(set).sort();
+  }, [consumables, assets, deptMap]);
+
+  // Clean flat department matcher
   const isDepartmentMatch = useCallback(
-    (itemModuleId: string, filterId: string) => {
-      if (!filterId || filterId === 'all') return true;
-      const descendants = getDescendantIds(filterId, departments);
-      return descendants.has(itemModuleId);
+    (itemModuleId: string, itemDeptName: string | undefined, filterVal: string) => {
+      if (!filterVal || filterVal === 'all') return true;
+      const target = filterVal.toLowerCase();
+      const modMatch = (itemModuleId || '').toLowerCase() === target;
+      const nameMatch = (itemDeptName || '').toLowerCase() === target;
+      const mapMatch = (deptMap.get(itemModuleId)?.name || '').toLowerCase() === target;
+      return modMatch || nameMatch || mapMatch;
     },
-    [departments]
+    [deptMap]
   );
 
   // Filtered Consumables
@@ -216,7 +233,7 @@ function StockContent() {
     return visibleConsumables.filter((item) => {
       if (search.trim()) {
         const q = search.toLowerCase();
-        const deptName = deptMap.get(item.moduleId)?.name.toLowerCase() ?? '';
+        const deptName = (item.departmentName || deptMap.get(item.moduleId)?.name || item.moduleId).toLowerCase();
         if (
           !item.name.toLowerCase().includes(q) &&
           !item.sku.toLowerCase().includes(q) &&
@@ -226,7 +243,7 @@ function StockContent() {
         }
       }
 
-      if (deptFilter !== 'all' && !isDepartmentMatch(item.moduleId, deptFilter)) {
+      if (deptFilter !== 'all' && !isDepartmentMatch(item.moduleId, item.departmentName, deptFilter)) {
         return false;
       }
 
@@ -256,7 +273,7 @@ function StockContent() {
     return visibleAssets.filter((asset) => {
       if (search.trim()) {
         const q = search.toLowerCase();
-        const deptName = deptMap.get(asset.moduleId)?.name.toLowerCase() ?? '';
+        const deptName = (asset.departmentName || deptMap.get(asset.moduleId)?.name || asset.moduleId).toLowerCase();
         if (
           !asset.name.toLowerCase().includes(q) &&
           !asset.assetTag.toLowerCase().includes(q) &&
@@ -267,7 +284,7 @@ function StockContent() {
         }
       }
 
-      if (deptFilter !== 'all' && !isDepartmentMatch(asset.moduleId, deptFilter)) {
+      if (deptFilter !== 'all' && !isDepartmentMatch(asset.moduleId, asset.departmentName, deptFilter)) {
         return false;
       }
 
@@ -363,7 +380,7 @@ function StockContent() {
     setEditConsumableForm({
       name: item.name,
       sku: item.sku,
-      moduleId: item.moduleId,
+      moduleId: item.departmentName || item.moduleId,
       minThreshold: item.minThreshold,
       reorderQty: item.reorderQty ?? 25,
       unit: item.unit,
@@ -388,10 +405,11 @@ function StockContent() {
         body: JSON.stringify({
           name: editConsumableForm.name.trim(),
           sku: editConsumableForm.sku.trim(),
-          moduleId: editConsumableForm.moduleId,
+          moduleId: editConsumableForm.moduleId.trim(),
           minThreshold: Number(editConsumableForm.minThreshold),
           reorderQty: Number(editConsumableForm.reorderQty),
           unit: editConsumableForm.unit.trim(),
+          performedBy: user.name,
         }),
       });
 
@@ -424,7 +442,7 @@ function StockContent() {
       if (res.ok) {
         setConsumables((prev) => prev.filter((c) => c.id !== item.id));
         setEditingConsumable(null);
-        setToastMessage(`✓ "${item.name}" moved to Recycle Bin (30 days retention).`);
+        setToastMessage(`"${item.name}" moved to Recycle Bin (30 days retention).`);
       } else {
         alert('Failed to move item to recycle bin.');
       }
@@ -441,7 +459,7 @@ function StockContent() {
       name: asset.name,
       assetTag: asset.assetTag,
       serialNumber: asset.serialNumber,
-      moduleId: asset.moduleId,
+      moduleId: asset.departmentName || asset.moduleId,
       status: asset.status,
     });
     setModalError(null);
@@ -465,8 +483,9 @@ function StockContent() {
           name: editAssetForm.name.trim(),
           assetTag: editAssetForm.assetTag.trim(),
           serialNumber: editAssetForm.serialNumber.trim(),
-          moduleId: editAssetForm.moduleId,
+          moduleId: editAssetForm.moduleId.trim(),
           status: editAssetForm.status,
+          performedBy: user.name,
         }),
       });
 
@@ -503,11 +522,12 @@ function StockContent() {
         body: JSON.stringify({
           name: newConsumable.name.trim(),
           sku: newConsumable.sku.trim(),
-          moduleId: newConsumable.moduleId,
+          moduleId: newConsumable.moduleId.trim(),
           currentStock: Number(newConsumable.currentStock),
           minThreshold: Number(newConsumable.minThreshold),
           reorderQty: Number(newConsumable.reorderQty),
           unit: newConsumable.unit.trim(),
+          performedBy: user.name,
         }),
       });
 
@@ -552,9 +572,10 @@ function StockContent() {
           name: newAsset.name.trim(),
           assetTag: newAsset.assetTag.trim(),
           serialNumber: newAsset.serialNumber.trim(),
-          moduleId: newAsset.moduleId,
+          moduleId: newAsset.moduleId.trim(),
           status: newAsset.status,
           purchaseDate: newAsset.purchaseDate || null,
+          performedBy: user.name,
         }),
       });
 
@@ -590,7 +611,10 @@ function StockContent() {
           'Content-Type': 'application/json',
           'x-user-id': actorId,
         },
-        body: JSON.stringify({ status: newStatus }),
+        body: JSON.stringify({
+          status: newStatus,
+          performedBy: user.name,
+        }),
       });
       if (res.ok) {
         setAssets((prev) =>
@@ -617,6 +641,7 @@ function StockContent() {
           completedAt: maintenanceForm.completedAt,
           notes: maintenanceForm.notes.trim() || undefined,
           nextMaintenanceDate: maintenanceForm.nextMaintenanceDate || undefined,
+          performedBy: user.name,
         }),
       });
 
@@ -653,14 +678,14 @@ function StockContent() {
         <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold rounded-lg shadow-sm flex items-center justify-between animate-in fade-in">
           <span>{toastMessage}</span>
           <div className="flex items-center gap-3">
-            <Link href="/recycle-bin" className="underline font-bold hover:text-emerald-950">
-              View Recycle Bin &rarr;
-            </Link>
             <button
               onClick={() => setToastMessage(null)}
-              className="text-emerald-600 hover:text-emerald-900 font-bold"
+              className="text-emerald-600 hover:text-emerald-900 p-1 rounded-md transition-colors"
+              aria-label="Dismiss alert"
             >
-              ✕
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              </svg>
             </button>
           </div>
         </div>
@@ -677,12 +702,6 @@ function StockContent() {
 
         {/* Action Button */}
         <div className="flex items-center gap-2">
-          <Link
-            href="/recycle-bin"
-            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-md text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 shadow-2xs transition-colors"
-          >
-            <span>🗑️</span> Recycle Bin
-          </Link>
           {activeTab === 'consumables' ? (
             <button
               type="button"
@@ -841,7 +860,7 @@ function StockContent() {
                 />
               </div>
 
-              {/* Department Hierarchical Filter */}
+              {/* Clean Flat Department Filter */}
               <div>
                 <select
                   value={deptFilter}
@@ -849,10 +868,9 @@ function StockContent() {
                   className="w-full py-1.5 px-3 text-xs rounded border border-gray-300 bg-white text-gray-700 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
                 >
                   <option value="all">All Departments</option>
-                  {flatDepts.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {d.depth > 0 ? '— '.repeat(d.depth) : ''}
-                      {d.name} {d.areaCode ? `[${d.areaCode}]` : ''}
+                  {uniqueDepartments.map((d) => (
+                    <option key={d} value={d}>
+                      {d}
                     </option>
                   ))}
                 </select>
@@ -878,10 +896,10 @@ function StockContent() {
                     className="w-full py-1.5 px-3 text-xs rounded border border-gray-300 bg-white text-gray-700 focus:ring-2 focus:ring-blue-500 transition-colors"
                   >
                     <option value="all">All Statuses</option>
-                    <option value="ACTIVE">ACTIVE</option>
-                    <option value="IN_REPAIR">IN_REPAIR</option>
-                    <option value="RETIRED">RETIRED</option>
-                    <option value="LOST">LOST</option>
+                    <option value="ACTIVE">Active</option>
+                    <option value="IN_REPAIR">In Repair</option>
+                    <option value="RETIRED">Retired</option>
+                    <option value="LOST">Lost</option>
                   </select>
                 )}
               </div>
@@ -1011,13 +1029,10 @@ function StockContent() {
                             <td className="py-3 px-4 font-mono text-[11px] text-gray-500 whitespace-nowrap">
                               {item.sku}
                             </td>
-                            <td className="py-3 px-4 max-w-[12rem] truncate" title={deptPathStr}>
+                            <td className="py-3 px-4 max-w-[12rem] truncate">
                               <span className="text-gray-900 font-medium">
-                                {deptMap.get(item.moduleId)?.name || item.moduleId}
+                                {item.departmentName || deptMap.get(item.moduleId)?.name || item.moduleId}
                               </span>
-                              {deptMap.get(item.moduleId)?.parentId && (
-                                <span className="block text-[10px] text-gray-400 truncate">{deptPathStr}</span>
-                              )}
                             </td>
                             <td className="py-3 px-4 text-right font-semibold text-gray-900 whitespace-nowrap">
                               <span
@@ -1061,8 +1076,11 @@ function StockContent() {
                                 onClick={() => handleRecycleConsumable(item)}
                                 className="inline-flex items-center px-1.5 py-1 rounded text-xs text-red-600 hover:text-red-800 hover:bg-red-50 transition-colors"
                                 title="Move to Recycle Bin (30-day retention)"
+                                aria-label="Move to Recycle Bin"
                               >
-                                🗑️
+                                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                </svg>
                               </button>
                             </td>
                           </tr>
@@ -1146,20 +1164,16 @@ function StockContent() {
                                 SN: {asset.serialNumber}
                               </span>
                             </td>
-                            <td className="py-3 px-4 max-w-[12rem] truncate" title={deptPathStr}>
+                            <td className="py-3 px-4 max-w-[12rem] truncate">
                               <span className="text-gray-900 font-medium">
-                                {deptMap.get(asset.moduleId)?.name || asset.moduleId}
+                                {asset.departmentName || deptMap.get(asset.moduleId)?.name || asset.moduleId}
                               </span>
-                              {deptMap.get(asset.moduleId)?.parentId && (
-                                <span className="block text-[10px] text-gray-400 truncate">{deptPathStr}</span>
-                              )}
                             </td>
                             <td className="py-3 px-4 whitespace-nowrap">
                               <select
                                 value={asset.status}
-                                disabled={asset.status === 'RETIRED' || asset.status === 'LOST'}
                                 onChange={(e) => handleAssetStatusChange(asset.id, e.target.value as AssetStatus)}
-                                className={`text-xs font-semibold px-2 py-0.5 rounded border ${
+                                className={`text-xs font-semibold px-2 py-1 rounded border cursor-pointer ${
                                   asset.status === 'ACTIVE'
                                     ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                                     : asset.status === 'IN_REPAIR'
@@ -1167,10 +1181,10 @@ function StockContent() {
                                     : 'bg-gray-100 text-gray-600 border-gray-300'
                                 }`}
                               >
-                                <option value="ACTIVE">ACTIVE</option>
-                                <option value="IN_REPAIR">IN_REPAIR</option>
-                                <option value="RETIRED">RETIRED</option>
-                                <option value="LOST">LOST</option>
+                                <option value="ACTIVE">Active</option>
+                                <option value="IN_REPAIR">In Repair</option>
+                                <option value="RETIRED">Retired</option>
+                                <option value="LOST">Lost</option>
                               </select>
                             </td>
                             <td className="py-3 px-4 whitespace-nowrap">
@@ -1290,22 +1304,14 @@ function StockContent() {
                 <label className="block font-semibold text-gray-700 mb-1">
                   Department <span className="text-red-500">*</span>
                 </label>
-                <select
+                <input
+                  type="text"
                   required
                   value={newConsumable.moduleId}
                   onChange={(e) => setNewConsumable({ ...newConsumable, moduleId: e.target.value })}
-                  className="w-full px-3 py-2 rounded-md border border-gray-300 bg-white focus:ring-2 focus:ring-blue-500 text-sm"
-                >
-                  <option value="" disabled>
-                    Select Department
-                  </option>
-                  {flatDepts.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {d.depth > 0 ? '— '.repeat(d.depth) : ''}
-                      {d.name} {d.areaCode ? `[${d.areaCode}]` : ''}
-                    </option>
-                  ))}
-                </select>
+                  placeholder="e.g. Electrical, Civil, Sports, Chemistry Lab"
+                  className="w-full px-3 py-2 rounded-md border border-gray-300 focus:ring-2 focus:ring-blue-500 text-sm"
+                />
               </div>
 
               <div className="grid grid-cols-3 gap-3">
@@ -1443,19 +1449,14 @@ function StockContent() {
                 <label className="block font-semibold text-gray-700 mb-1">
                   Department <span className="text-red-500">*</span>
                 </label>
-                <select
+                <input
+                  type="text"
                   required
                   value={editConsumableForm.moduleId}
                   onChange={(e) => setEditConsumableForm({ ...editConsumableForm, moduleId: e.target.value })}
-                  className="w-full px-3 py-2 rounded-md border border-gray-300 bg-white focus:ring-2 focus:ring-blue-500 text-sm"
-                >
-                  {flatDepts.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {d.depth > 0 ? '— '.repeat(d.depth) : ''}
-                      {d.name} {d.areaCode ? `[${d.areaCode}]` : ''}
-                    </option>
-                  ))}
-                </select>
+                  placeholder="e.g. Electrical, Civil, Sports, Chemistry Lab"
+                  className="w-full px-3 py-2 rounded-md border border-gray-300 focus:ring-2 focus:ring-blue-500 text-sm"
+                />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
@@ -1498,9 +1499,12 @@ function StockContent() {
                   onClick={() => {
                     if (editingConsumable) handleRecycleConsumable(editingConsumable);
                   }}
-                  className="px-3 py-2 rounded-md text-red-600 hover:bg-red-50 text-xs font-semibold transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md text-red-600 hover:bg-red-50 text-xs font-semibold transition-colors"
                 >
-                  🗑️ Move to Recycle Bin
+                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                  Move to Recycle Bin
                 </button>
                 <div className="flex items-center gap-2">
                   <button
@@ -1602,22 +1606,14 @@ function StockContent() {
                 <label className="block font-semibold text-gray-700 mb-1">
                   Department <span className="text-red-500">*</span>
                 </label>
-                <select
+                <input
+                  type="text"
                   required
                   value={newAsset.moduleId}
                   onChange={(e) => setNewAsset({ ...newAsset, moduleId: e.target.value })}
-                  className="w-full px-3 py-2 rounded-md border border-gray-300 bg-white focus:ring-2 focus:ring-blue-500 text-sm"
-                >
-                  <option value="" disabled>
-                    Select Department
-                  </option>
-                  {flatDepts.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {d.depth > 0 ? '— '.repeat(d.depth) : ''}
-                      {d.name} {d.areaCode ? `[${d.areaCode}]` : ''}
-                    </option>
-                  ))}
-                </select>
+                  placeholder="e.g. Electrical, Civil, Sports, Chemistry Lab"
+                  className="w-full px-3 py-2 rounded-md border border-gray-300 focus:ring-2 focus:ring-blue-500 text-sm"
+                />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
@@ -1628,10 +1624,10 @@ function StockContent() {
                     onChange={(e) => setNewAsset({ ...newAsset, status: e.target.value as AssetStatus })}
                     className="w-full px-3 py-2 rounded-md border border-gray-300 bg-white focus:ring-2 focus:ring-blue-500 text-sm"
                   >
-                    <option value="ACTIVE">ACTIVE</option>
-                    <option value="IN_REPAIR">IN_REPAIR</option>
-                    <option value="RETIRED">RETIRED</option>
-                    <option value="LOST">LOST</option>
+                    <option value="ACTIVE">Active</option>
+                    <option value="IN_REPAIR">In Repair</option>
+                    <option value="RETIRED">Retired</option>
+                    <option value="LOST">Lost</option>
                   </select>
                 </div>
 
@@ -1740,19 +1736,14 @@ function StockContent() {
                 <label className="block font-semibold text-gray-700 mb-1">
                   Department <span className="text-red-500">*</span>
                 </label>
-                <select
+                <input
+                  type="text"
                   required
                   value={editAssetForm.moduleId}
                   onChange={(e) => setEditAssetForm({ ...editAssetForm, moduleId: e.target.value })}
-                  className="w-full px-3 py-2 rounded-md border border-gray-300 bg-white focus:ring-2 focus:ring-blue-500 text-sm"
-                >
-                  {flatDepts.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {d.depth > 0 ? '— '.repeat(d.depth) : ''}
-                      {d.name} {d.areaCode ? `[${d.areaCode}]` : ''}
-                    </option>
-                  ))}
-                </select>
+                  placeholder="e.g. Electrical, Civil, Sports, Chemistry Lab"
+                  className="w-full px-3 py-2 rounded-md border border-gray-300 focus:ring-2 focus:ring-blue-500 text-sm"
+                />
               </div>
 
               <div>
@@ -1762,10 +1753,10 @@ function StockContent() {
                   onChange={(e) => setEditAssetForm({ ...editAssetForm, status: e.target.value as AssetStatus })}
                   className="w-full px-3 py-2 rounded-md border border-gray-300 bg-white focus:ring-2 focus:ring-blue-500 text-sm"
                 >
-                  <option value="ACTIVE">ACTIVE</option>
-                  <option value="IN_REPAIR">IN_REPAIR</option>
-                  <option value="RETIRED">RETIRED</option>
-                  <option value="LOST">LOST</option>
+                  <option value="ACTIVE">Active</option>
+                  <option value="IN_REPAIR">In Repair</option>
+                  <option value="RETIRED">Retired</option>
+                  <option value="LOST">Lost</option>
                 </select>
               </div>
 

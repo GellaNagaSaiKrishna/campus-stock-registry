@@ -7,31 +7,26 @@ import type { HandoverNote, HandoverCategory } from '@/lib/types';
 
 const CATEGORY_META: Record<
   HandoverCategory,
-  { label: string; icon: string; badgeClass: string }
+  { label: string; badgeClass: string }
 > = {
   HANDOVER: {
     label: 'Handover Note',
-    icon: '🎒',
     badgeClass: 'bg-blue-50 text-blue-700 border-blue-200',
   },
   URGENT: {
     label: 'Urgent Alert',
-    icon: '⚠️',
     badgeClass: 'bg-red-50 text-red-700 border-red-200',
   },
   FACILITY_TIP: {
     label: 'Facility Tip',
-    icon: '💡',
     badgeClass: 'bg-amber-50 text-amber-800 border-amber-200',
   },
   PROCUREMENT: {
     label: 'Procurement & Vendor',
-    icon: '📦',
     badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
   },
   GENERAL: {
     label: 'General Notice',
-    icon: '💬',
     badgeClass: 'bg-gray-100 text-gray-700 border-gray-200',
   },
 };
@@ -149,7 +144,7 @@ export default function NotesLogPage() {
 
   // Delete Note (Soft-delete to 30-day Recycle Bin)
   const handleDeleteNote = async (note: HandoverNote) => {
-    if (!confirm(`Move note "${note.title || note.content.slice(0, 30)}" to the Recycle Bin? (Quarantined for 30 days before auto-purge)`)) return;
+    if (!confirm(`Move note "${note.title || note.content.slice(0, 30)}" to the Recycle Bin? (Binned for 30 days before auto-purge)`)) return;
     try {
       const res = await fetch(`/api/notes/${note.id}?performedBy=${encodeURIComponent(user.name)}`, {
         method: 'DELETE',
@@ -207,8 +202,7 @@ export default function NotesLogPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2">
-            <span className="text-2xl">💬</span>
+          <div>
             <h1 className="text-2xl font-bold tracking-tight text-gray-900">
               Institutional Notes Log &amp; Handover
             </h1>
@@ -219,14 +213,7 @@ export default function NotesLogPage() {
         </div>
 
         <div className="flex items-center gap-2">
-          <Link
-            href="/recycle-bin"
-            className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 shadow-2xs transition-colors"
-          >
-            <span>🗑️</span>
-            <span>Recycle Bin</span>
-          </Link>
-          <span className="text-xs text-gray-500 font-medium ml-2">Posting as:</span>
+          <span className="text-xs text-gray-500 font-medium">Posting as:</span>
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 text-blue-800 border border-blue-200 text-xs font-semibold">
             <span className="w-2 h-2 rounded-full bg-blue-600"></span>
             {user.name}
@@ -240,11 +227,11 @@ export default function NotesLogPage() {
         <div className="flex flex-wrap items-center gap-1.5 text-xs">
           {[
             { id: 'ALL', label: `All Notes (${notes.length})` },
-            { id: 'PINNED', label: `📌 Pinned (${notes.filter((n) => n.isPinned).length})` },
-            { id: 'HANDOVER', label: `🎒 Handover` },
-            { id: 'URGENT', label: `⚠️ Urgent` },
-            { id: 'FACILITY_TIP', label: `💡 Tips` },
-            { id: 'PROCUREMENT', label: `📦 Procurement` },
+            { id: 'PINNED', label: `Pinned (${notes.filter((n) => n.isPinned).length})` },
+            { id: 'HANDOVER', label: `Handover` },
+            { id: 'URGENT', label: `Urgent` },
+            { id: 'FACILITY_TIP', label: `Tips` },
+            { id: 'PROCUREMENT', label: `Procurement` },
           ].map((cat) => (
             <button
               key={cat.id}
@@ -289,7 +276,6 @@ export default function NotesLogPage() {
           </div>
         ) : filteredNotes.length === 0 ? (
           <div className="p-12 text-center bg-white rounded-xl border border-gray-200">
-            <span className="text-4xl block mb-2">📝</span>
             <p className="font-bold text-sm text-gray-900">No notes found</p>
             <p className="text-xs text-gray-500 mt-1">
               Be the first to post a handover tip or institutional notice below.
@@ -345,8 +331,7 @@ export default function NotesLogPage() {
 
                   {/* Badges & Actions */}
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${meta.badgeClass}`}>
-                      <span>{meta.icon}</span>
+                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${meta.badgeClass}`}>
                       <span>{meta.label}</span>
                     </span>
 
@@ -360,8 +345,11 @@ export default function NotesLogPage() {
                           : 'bg-gray-50 text-gray-400 border-gray-200 hover:text-gray-700'
                       }`}
                       title={note.isPinned ? 'Unpin from top' : 'Pin to top of feed'}
+                      aria-label={note.isPinned ? 'Unpin note' : 'Pin note'}
                     >
-                      📌
+                      <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill={note.isPinned ? "currentColor" : "none"} stroke="currentColor" strokeWidth={2}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M12 17v5m-4-9l1.5-1.5V5a1 1 0 011-1h3a1 1 0 011 1v6.5L16 13H8z" />
+                      </svg>
                     </button>
 
                     {/* Edit button */}
@@ -370,8 +358,11 @@ export default function NotesLogPage() {
                       onClick={() => openEditModal(note)}
                       className="p-1.5 rounded-md text-xs border bg-gray-50 text-gray-500 hover:text-blue-600 border-gray-200 hover:bg-gray-100 transition-colors"
                       title="Edit note"
+                      aria-label="Edit note"
                     >
-                      ✏️
+                      <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                      </svg>
                     </button>
 
                     {/* Delete button */}
@@ -380,8 +371,12 @@ export default function NotesLogPage() {
                       onClick={() => handleDeleteNote(note)}
                       className="p-1.5 rounded-md text-xs border bg-gray-50 text-gray-500 hover:text-red-600 border-gray-200 hover:bg-gray-100 transition-colors"
                       title="Delete note"
+                      aria-label="Delete note"
                     >
-                      🗑️
+                      <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                        <polyline points="3 6 5 6 21 6" />
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                      </svg>
                     </button>
                   </div>
                 </div>
@@ -406,7 +401,7 @@ export default function NotesLogPage() {
       <section className="bg-white rounded-xl border border-gray-300 p-5 shadow-sm space-y-4">
         <div className="flex items-center justify-between border-b pb-2.5">
           <h2 className="text-xs font-bold uppercase tracking-wider text-gray-700 flex items-center gap-1.5">
-            <span>✍️</span> Compose New Note or Handover Tip
+            <span>Compose New Note or Handover Tip</span>
           </h2>
           <span className="text-[11px] text-gray-400">
             Visible to all incoming and current subsystem operators
@@ -423,11 +418,11 @@ export default function NotesLogPage() {
                 onChange={(e) => setNewCategory(e.target.value as HandoverCategory)}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs bg-white focus:ring-2 focus:ring-blue-500"
               >
-                <option value="HANDOVER">🎒 Handover Note</option>
-                <option value="URGENT">⚠️ Urgent / Safety Alert</option>
-                <option value="FACILITY_TIP">💡 Facility &amp; Equipment Tip</option>
-                <option value="PROCUREMENT">📦 Procurement &amp; Supplier Contact</option>
-                <option value="GENERAL">💬 General Notice</option>
+                <option value="HANDOVER">Handover Note</option>
+                <option value="URGENT">Urgent / Safety Alert</option>
+                <option value="FACILITY_TIP">Facility &amp; Equipment Tip</option>
+                <option value="PROCUREMENT">Procurement &amp; Supplier Contact</option>
+                <option value="GENERAL">General Notice</option>
               </select>
             </div>
 
@@ -467,7 +462,7 @@ export default function NotesLogPage() {
                 onChange={(e) => setNewIsPinned(e.target.checked)}
                 className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
               />
-              <span className="font-medium">📌 Pin this note to top of feed</span>
+              <span className="font-medium">Pin this note to top of feed</span>
             </label>
 
             <button
@@ -496,8 +491,11 @@ export default function NotesLogPage() {
                 type="button"
                 onClick={() => setEditingNote(null)}
                 className="p-1 rounded text-gray-400 hover:text-gray-600 hover:bg-gray-100"
+                aria-label="Close"
               >
-                ✕
+                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
               </button>
             </div>
 
@@ -509,11 +507,11 @@ export default function NotesLogPage() {
                   onChange={(e) => setEditCategory(e.target.value as HandoverCategory)}
                   className="w-full px-3 py-2 border rounded-md"
                 >
-                  <option value="HANDOVER">🎒 Handover Note</option>
-                  <option value="URGENT">⚠️ Urgent / Safety Alert</option>
-                  <option value="FACILITY_TIP">💡 Facility &amp; Equipment Tip</option>
-                  <option value="PROCUREMENT">📦 Procurement &amp; Supplier Contact</option>
-                  <option value="GENERAL">💬 General Notice</option>
+                  <option value="HANDOVER">Handover Note</option>
+                  <option value="URGENT">Urgent / Safety Alert</option>
+                  <option value="FACILITY_TIP">Facility &amp; Equipment Tip</option>
+                  <option value="PROCUREMENT">Procurement &amp; Supplier Contact</option>
+                  <option value="GENERAL">General Notice</option>
                 </select>
               </div>
 

@@ -3,6 +3,7 @@ import pool from '@/lib/db';
 import { RowDataPacket } from 'mysql2';
 import { recycleStockItem } from '@/lib/recycle-bin';
 import { recordAuditLog } from '@/lib/audit';
+import { ensureDepartment } from '@/lib/departments-server';
 
 interface RouteContext {
   params: { itemId: string; };
@@ -56,7 +57,15 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
       { requestField: 'unitCost', column: 'unit_cost', validate: (value: unknown) => typeof value === 'number' && Number.isFinite(value) && value >= 0 },
     ] as const;
 
+    const deptVal = body.department !== undefined ? body.department : body.moduleId;
+    if (deptVal !== undefined && typeof deptVal === 'string' && deptVal.trim()) {
+      const resolvedDeptId = await ensureDepartment(deptVal.trim());
+      updates.push('module_id = ?');
+      values.push(resolvedDeptId);
+    }
+
     for (const { requestField, column, validate } of fieldMappings) {
+      if (requestField === 'moduleId') continue; // Handled above with ensureDepartment
       if (body[requestField] !== undefined) {
         if (!validate(body[requestField])) {
           return NextResponse.json(

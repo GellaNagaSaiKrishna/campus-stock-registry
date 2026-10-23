@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import pool from '@/lib/db';
 import { RowDataPacket } from 'mysql2';
 import { recordAuditLog } from '@/lib/audit';
+import { ensureDepartment } from '@/lib/departments-server';
 
 export async function GET(request: NextRequest) {
   try {
@@ -48,7 +49,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Request body must be a JSON object' }, { status: 400 });
     }
 
-    const requiredStringFields = ['name', 'sku', 'moduleId', 'unit'] as const;
+    const requiredStringFields = ['name', 'sku', 'unit'] as const;
     for (const field of requiredStringFields) {
       if (typeof body[field] !== 'string' || !body[field].trim()) {
         return NextResponse.json(
@@ -56,6 +57,14 @@ export async function POST(request: NextRequest) {
           { status: 400 }
         );
       }
+    }
+
+    const deptInput = ((body.department || body.moduleId || 'General') as string).trim();
+    if (!deptInput) {
+      return NextResponse.json(
+        { error: 'department must be a non-empty string' },
+        { status: 400 }
+      );
     }
 
     const currentStock = body.currentStock ?? 0;
@@ -84,13 +93,14 @@ export async function POST(request: NextRequest) {
     }
 
     const newId = `item-${Date.now()}`;
+    const resolvedDeptId = await ensureDepartment(deptInput);
 
     await pool.query(
       `INSERT INTO stock_items (id, module_id, sku, name, current_stock, min_threshold, reorder_qty, unit, unit_cost) 
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0)`,
       [
         newId,
-        body.moduleId.trim(),
+        resolvedDeptId,
         body.sku.trim(),
         body.name.trim(),
         currentStock,

@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { RowDataPacket } from 'mysql2';
 import pool from '@/lib/db';
+import { ensureDepartment } from '@/lib/departments-server';
+import { recordAuditLog } from '@/lib/audit';
 
 const ASSET_STATUSES = ['ACTIVE', 'IN_REPAIR', 'RETIRED', 'LOST'] as const;
 type AssetStatus = (typeof ASSET_STATUSES)[number];
@@ -58,12 +60,13 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
 
   try {
     const [currentRows] = await pool.query<RowDataPacket[]>(
-      'SELECT status FROM assets WHERE id = ? LIMIT 1',
+      `${assetSelect} WHERE a.id = ? LIMIT 1`,
       [params.assetId]
     );
     if (!currentRows.length) {
       return NextResponse.json({ error: 'Asset not found' }, { status: 404 });
     }
+    const oldAsset = currentRows[0];
 
     const updates: string[] = [];
     const values: any[] = [];
@@ -83,9 +86,11 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
       values.push(body.serialNumber.trim());
     }
 
-    if (body.moduleId !== undefined && typeof body.moduleId === 'string' && body.moduleId.trim()) {
+    const deptVal = body.department !== undefined ? body.department : body.moduleId;
+    if (deptVal !== undefined && typeof deptVal === 'string' && deptVal.trim()) {
+      const resolvedDeptId = await ensureDepartment(deptVal.trim());
       updates.push('module_id = ?');
-      values.push(body.moduleId.trim());
+      values.push(resolvedDeptId);
     }
 
     if (body.status !== undefined) {
@@ -107,12 +112,76 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
       `${assetSelect} WHERE a.id = ? LIMIT 1`,
       [params.assetId]
     );
-    return NextResponse.json(rows[0], { status: 200 });
+    const updatedAsset = rows[0];
+
+    // Compute detailed changes for audit trail
+    const changes: string[] = [];
+    if (body.name !== undefined && body.name.trim() !== oldAsset.name) {
+      changes.push(`Renamed from "${oldAsset.name}" to "${updatedAsset.name}"`);
+    }
+    if (body.status !== undefined && body.status !== oldAsset.status) {
+      changes.push(`Status changed from ${oldAsset.status} to ${updatedAsset.status}`);
+    }
+    if (body.assetTag !== undefined && body.assetTag.trim() !== oldAsset.assetTag) {
+      changes.push(`Asset tag changed from "${oldAsset.assetTag}" to "${updatedAsset.assetTag}"`);
+    }
+    if (body.serialNumber !== undefined && body.serialNumber.trim() !== oldAsset.serialNumber) {
+      changes.push(`Serial number changed from "${oldAsset.serialNumber}" to "${updatedAsset.serialNumber}"`);
+    }
+    if (deptVal !== undefined && updatedAsset.moduleId !== oldAsset.moduleId) {
+      changes.push(`Department changed from "${oldAsset.departmentName || oldAsset.moduleId}" to "${updatedAsset.departmentName || updatedAsset.moduleId}"`);
+    }
+
+    const performedBy = body.performedBy || request.headers.get('x-user-id') || 'Campus Staff';
+    const isOnlyStatusChange = body.status !== undefined && body.status !== oldAsset.status && changes.length === 1;
+
+    await recordAuditLog({
+      action: isOnlyStatusChange ? 'ASSET_STATUS_CHANGED' : 'ASSET_UPDATED',
+      entityType: 'ASSET',
+      entityId: params.assetId,
+      entityName: updatedAsset.name,
+      performedBy,
+      details: changes.length > 0 ? changes.join('; ') : 'Asset record updated',
+    });
+
+    return NextResponse.json(updatedAsset, { status: 200 });
   } catch (error: any) {
     if (error.code === 'ER_DUP_ENTRY') {
       return NextResponse.json({ error: 'Asset tag or serial number already exists' }, { status: 409 });
     }
     console.error('Asset update error:', error);
     return NextResponse.json({ error: 'Database error' }, { status: 500 });
+  }
+}
+
+export async function DELETE(request: NextRequest, { params }: RouteContext) {
+  try {
+    const { searchParams } = new URL(request.url);
+    const performedBy = searchParams.get('performedBy') || 'Campus Staff';
+
+    const [rows] = await pool.query<RowDataPacket[]>(
+      `${assetSelect} WHERE a.id = ? LIMIT 1`,
+      [params.assetId]
+    );
+    if (!rows.length) {
+      return NextResponse.json({ error: 'Asset not found' }, { status: 404 });
+    }
+    const asset = rows[0];
+
+    await pool.query('DELETE FROM assets WHERE id = ?', [params.assetId]);
+
+    await recordAuditLog({
+      action: 'ASSET_DELETED',
+      entityType: 'ASSET',
+      entityId: params.assetId,
+      entityName: asset.name,
+      performedBy,
+      details: `Deleted asset "${asset.name}" (Tag: ${asset.assetTag}, SN: ${asset.serialNumber})`,
+    });
+
+    return NextResponse.json({ message: 'Asset deleted successfully' }, { status: 200 });
+  } catch (err) {
+    console.error('Asset delete error:', err);
+    return NextResponse.json({ error: 'Database error deleting asset' }, { status: 500 });
   }
 }
