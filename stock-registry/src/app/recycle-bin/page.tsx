@@ -101,8 +101,8 @@ export default function RecycleBinPage() {
       daysLeft > 15
         ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
         : daysLeft > 5
-        ? 'bg-amber-50 text-amber-700 border-amber-200'
-        : 'bg-red-50 text-red-700 border-red-200 animate-pulse';
+          ? 'bg-amber-50 text-amber-700 border-amber-200'
+          : 'bg-red-50 text-red-700 border-red-200 animate-pulse';
 
     return (
       <span className={`inline-block px-2.5 py-1 rounded-full text-[11px] font-bold border ${countdownColor}`}>
@@ -154,7 +154,7 @@ export default function RecycleBinPage() {
         <svg className="w-5 h-5 text-amber-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
         </svg>
-        <p className="text-amber-800 font-medium">deleted items can be restored in due time</p>
+        <p className="text-amber-800 font-medium">Deleted items can be restored within 30 days of deletion.</p>
       </div>
 
       {/* Tabs */}
@@ -162,17 +162,15 @@ export default function RecycleBinPage() {
         <button
           type="button"
           onClick={() => setActiveTab('items')}
-          className={`flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-lg transition-colors ${
-            activeTab === 'items'
+          className={`flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-lg transition-colors ${activeTab === 'items'
               ? 'bg-emerald-600 text-white shadow-2xs'
               : 'bg-white text-gray-600 hover:bg-gray-100 border border-gray-200'
-          }`}
+            }`}
         >
           <span>Binned Stock Items</span>
           <span
-            className={`px-1.5 py-0.5 rounded-full text-[10px] ${
-              activeTab === 'items' ? 'bg-emerald-700 text-white' : 'bg-gray-100 text-gray-700'
-            }`}
+            className={`px-1.5 py-0.5 rounded-full text-[10px] ${activeTab === 'items' ? 'bg-emerald-700 text-white' : 'bg-gray-100 text-gray-700'
+              }`}
           >
             {items.length}
           </span>
@@ -181,17 +179,15 @@ export default function RecycleBinPage() {
         <button
           type="button"
           onClick={() => setActiveTab('notes')}
-          className={`flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-lg transition-colors ${
-            activeTab === 'notes'
+          className={`flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-lg transition-colors ${activeTab === 'notes'
               ? 'bg-blue-600 text-white shadow-2xs'
               : 'bg-white text-gray-600 hover:bg-gray-100 border border-gray-200'
-          }`}
+            }`}
         >
           <span>Binned Handover Notes</span>
           <span
-            className={`px-1.5 py-0.5 rounded-full text-[10px] ${
-              activeTab === 'notes' ? 'bg-blue-700 text-white' : 'bg-gray-100 text-gray-700'
-            }`}
+            className={`px-1.5 py-0.5 rounded-full text-[10px] ${activeTab === 'notes' ? 'bg-blue-700 text-white' : 'bg-gray-100 text-gray-700'
+              }`}
           >
             {notes.length}
           </span>
