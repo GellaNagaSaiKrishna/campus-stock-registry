@@ -9,8 +9,6 @@ import type {
   ConsumableItem,
   Asset,
   TransactionType,
-  AuditLogEntry,
-  HandoverNote,
 } from '@/lib/types';
 import { computeStockStatus } from '@/lib/types';
 
@@ -20,8 +18,6 @@ export default function DashboardPage() {
   // State
   const [consumables, setConsumables] = useState<ConsumableItem[]>([]);
   const [assets, setAssets] = useState<Asset[]>([]);
-  const [recentAudits, setRecentAudits] = useState<AuditLogEntry[]>([]);
-  const [handoverNotes, setHandoverNotes] = useState<HandoverNote[]>([]);
   const [loading, setLoading] = useState(true);
 
   // Table filter & search
@@ -40,17 +36,13 @@ export default function DashboardPage() {
 
   const loadData = useCallback(async () => {
     try {
-      const [stockRes, assetRes, auditRes, noteRes] = await Promise.all([
+      const [stockRes, assetRes] = await Promise.all([
         fetch('/api/stock'),
         fetch('/api/assets'),
-        fetch('/api/audit?limit=5'),
-        fetch('/api/notes?limit=3'),
       ]);
 
       if (stockRes.ok) setConsumables(await stockRes.json());
       if (assetRes.ok) setAssets(await assetRes.json());
-      if (auditRes.ok) setRecentAudits(await auditRes.json());
-      if (noteRes.ok) setHandoverNotes(await noteRes.json());
     } catch (e) {
       console.error('Failed to load dashboard data', e);
     } finally {
@@ -365,123 +357,6 @@ export default function DashboardPage() {
           </div>
         )}
       </section>
-
-      {/* Two-Column Glance: Handover Bulletin & Live Audit Activity */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Handover Noticeboard Glance */}
-        <section className="bg-white rounded-xl border border-gray-200 p-5 shadow-xs flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between pb-3 border-b border-gray-100">
-              <div className="flex items-center gap-2">
-                <div>
-                  <h3 className="text-sm font-bold text-gray-900">Notes Log &amp; Handovers</h3>
-                  <p className="text-[11px] text-gray-500">Institutional memory and handover tips</p>
-                </div>
-              </div>
-              <Link
-                href="/notes"
-                className="text-xs font-semibold text-blue-600 hover:text-blue-800 hover:underline"
-              >
-                Open Notes Feed &rarr;
-              </Link>
-            </div>
-
-            <div className="mt-3 space-y-2.5">
-              {handoverNotes.length === 0 ? (
-                <p className="text-xs text-gray-400 py-4 text-center">No notes posted yet.</p>
-              ) : (
-                handoverNotes.slice(0, 3).map((note) => (
-                  <div
-                    key={note.id}
-                    className="p-3 rounded-lg bg-gray-50/70 border border-gray-100 hover:border-gray-200 transition-colors text-xs"
-                  >
-                    <div className="flex items-center justify-between gap-2 mb-1">
-                      <span className="font-semibold text-gray-900 truncate">
-                        {note.title || note.authorName}
-                      </span>
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 font-bold uppercase">
-                        {note.category}
-                      </span>
-                    </div>
-                    <p className="text-gray-600 line-clamp-2 text-[11px] leading-relaxed">
-                      {note.content}
-                    </p>
-                    <p className="text-[10px] text-gray-400 mt-1">
-                      By {note.authorName} · {new Date(note.createdAt).toLocaleDateString('en-IN', { dateStyle: 'medium' })}
-                    </p>
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
-          <div className="pt-3 border-t border-gray-100 mt-3 text-right">
-            <Link
-              href="/notes"
-              className="text-xs font-semibold text-amber-700 hover:text-amber-900"
-            >
-              + Post New Handover Note &rarr;
-            </Link>
-          </div>
-        </section>
-
-        {/* Live Audit Log Activity Glance */}
-        <section className="bg-white rounded-xl border border-gray-200 p-5 shadow-xs flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between pb-3 border-b border-gray-100">
-              <div className="flex items-center gap-2">
-                <div>
-                  <h3 className="text-sm font-bold text-gray-900">Security &amp; Audit Trail</h3>
-                  <p className="text-[11px] text-gray-500">Automatic tamper-evident tracking</p>
-                </div>
-              </div>
-              <Link
-                href="/audit"
-                className="text-xs font-semibold text-blue-600 hover:text-blue-800 hover:underline"
-              >
-                View Full Audit Log &rarr;
-              </Link>
-            </div>
-
-            <div className="mt-3 divide-y divide-gray-100">
-              {recentAudits.length === 0 ? (
-                <p className="text-xs text-gray-400 py-4 text-center">No audit entries yet.</p>
-              ) : (
-                recentAudits.slice(0, 4).map((log) => (
-                  <div key={log.id} className="py-2 text-xs flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <span className="font-mono text-[10px] px-1 rounded bg-gray-100 text-gray-700 font-bold">
-                          {log.action}
-                        </span>
-                        <span className="font-semibold text-gray-900 truncate">
-                          {log.entityName || log.entityId}
-                        </span>
-                      </div>
-                      <p className="text-[11px] text-gray-500 truncate mt-0.5">
-                        {log.details || 'System operation executed'}
-                      </p>
-                    </div>
-                    <div className="text-right shrink-0">
-                      <p className="text-[10px] font-medium text-gray-700">{log.performedBy}</p>
-                      <p className="text-[9px] text-gray-400">
-                        {new Date(log.createdAt).toLocaleTimeString('en-IN', { timeStyle: 'short' })}
-                      </p>
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
-          <div className="pt-3 border-t border-gray-100 mt-3 text-right">
-            <Link
-              href="/audit"
-              className="text-xs font-semibold text-blue-600 hover:text-blue-800"
-            >
-              Export Audit Trail (CSV) &rarr;
-            </Link>
-          </div>
-        </section>
-      </div>
 
       {/* DIRECT STOCK ACTION MODAL */}
       {activeItemForEdit && (
