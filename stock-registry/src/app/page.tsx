@@ -171,26 +171,23 @@ export default function DashboardPage() {
       {/* Primary Metrics Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <MetricCard
-          title="Stock Registry Items"
+          title="Registered consumables"
           value={loading ? '...' : consumables.length}
           subtitle="Consumables in active tracking"
         />
         <MetricCard
-          title="Out of Stock (Critical)"
+          title="Out of Stock"
           value={loading ? '...' : criticalItems.length}
-          trend={criticalItems.length > 0 ? 'down' : 'neutral'}
           subtitle="Zero balance on hand"
         />
         <MetricCard
           title="Low Stock Warnings"
           value={loading ? '...' : lowStockItems.length}
-          trend={lowStockItems.length > 0 ? 'down' : 'neutral'}
           subtitle="Below safety threshold"
         />
         <MetricCard
-          title="Durable Assets In Service"
+          title="Assets In Service"
           value={loading ? '...' : `${activeAssets} / ${assets.length}`}
-          trend="up"
           subtitle="Active machinery & instruments"
         />
       </div>
@@ -199,11 +196,8 @@ export default function DashboardPage() {
       <section className="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
         <div className="p-4 sm:p-5 border-b border-gray-200 flex flex-col md:flex-row md:items-center justify-between gap-3 bg-gray-50/50">
           <div>
-            <h2 className="text-base font-bold text-gray-900 flex items-center gap-2">
-              <span>Direct Stock Action Hub</span>
-              <span className="text-[11px] font-normal px-2 py-0.5 bg-blue-100 text-blue-800 rounded-full">
-                Instant Editing
-              </span>
+            <h2 className="text-base font-bold text-gray-900">
+              Direct Stock Action Hub
             </h2>
             <p className="text-xs text-gray-500 mt-0.5">
               Directly restock, issue, or adjust quantities right from the dashboard without navigating away.
@@ -216,22 +210,20 @@ export default function DashboardPage() {
               <button
                 type="button"
                 onClick={() => setFilterMode('alerts_only')}
-                className={`px-3 py-1 rounded-md font-semibold transition-colors ${
-                  filterMode === 'alerts_only'
-                    ? 'bg-amber-100 text-amber-900 shadow-2xs'
-                    : 'text-gray-600 hover:text-gray-900'
-                }`}
+                className={`px-3 py-1 rounded-md font-semibold transition-colors ${filterMode === 'alerts_only'
+                  ? 'bg-amber-100 text-amber-900 shadow-2xs'
+                  : 'text-gray-600 hover:text-gray-900'
+                  }`}
               >
                 Needs Restock ({criticalItems.length + lowStockItems.length})
               </button>
               <button
                 type="button"
                 onClick={() => setFilterMode('all')}
-                className={`px-3 py-1 rounded-md font-semibold transition-colors ${
-                  filterMode === 'all'
-                    ? 'bg-blue-600 text-white shadow-2xs'
-                    : 'text-gray-600 hover:text-gray-900'
-                }`}
+                className={`px-3 py-1 rounded-md font-semibold transition-colors ${filterMode === 'all'
+                  ? 'bg-blue-600 text-white shadow-2xs'
+                  : 'text-gray-600 hover:text-gray-900'
+                  }`}
               >
                 All Items ({consumables.length})
               </button>
@@ -297,13 +289,12 @@ export default function DashboardPage() {
                       </td>
                       <td className="py-3 px-4 text-right whitespace-nowrap">
                         <span
-                          className={`font-mono font-bold text-sm ${
-                            item.currentStock <= 0
-                              ? 'text-red-600'
-                              : item.currentStock <= item.minThreshold
+                          className={`font-mono font-bold text-sm ${item.currentStock <= 0
+                            ? 'text-red-600'
+                            : item.currentStock <= item.minThreshold
                               ? 'text-amber-600'
                               : 'text-gray-900'
-                          }`}
+                            }`}
                         >
                           {item.currentStock}
                         </span>{' '}
@@ -330,11 +321,10 @@ export default function DashboardPage() {
                             type="button"
                             onClick={() => openDirectEdit(item, 'ISSUE')}
                             disabled={item.currentStock <= 0}
-                            className={`px-2.5 py-1 text-xs font-semibold rounded border transition-colors shadow-2xs ${
-                              item.currentStock <= 0
-                                ? 'bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed'
-                                : 'bg-amber-50 text-amber-700 hover:bg-amber-100 border-amber-200'
-                            }`}
+                            className={`px-2.5 py-1 text-xs font-semibold rounded border transition-colors shadow-2xs ${item.currentStock <= 0
+                              ? 'bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed'
+                              : 'bg-amber-50 text-amber-700 hover:bg-amber-100 border-amber-200'
+                              }`}
                             title="Issue stock to campus site"
                           >
                             - Issue
@@ -408,11 +398,10 @@ export default function DashboardPage() {
                           setEditQuantity(activeItemForEdit.reorderQty || 10);
                         }
                       }}
-                      className={`py-2 px-3 rounded-md font-semibold text-xs border text-center transition-colors ${
-                        editAction === action
-                          ? 'border-blue-600 bg-blue-50 text-blue-700'
-                          : 'border-gray-200 text-gray-700 hover:bg-gray-50'
-                      }`}
+                      className={`py-2 px-3 rounded-md font-semibold text-xs border text-center transition-colors ${editAction === action
+                        ? 'border-blue-600 bg-blue-50 text-blue-700'
+                        : 'border-gray-200 text-gray-700 hover:bg-gray-50'
+                        }`}
                     >
                       {action}
                     </button>
@@ -434,8 +423,8 @@ export default function DashboardPage() {
                     {editAction === 'RESTOCK'
                       ? activeItemForEdit.currentStock + Number(editQuantity || 0)
                       : editAction === 'ISSUE'
-                      ? Math.max(0, activeItemForEdit.currentStock - Number(editQuantity || 0))
-                      : Number(editQuantity || 0)}{' '}
+                        ? Math.max(0, activeItemForEdit.currentStock - Number(editQuantity || 0))
+                        : Number(editQuantity || 0)}{' '}
                     {activeItemForEdit.unit}
                   </p>
                 </div>
@@ -460,7 +449,7 @@ export default function DashboardPage() {
               {/* Mutable Notes input */}
               <div>
                 <label className="block font-semibold text-gray-700 mb-1">
-                  Movement Note <span className="text-gray-400 font-normal">(Mutable later)</span>
+                  Movement Note
                 </label>
                 <textarea
                   rows={2}

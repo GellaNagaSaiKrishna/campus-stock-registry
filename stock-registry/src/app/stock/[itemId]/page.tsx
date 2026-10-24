@@ -275,7 +275,6 @@ export default function ItemDetailPage() {
         <MetricCard
           title="Current Stock On Hand"
           value={`${item.currentStock} ${item.unit}`}
-          trend={item.currentStock <= item.minThreshold ? 'down' : 'up'}
           subtitle={`Unit of measure: ${item.unit}`}
         />
         <MetricCard
@@ -298,17 +297,9 @@ export default function ItemDetailPage() {
       {/* Ledger History */}
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden shadow-xs">
         <div className="px-5 py-4 border-b border-gray-200 flex items-center justify-between">
-          <div>
-            <h2 className="text-sm font-bold text-gray-900 flex items-center gap-2">
-              <span>Transaction Ledger</span>
-              <span className="text-[11px] font-normal px-2 py-0.5 bg-blue-100 text-blue-800 rounded-full">
-                Notes Mutable
-              </span>
-            </h2>
-            <p className="text-xs text-gray-500">
-              Verified stock movements. You can click on any note to edit or add remarks.
-            </p>
-          </div>
+          <h2 className="text-sm font-bold text-gray-900">
+            Ledger
+          </h2>
           <span className="text-xs font-mono bg-gray-100 text-gray-700 px-2 py-0.5 rounded">
             {transactions.length} records
           </span>
@@ -329,7 +320,7 @@ export default function ItemDetailPage() {
                   <th className="py-2.5 px-4 font-semibold text-right">Balance Change</th>
                   <th className="py-2.5 px-4 font-semibold">Performed By</th>
                   <th className="py-2.5 px-4 font-semibold">Work Order / PO</th>
-                  <th className="py-2.5 px-4 font-semibold">Notes (Click to Edit)</th>
+                  <th className="py-2.5 px-4 font-semibold">Notes</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100 text-gray-700">
@@ -358,12 +349,16 @@ export default function ItemDetailPage() {
                     <td className="py-3 px-4 font-mono text-[11px] text-gray-500 whitespace-nowrap">
                       {tx.referenceId || '—'}
                     </td>
-                    {/* MUTABLE NOTE CELL */}
-                    <td className="py-3 px-4 max-w-xs">
-                      <div className="flex items-center justify-between gap-2 group">
-                        <span className="truncate text-gray-700" title={tx.notes || 'No note'}>
-                          {tx.notes || <span className="text-gray-400 italic">No note added</span>}
-                        </span>
+                    {/* NOTE CELL - Expands downwards so long notes are fully visible */}
+                    <td className="py-3 px-4 min-w-[240px]">
+                      <div className="flex items-start justify-between gap-3 group">
+                        <div className="text-gray-700 break-words whitespace-pre-wrap leading-relaxed">
+                          {tx.notes ? (
+                            <span>{tx.notes}</span>
+                          ) : (
+                            <span className="text-gray-400 italic">No note added</span>
+                          )}
+                        </div>
                         <button
                           type="button"
                           onClick={() => {
@@ -371,7 +366,7 @@ export default function ItemDetailPage() {
                             setEditNoteText(tx.notes || '');
                             setNoteEditError(null);
                           }}
-                          className="opacity-70 group-hover:opacity-100 inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-semibold text-blue-600 hover:text-blue-800 hover:bg-blue-50 border border-transparent hover:border-blue-200 transition-all shrink-0"
+                          className="opacity-70 group-hover:opacity-100 inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-semibold text-blue-600 hover:text-blue-800 hover:bg-blue-50 border border-transparent hover:border-blue-200 transition-all shrink-0 mt-0.5"
                           title="Edit transaction note"
                         >
                           <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -474,7 +469,7 @@ export default function ItemDetailPage() {
               Are you sure you want to move <span className="font-semibold text-gray-900">{item.name}</span> to the Recycle Bin?
             </p>
             <div className="p-3 rounded-lg bg-amber-50 text-amber-900 border border-amber-200 text-xs leading-relaxed">
-              ℹ️ The item will be held in the Recycle Bin for <strong>30 days</strong>, during which it can be restored at any time. After 30 days, it is automatically purged.
+              The item will be held in the Recycle Bin for <strong>30 days</strong>, during which it can be restored at any time. After 30 days, it is automatically purged.
             </div>
             <div className="flex justify-end gap-2 pt-3 border-t">
               <button
@@ -577,7 +572,7 @@ export default function ItemDetailPage() {
 
               <div>
                 <label className="block font-semibold text-gray-700 mb-1">
-                  Notes / Reason <span className="text-gray-400 font-normal">(Mutable)</span>
+                  Notes / Reason
                 </label>
                 <textarea
                   rows={2}

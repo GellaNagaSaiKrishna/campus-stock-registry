@@ -174,7 +174,7 @@ export default function AuditLogPage() {
         <MetricCard
           title="Transaction Note Edits"
           value={loading ? '...' : noteEditsCount}
-          subtitle="Mutable note changes"
+          subtitle="Note edits and remarks"
         />
         <MetricCard
           title="Recycle Bin Events"
