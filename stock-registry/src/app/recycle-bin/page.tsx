@@ -111,20 +111,6 @@ export default function RecycleBinPage() {
     );
   };
 
-  const getCategoryBadge = (category: string) => {
-    switch (category) {
-      case 'URGENT':
-        return <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-red-100 text-red-800 border border-red-200">Urgent</span>;
-      case 'HANDOVER':
-        return <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-800 border border-blue-200">Handover</span>;
-      case 'FACILITY_TIP':
-        return <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">Tip</span>;
-      case 'PROCUREMENT':
-        return <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-100 text-purple-800 border border-purple-200">Procurement</span>;
-      default:
-        return <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-gray-100 text-gray-800 border border-gray-200">General</span>;
-    }
-  };
 
   return (
     <div className="space-y-6">
@@ -296,7 +282,7 @@ export default function RecycleBinPage() {
               <table className="w-full text-left text-xs">
                 <thead className="bg-gray-50 text-gray-600 border-b border-gray-200">
                   <tr>
-                    <th className="py-3 px-4 font-semibold">Note &amp; Category</th>
+                    <th className="py-3 px-4 font-semibold">Note</th>
                     <th className="py-3 px-4 font-semibold">Author</th>
                     <th className="py-3 px-4 font-semibold">Deleted Date</th>
                     <th className="py-3 px-4 font-semibold text-center">Auto-Purge Countdown</th>
@@ -307,14 +293,13 @@ export default function RecycleBinPage() {
                   {notes.map((note) => (
                     <tr key={note.id} className="hover:bg-gray-50/70">
                       <td className="py-3 px-4 max-w-md">
-                        <div className="flex items-center gap-2 mb-1">
-                          {getCategoryBadge(note.category)}
-                          {note.isPinned && (
+                        {note.isPinned && (
+                          <div className="mb-1">
                             <span className="text-[11px] text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 font-medium">
                               Pinned
                             </span>
-                          )}
-                        </div>
+                          </div>
+                        )}
                         {note.title && <span className="font-bold text-gray-900 block">{note.title}</span>}
                         <p className="text-gray-600 line-clamp-2 text-[11px] leading-relaxed mt-0.5">
                           {note.content}

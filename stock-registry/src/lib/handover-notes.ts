@@ -136,7 +136,7 @@ export async function createHandoverNote(data: {
   authorId: string;
   title?: string;
   content: string;
-  category: HandoverCategory;
+  category?: string;
   isPinned?: boolean;
 }): Promise<HandoverNote> {
   const newNote: HandoverNote = {
@@ -179,7 +179,7 @@ export async function createHandoverNote(data: {
     entityId: newNote.id,
     entityName: newNote.title || `Note by ${newNote.authorName}`,
     performedBy: newNote.authorName,
-    details: `Posted new ${newNote.category} note: "${newNote.content.slice(0, 100)}${newNote.content.length > 100 ? '...' : ''}"`,
+    details: `Posted note: "${newNote.content.slice(0, 100)}${newNote.content.length > 100 ? '...' : ''}"`,
   });
 
   return newNote;
@@ -190,7 +190,7 @@ export async function updateHandoverNote(
   data: {
     title?: string;
     content?: string;
-    category?: HandoverCategory;
+    category?: string;
     isPinned?: boolean;
     performedBy?: string;
   }

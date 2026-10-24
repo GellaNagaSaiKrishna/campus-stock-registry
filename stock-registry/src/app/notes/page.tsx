@@ -74,7 +74,6 @@ export default function NotesLogPage() {
           authorId: user.id,
           title: newTitle.trim() || undefined,
           content: newContent.trim(),
-          category: 'GENERAL',
           isPinned: newIsPinned,
         }),
       });

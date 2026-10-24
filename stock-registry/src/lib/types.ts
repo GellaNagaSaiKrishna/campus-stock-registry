@@ -147,7 +147,7 @@ export interface HandoverNote {
   authorId: string;
   title?: string | null;
   content: string;
-  category: HandoverCategory;
+  category?: string;
   isPinned: boolean;
   createdAt: string;
   updatedAt: string;

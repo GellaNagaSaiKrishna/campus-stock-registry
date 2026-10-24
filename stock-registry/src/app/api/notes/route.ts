@@ -28,7 +28,7 @@ export async function POST(request: NextRequest) {
       authorId: (body.authorId || 'usr-staff').trim(),
       title: body.title,
       content: body.content,
-      category: body.category || 'GENERAL',
+      category: body.category || undefined,
       isPinned: Boolean(body.isPinned),
     });
 
