@@ -792,13 +792,11 @@ function StockContent() {
               <MetricCard
                 title="Low Stock"
                 value={lowStockConsumablesCount}
-                trend={lowStockConsumablesCount > 0 ? 'down' : 'neutral'}
                 subtitle="At or below minimum threshold"
               />
               <MetricCard
                 title="Out of Stock"
                 value={criticalConsumablesCount}
-                trend={criticalConsumablesCount > 0 ? 'down' : 'neutral'}
                 subtitle="Zero balance"
               />
               <MetricCard
@@ -817,13 +815,11 @@ function StockContent() {
               <MetricCard
                 title="Active"
                 value={activeAssetsCount}
-                trend="up"
                 subtitle="Operational in service"
               />
               <MetricCard
                 title="In Repair"
                 value={inRepairAssetsCount}
-                trend={inRepairAssetsCount > 0 ? 'down' : 'neutral'}
                 subtitle="Undergoing service"
               />
               <MetricCard

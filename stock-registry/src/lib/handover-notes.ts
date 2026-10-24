@@ -252,7 +252,17 @@ export async function deleteHandoverNote(noteId: string, performedBy: string): P
   }
 
   try {
-    await pool.query('UPDATE handover_notes SET deleted_at = NOW() WHERE id = ?', [noteId]);
+    const [result]: any = await pool.query('UPDATE handover_notes SET deleted_at = NOW() WHERE id = ?', [noteId]);
+    if (result && result.affectedRows === 0 && global.__memoryHandoverNotes) {
+      const found = global.__memoryHandoverNotes.find((n) => n.id === noteId);
+      if (found) {
+        await pool.query(
+          `INSERT INTO handover_notes (id, author_name, author_id, title, content, category, is_pinned, created_at, updated_at, deleted_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())`,
+          [found.id, found.authorName, found.authorId, found.title, found.content, found.category, found.isPinned ? 1 : 0, found.createdAt, found.updatedAt]
+        );
+      }
+    }
   } catch (err) {
     console.warn('[HandoverNotes] DB soft delete skipped:', (err as Error).message);
   }
@@ -271,6 +281,8 @@ export async function deleteHandoverNote(noteId: string, performedBy: string): P
 
 // Retrieve soft-deleted notes quarantined in the Recycle Bin
 export async function getRecycledNotes(): Promise<RecycledNote[]> {
+  let dbNotes: RecycledNote[] = [];
+
   try {
     // 1. Purge notes older than 30 days
     await pool.query(
@@ -289,8 +301,8 @@ export async function getRecycledNotes(): Promise<RecycledNote[]> {
       ORDER BY deleted_at DESC
     `);
 
-    if (rows && rows.length >= 0) {
-      return rows.map((r: any) => ({
+    if (rows) {
+      dbNotes = rows.map((r: any) => ({
         id: r.id,
         authorName: r.authorName,
         authorId: r.authorId,
@@ -308,18 +320,22 @@ export async function getRecycledNotes(): Promise<RecycledNote[]> {
     console.warn('[HandoverNotes] DB recycled notes read fallback to memory:', (err as Error).message);
   }
 
-  // Fallback to memory
-  const memoryRecycled = (global.__memoryHandoverNotes || []).filter((n) => Boolean(n.deletedAt));
-  return memoryRecycled.map((n) => {
-    const elapsedDays = Math.floor(
-      (Date.now() - new Date(n.deletedAt!).getTime()) / (1000 * 60 * 60 * 24)
-    );
-    return {
-      ...n,
-      deletedAt: n.deletedAt!,
-      daysRemaining: Math.max(0, 30 - elapsedDays),
-    };
-  });
+  // Merge with memory soft-deleted notes so nothing is omitted
+  const dbNoteIds = new Set(dbNotes.map((n) => n.id));
+  const memoryRecycled: RecycledNote[] = (global.__memoryHandoverNotes || [])
+    .filter((n) => Boolean(n.deletedAt) && !dbNoteIds.has(n.id))
+    .map((n) => {
+      const elapsedDays = Math.floor(
+        (Date.now() - new Date(n.deletedAt!).getTime()) / (1000 * 60 * 60 * 24)
+      );
+      return {
+        ...n,
+        deletedAt: n.deletedAt!,
+        daysRemaining: Math.max(0, 30 - elapsedDays),
+      };
+    });
+
+  return [...dbNotes, ...memoryRecycled];
 }
 
 // Restore a soft-deleted note from the Recycle Bin
