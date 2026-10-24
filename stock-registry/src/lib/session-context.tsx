@@ -1,20 +1,12 @@
 'use client';
 
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
-import type { DirectoryUser, Privilege } from './types';
+import type { DirectoryUser } from './types';
 import { DIRECTORY_USERS, DEFAULT_ACTOR_ID } from './users';
-
-export interface UserEffectiveAccess {
-  privilege: Privilege;
-  inherited: boolean;
-  sourceModuleId: string;
-}
 
 interface SessionContextType {
   actorId: string;
   user: DirectoryUser;
-  isSuperAdmin: boolean;
-  effectiveAccess: Record<string, UserEffectiveAccess | null>;
   allUsers: DirectoryUser[];
   switchUser: (newUserId: string) => void;
   loading: boolean;
@@ -36,7 +28,6 @@ function setCookie(name: string, value: string, days = 7) {
 
 export function SessionProvider({ children }: { children: React.ReactNode }) {
   const [actorId, setActorId] = useState<string>(DEFAULT_ACTOR_ID);
-  const [effectiveAccess, setEffectiveAccess] = useState<Record<string, UserEffectiveAccess | null>>({});
   const [loading, setLoading] = useState(true);
 
   // Initialize from cookie on mount
@@ -61,7 +52,6 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
           setActorId(data.actorId);
           setCookie('sr-acting-user', data.actorId);
         }
-        setEffectiveAccess(data.effective || {});
       }
     } catch (e) {
       console.error('Failed to load session details', e);
@@ -70,7 +60,6 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-
   useEffect(() => {
     refreshSession(actorId);
   }, [actorId, refreshSession]);
@@ -78,7 +67,6 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   const switchUser = useCallback((newUserId: string) => {
     setCookie('sr-acting-user', newUserId);
     setActorId(newUserId);
-    // Trigger quick page reload or refresh to re-evaluate server and client state
     window.location.reload();
   }, []);
 
@@ -86,15 +74,11 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     DIRECTORY_USERS.find((u) => u.id === actorId) ||
     DIRECTORY_USERS[0];
 
-  const isSuperAdmin = user.role === 'super_admin';
-
   return (
     <SessionContext.Provider
       value={{
         actorId,
         user,
-        isSuperAdmin,
-        effectiveAccess,
         allUsers: DIRECTORY_USERS,
         switchUser,
         loading,
@@ -112,8 +96,6 @@ export function useSession(): SessionContextType {
     return {
       actorId: DEFAULT_ACTOR_ID,
       user: fallbackUser,
-      isSuperAdmin: true,
-      effectiveAccess: {},
       allUsers: DIRECTORY_USERS,
       switchUser: () => {},
       loading: false,

@@ -36,14 +36,6 @@ function IconStock() {
   );
 }
 
-function IconDepartments() {
-  return (
-    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
-      <path d="M3 9h18M9 9v12M3 3h18v18H3z" />
-    </svg>
-  );
-}
-
 function IconCalendar() {
   return (
     <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
@@ -53,10 +45,27 @@ function IconCalendar() {
   );
 }
 
-function IconPermissions() {
+function IconNotes() {
+  return (
+    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+    </svg>
+  );
+}
+
+function IconAudit() {
   return (
     <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
       <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+    </svg>
+  );
+}
+
+function IconRecycle() {
+  return (
+    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+      <polyline points="3 6 5 6 21 6" />
+      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
     </svg>
   );
 }
@@ -72,14 +81,15 @@ const navGroups: NavGroup[] = [
     heading: 'Inventory & Operations',
     items: [
       { name: 'Stock & Assets', href: '/stock', icon: <IconStock /> },
-      { name: 'Departments', href: '/modules', icon: <IconDepartments /> },
-      { name: 'Campus Calendar', href: '/calendar', icon: <IconCalendar /> },
+      { name: 'Recycle Bin', href: '/recycle-bin', icon: <IconRecycle /> },
     ],
   },
   {
-    heading: 'Access Control',
+    heading: 'Collaboration & Compliance',
     items: [
-      { name: 'Permissions (RBAC)', href: '/permissions', icon: <IconPermissions /> },
+      { name: 'Notes Log', href: '/notes', icon: <IconNotes /> },
+      { name: 'Audit Log', href: '/audit', icon: <IconAudit /> },
+      { name: 'Campus Calendar', href: '/calendar', icon: <IconCalendar /> },
     ],
   },
 ];

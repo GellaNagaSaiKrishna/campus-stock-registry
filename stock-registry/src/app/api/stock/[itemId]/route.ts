@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import pool from '@/lib/db';
 import { RowDataPacket } from 'mysql2';
+import { recycleStockItem } from '@/lib/recycle-bin';
+import { recordAuditLog } from '@/lib/audit';
+import { ensureDepartment } from '@/lib/departments-server';
 
 interface RouteContext {
   params: { itemId: string; };
@@ -20,12 +23,12 @@ export async function GET(request: NextRequest, { params }: RouteContext) {
   try {
     const { itemId } = params;
     const [rows] = await pool.query<RowDataPacket[]>(
-      `${itemSelect} WHERE s.id = ? LIMIT 1`,
+      `${itemSelect} WHERE s.id = ? AND s.deleted_at IS NULL LIMIT 1`,
       [itemId]
     );
 
     if (!rows.length) {
-      return NextResponse.json({ error: 'Stock item not found' }, { status: 404 });
+      return NextResponse.json({ error: 'Stock item not found or has been moved to Recycle Bin' }, { status: 404 });
     }
     return NextResponse.json(rows[0], { status: 200 });
   } catch (error) {
@@ -54,7 +57,15 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
       { requestField: 'unitCost', column: 'unit_cost', validate: (value: unknown) => typeof value === 'number' && Number.isFinite(value) && value >= 0 },
     ] as const;
 
+    const deptVal = body.department !== undefined ? body.department : body.moduleId;
+    if (deptVal !== undefined && typeof deptVal === 'string' && deptVal.trim()) {
+      const resolvedDeptId = await ensureDepartment(deptVal.trim());
+      updates.push('module_id = ?');
+      values.push(resolvedDeptId);
+    }
+
     for (const { requestField, column, validate } of fieldMappings) {
+      if (requestField === 'moduleId') continue; // Handled above with ensureDepartment
       if (body[requestField] !== undefined) {
         if (!validate(body[requestField])) {
           return NextResponse.json(
@@ -88,7 +99,19 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
       return NextResponse.json({ error: 'Stock item not found' }, { status: 404 });
     }
 
-    return NextResponse.json(rows[0], { status: 200 });
+    const updatedItem = rows[0];
+    const performedBy = body.performedBy || 'Campus Staff';
+
+    await recordAuditLog({
+      action: 'STOCK_UPDATED',
+      entityType: 'STOCK_ITEM',
+      entityId: itemId,
+      entityName: updatedItem.name,
+      performedBy,
+      details: `Updated attributes: ${Object.keys(body).filter((k) => k !== 'performedBy').join(', ')}`,
+    });
+
+    return NextResponse.json(updatedItem, { status: 200 });
   } catch (error: any) {
     if (error.code === 'ER_DUP_ENTRY') {
       return NextResponse.json({ error: 'SKU already exists' }, { status: 409 });
@@ -103,20 +126,33 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
 export async function DELETE(request: NextRequest, { params }: RouteContext) {
   try {
     const { itemId } = params;
-    
-    // Prevent deletion if the item has an existing ledger history
-    const [txRows] = await pool.query<RowDataPacket[]>(
-      'SELECT COUNT(*) as count FROM stock_transactions WHERE item_id = ?', 
-      [itemId]
-    );
-    
-    if (txRows[0].count > 0) {
-       return NextResponse.json({ error: 'Cannot delete item with transaction history.' }, { status: 409 });
+    const { searchParams } = new URL(request.url);
+    const performedBy = searchParams.get('performedBy') || 'Campus Staff';
+
+    // Retrieve item name if available for audit trail
+    let itemName = itemId;
+    try {
+      const [rows] = await pool.query<RowDataPacket[]>(
+        'SELECT name FROM stock_items WHERE id = ? LIMIT 1',
+        [itemId]
+      );
+      if (rows.length > 0) itemName = rows[0].name;
+    } catch {
+      // fallback
     }
-    
-    await pool.query('DELETE FROM stock_items WHERE id = ?', [itemId]);
-    return new NextResponse(null, { status: 204 });
+
+    // Soft-delete to 30-day Recycle Bin
+    await recycleStockItem(itemId, performedBy, itemName);
+
+    return NextResponse.json(
+      {
+        message: 'Item moved to Recycle Bin. It will be permanently removed after 30 days.',
+        id: itemId,
+      },
+      { status: 200 }
+    );
   } catch (error) {
+    console.error('Stock item deletion error:', error);
     return NextResponse.json({ error: 'Database error during deletion' }, { status: 500 });
   }
 }

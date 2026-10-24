@@ -2,16 +2,10 @@
  * Core Domain Types for IITGN Stock Registry Subsystem
  */
 
-export type Privilege = 'VIEW' | 'EDIT' | 'ASSIGN';
-export const PRIVILEGES: readonly Privilege[] = ['VIEW', 'EDIT', 'ASSIGN'] as const;
-
-export type UserRole = 'super_admin' | 'staff' | 'viewer';
-
 export interface DirectoryUser {
   id: string;
   name: string;
   email: string;
-  role: 'super_admin' | 'staff';
   title: string;
   department?: string;
 }
@@ -27,17 +21,6 @@ export interface Department {
 
 export interface DepartmentNode extends Department {
   children: DepartmentNode[];
-}
-
-export interface PermissionGrant {
-  id?: number;
-  userId: string;
-  userName?: string;
-  moduleId: string;
-  moduleName?: string;
-  privilege: Privilege;
-  grantedBy: string;
-  grantedAt?: string;
 }
 
 export type StockStatus = 'critical' | 'low-stock' | 'in-stock';
@@ -62,6 +45,7 @@ export interface ConsumableItem {
   departmentName?: string;
   location?: string;
   status?: StockStatus;
+  deletedAt?: string | null;
   updatedAt?: string;
 }
 
@@ -104,6 +88,70 @@ export interface StockTransaction {
   notes?: string;
   note?: string;
   createdAt: string;
+  updatedAt?: string;
+}
+
+export interface RecycledItem extends ConsumableItem {
+  deletedAt: string;
+  daysRemaining: number;
+}
+
+export interface RecycledNote extends HandoverNote {
+  deletedAt: string;
+  daysRemaining: number;
+}
+
+export type AuditActionType =
+  | 'STOCK_RESTOCK'
+  | 'STOCK_ISSUE'
+  | 'STOCK_ADJUST'
+  | 'STOCK_SCRAP'
+  | 'STOCK_CREATED'
+  | 'STOCK_UPDATED'
+  | 'STOCK_RECYCLED'
+  | 'STOCK_RESTORED'
+  | 'STOCK_PERMANENTLY_DELETED'
+  | 'RECYCLE_BIN_EMPTIED'
+  | 'TRANSACTION_NOTE_EDITED'
+  | 'HANDOVER_NOTE_POSTED'
+  | 'HANDOVER_NOTE_EDITED'
+  | 'HANDOVER_NOTE_DELETED'
+  | 'HANDOVER_NOTE_RECYCLED'
+  | 'HANDOVER_NOTE_RESTORED'
+  | 'HANDOVER_NOTE_PERMANENTLY_DELETED'
+  | 'ASSET_CREATED'
+  | 'ASSET_UPDATED'
+  | 'ASSET_MAINTENANCE_RECORDED';
+
+export interface AuditLogEntry {
+  id: string;
+  action: AuditActionType | string;
+  entityType: 'STOCK_ITEM' | 'TRANSACTION' | 'ASSET' | 'HANDOVER_NOTE' | 'SYSTEM' | string;
+  entityId: string;
+  entityName?: string | null;
+  performedBy: string;
+  details?: string | null;
+  createdAt: string;
+}
+
+export type HandoverCategory =
+  | 'HANDOVER'
+  | 'URGENT'
+  | 'FACILITY_TIP'
+  | 'PROCUREMENT'
+  | 'GENERAL';
+
+export interface HandoverNote {
+  id: string;
+  authorName: string;
+  authorId: string;
+  title?: string | null;
+  content: string;
+  category?: string;
+  isPinned: boolean;
+  createdAt: string;
+  updatedAt: string;
+  deletedAt?: string | null;
 }
 
 export interface StockAlert {

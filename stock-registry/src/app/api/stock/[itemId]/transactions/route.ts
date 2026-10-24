@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { RowDataPacket } from 'mysql2';
 import pool from '@/lib/db';
 import { getActorId } from '@/lib/identity';
+import { recordAuditLog } from '@/lib/audit';
 import {
   validateTransaction,
   applyTransaction,
@@ -139,6 +140,23 @@ export async function POST(
     );
 
     await connection.commit();
+
+    // Record in tamper-evident Audit Log
+    const actionMap: Record<string, string> = {
+      RESTOCK: 'STOCK_RESTOCK',
+      ISSUE: 'STOCK_ISSUE',
+      ADJUST: 'STOCK_ADJUST',
+      SCRAP: 'STOCK_SCRAP',
+    };
+    await recordAuditLog({
+      action: actionMap[txn.type] || 'STOCK_ADJUST',
+      entityType: 'STOCK_ITEM',
+      entityId: itemId,
+      entityName: rows[0].name || itemId,
+      performedBy: txn.performedBy,
+      details: `${txn.type} of ${txn.quantity} units (balance: ${txn.balanceBefore} -> ${txn.balanceAfter})${txn.notes ? `. Note: ${txn.notes}` : ''}${txn.referenceId ? `. Ref: ${txn.referenceId}` : ''}`,
+    });
+
     return NextResponse.json(txn, { status: 201 });
   } catch (error) {
     await connection.rollback();

@@ -1,19 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import pool from '@/lib/db';
 import { RowDataPacket } from 'mysql2';
-import { getActorId } from '@/lib/identity';
-import { isSuperAdmin } from '@/lib/users';
-import { loadServerRbac } from '@/lib/rbac-server';
-import { getEffectiveAccess } from '@/lib/rbac';
+import { recordAuditLog } from '@/lib/audit';
+import { ensureDepartment } from '@/lib/departments-server';
 
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
     const moduleId = searchParams.get('moduleId');
     const lowStockOnly = searchParams.get('lowStockOnly') === 'true';
-
-    const actorId = getActorId(request);
-    const superAdmin = isSuperAdmin(actorId);
 
     let sql = `
       SELECT s.id, s.name, s.sku, s.current_stock AS currentStock,
@@ -23,27 +18,11 @@ export async function GET(request: NextRequest) {
              m.name AS departmentName
       FROM stock_items s
       LEFT JOIN modules m ON m.id = s.module_id
-      WHERE 1=1
+      WHERE s.deleted_at IS NULL
     `;
     const params: any[] = [];
 
-    if (!superAdmin) {
-      const { departments, grants, parentMap } = await loadServerRbac(actorId);
-      const accessibleDeptIds = departments
-        .filter((d) => getEffectiveAccess(actorId, d.id, grants, parentMap) !== null)
-        .map((d) => d.id);
-
-      if (accessibleDeptIds.length === 0) {
-        return NextResponse.json([], { status: 200 });
-      }
-
-      if (moduleId && !accessibleDeptIds.includes(moduleId)) {
-        return NextResponse.json([], { status: 200 });
-      }
-
-      sql += ` AND s.module_id IN (${accessibleDeptIds.map(() => '?').join(',')})`;
-      params.push(...accessibleDeptIds);
-    } else if (moduleId) {
+    if (moduleId) {
       sql += ' AND s.module_id = ?';
       params.push(moduleId);
     }
@@ -70,7 +49,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Request body must be a JSON object' }, { status: 400 });
     }
 
-    const requiredStringFields = ['name', 'sku', 'moduleId', 'unit'] as const;
+    const requiredStringFields = ['name', 'sku', 'unit'] as const;
     for (const field of requiredStringFields) {
       if (typeof body[field] !== 'string' || !body[field].trim()) {
         return NextResponse.json(
@@ -78,6 +57,14 @@ export async function POST(request: NextRequest) {
           { status: 400 }
         );
       }
+    }
+
+    const deptInput = ((body.department || body.moduleId || 'General') as string).trim();
+    if (!deptInput) {
+      return NextResponse.json(
+        { error: 'department must be a non-empty string' },
+        { status: 400 }
+      );
     }
 
     const currentStock = body.currentStock ?? 0;
@@ -106,13 +93,14 @@ export async function POST(request: NextRequest) {
     }
 
     const newId = `item-${Date.now()}`;
+    const resolvedDeptId = await ensureDepartment(deptInput);
 
     await pool.query(
       `INSERT INTO stock_items (id, module_id, sku, name, current_stock, min_threshold, reorder_qty, unit, unit_cost) 
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0)`,
       [
         newId,
-        body.moduleId.trim(),
+        resolvedDeptId,
         body.sku.trim(),
         body.name.trim(),
         currentStock,
@@ -134,7 +122,19 @@ export async function POST(request: NextRequest) {
       [newId]
     );
 
-    return NextResponse.json(rows[0], { status: 201 });
+    const newItem = rows[0];
+    const performedBy = body.performedBy || 'Campus Staff';
+
+    await recordAuditLog({
+      action: 'STOCK_CREATED',
+      entityType: 'STOCK_ITEM',
+      entityId: newId,
+      entityName: newItem.name,
+      performedBy,
+      details: `Created new item SKU ${newItem.sku} with initial balance of ${currentStock} ${newItem.unit}`,
+    });
+
+    return NextResponse.json(newItem, { status: 201 });
   } catch (error: any) {
     if (error.code === 'ER_DUP_ENTRY') {
       return NextResponse.json({ error: 'SKU already exists' }, { status: 409 });

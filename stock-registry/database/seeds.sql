@@ -39,16 +39,6 @@ INSERT INTO stock_items (id, module_id, sku, name, current_stock, min_threshold,
   ('item-teak-plywood', 'mod-carpentry', 'CRP-PLY-001', 'Commercial Teak Plywood Board 8x4 ft 18mm', 4, 10, 20, 'Sheets', 2150.00)
 ON DUPLICATE KEY UPDATE name = VALUES(name), current_stock = VALUES(current_stock);
 
--- ============================================================================
--- Seed Data: user_permissions
--- 4 RBAC privilege records demonstrating role assignments across modules.
--- ============================================================================
-INSERT INTO user_permissions (user_id, module_id, privilege, granted_by) VALUES
-  ('usr-admin-01', 'mod-civil', 'ASSIGN', 'usr-superadmin'),
-  ('usr-civil-lead', 'mod-civil', 'EDIT', 'usr-admin-01'),
-  ('usr-elec-tech', 'mod-electrical', 'EDIT', 'usr-superadmin'),
-  ('usr-audit-staff', 'mod-plumbing', 'VIEW', 'usr-superadmin')
-ON DUPLICATE KEY UPDATE privilege = VALUES(privilege), granted_by = VALUES(granted_by);
 
 -- ============================================================================
 -- Seed Data: stock_transactions
@@ -62,3 +52,48 @@ INSERT INTO stock_transactions (id, item_id, type, quantity, balance_before, bal
   ('txn-004', 'item-wire-copper', 'RESTOCK', 25, 20, 45, 'usr-elec-tech', 'PO-2026-0904', 'Standard monthly replenishment batch received from Havells authorized distributor', '2026-09-13 16:45:00'),
   ('txn-005', 'item-led-tube', 'SCRAP', 3, 15, 12, 'usr-elec-tech', 'SCRAP-REP-102', 'Glass crack damage detected during transit inspection; discarded per safety protocol', '2026-09-14 10:20:00')
 ON DUPLICATE KEY UPDATE notes = VALUES(notes);
+
+-- ============================================================================
+-- Seed Data: audit_logs
+-- Initial activity trace for compliance, security tracking, and verification.
+-- ============================================================================
+INSERT INTO audit_logs (id, action, entity_type, entity_id, entity_name, performed_by, details, created_at) VALUES
+  ('aud-001', 'STOCK_RESTOCK', 'STOCK_ITEM', 'item-cement', 'Portland Pozzolana Cement 50kg Bag', 'Divyansh Sharma', 'Restocked 50 Bags (balance: 70 -> 120). PO: PO-2026-0891', '2026-09-10 09:30:00'),
+  ('aud-002', 'STOCK_ISSUE', 'STOCK_ITEM', 'item-bricks', 'Standard Red Clay Bricks (1000 pcs pallet)', 'Divyansh Sharma', 'Issued 5 Pallets (balance: 20 -> 15). Work Order: WO-CAMPUS-412', '2026-09-11 14:15:00'),
+  ('aud-003', 'STOCK_ISSUE', 'STOCK_ITEM', 'item-paint-white', 'Exterior Weathercoat Paint White 20L', 'Anvit Agarwal', 'Issued 7 Buckets (balance: 15 -> 8). Work Order: WO-CAMPUS-430', '2026-09-12 11:00:00'),
+  ('aud-004', 'NOTE_EDITED', 'TRANSACTION', 'txn-003', 'Transaction txn-003 Note', 'Anvit Agarwal', 'Updated note for transaction txn-003 to include contractor reference', '2026-09-12 14:20:00'),
+  ('aud-005', 'STOCK_RESTOCK', 'STOCK_ITEM', 'item-wire-copper', 'FR PVC Insulated Copper Wire 2.5 sq mm', 'GN Sai Krishna', 'Replenished 25 Rolls (balance: 20 -> 45). PO: PO-2026-0904', '2026-09-13 16:45:00'),
+  ('aud-006', 'STOCK_SCRAP', 'STOCK_ITEM', 'item-led-tube', '4ft LED Batten Tube Light 20W 6500K', 'Eshaan Jaiswal', 'Scrapped 3 Units due to transit crack damage (balance: 15 -> 12)', '2026-09-14 10:20:00')
+ON DUPLICATE KEY UPDATE details = VALUES(details);
+
+-- ============================================================================
+-- Seed Data: handover_notes
+-- Institutional knowledge log for staff handovers, key contacts, and tips.
+-- ============================================================================
+INSERT INTO handover_notes (id, author_name, author_id, title, content, category, is_pinned, created_at) VALUES
+  ('note-001', 'Prof. Sushobhan Sen', 'usr-sushobhan', 'IMS Module Handover & Operational Policy', 'Welcome to the Stock Registry module. Remember: All authenticated campus staff arriving at this module have full administrative rights to execute stock changes, create items, and update asset statuses. Every movement must have a clear note. When items are removed, use the 30-day Recycle Bin so accidental deletions can be recovered without database restores.', 'HANDOVER', 1, '2026-10-16 10:00:00'),
+  ('note-002', 'Divyansh Sharma', 'usr-divyansh', 'Vendor Contact for Portland Cement Delivery', 'The primary supplier for UltraTech 50kg bags is Rajkot Building Depot (Contact: Hemantbhai +91 98250 11223). Deliveries usually take 48 hours to reach Gate 1 unloading dock. Always inspect bags for moisture before signing the delivery challan.', 'PROCUREMENT', 1, '2026-10-17 11:30:00'),
+  ('note-003', 'Anvit Agarwal', 'usr-anvit', 'Monsoon Exterior Paint Pre-order Notice', 'Make sure white exterior paint (CIV-PNT-001) is stocked up by June before monsoons hit. In case of emergency shortage, Asian Paints distributor in Gandhinagar Sector 11 can supply same-day at our pre-negotiated rate.', 'FACILITY_TIP', 0, '2026-10-18 15:45:00'),
+  ('note-004', 'GN Sai Krishna', 'usr-sai', 'Electrical Substation 3 Spare Wire Protocol', 'Substation 3 requires only 4.0 sq mm and 2.5 sq mm fire-retardant (FR) wire rolls. Do not issue non-FR cabling to campus high-voltage utility trenches under any circumstances.', 'URGENT', 0, '2026-10-19 09:15:00')
+ON DUPLICATE KEY UPDATE content = VALUES(content);
+
+-- ============================================================================
+-- Seed Data: assets
+-- Durable equipment and infrastructure machinery tracked across modules.
+-- ============================================================================
+INSERT INTO assets (id, module_id, name, asset_tag, serial_number, status, purchase_date, purchase_cost) VALUES
+  ('ast-001', 'mod-landscaping', 'Honda Commercial Lawn Mower HRU196', 'AST-LAND-001', 'HRU-882910', 'ACTIVE', '2025-03-15', 42000.00),
+  ('ast-002', 'mod-plumbing', 'Kirloskar 5HP Submersible Borewell Pump', 'AST-PLM-002', 'KIR-773194', 'ACTIVE', '2024-11-20', 36500.00),
+  ('ast-003', 'mod-civil', 'Bosch Heavy-Duty Demolition Rotary Hammer 1500W', 'AST-CIV-003', 'BSH-441829', 'IN_REPAIR', '2025-06-10', 28900.00),
+  ('ast-004', 'mod-electrical', 'Cummins 125kVA Standby Diesel Generator Set', 'AST-ELE-004', 'CUM-991204', 'ACTIVE', '2023-08-01', 580000.00)
+ON DUPLICATE KEY UPDATE name = VALUES(name), status = VALUES(status);
+
+-- ============================================================================
+-- Seed Data: asset_maintenance_records
+-- Historical maintenance logs for durable assets.
+-- ============================================================================
+INSERT INTO asset_maintenance_records (id, asset_id, completed_at, notes, created_by) VALUES
+  ('mr-001', 'ast-001', '2026-09-01', 'Quarterly blade sharpening, engine oil flush, and air filter replacement.', 'usr-anvit'),
+  ('mr-002', 'ast-002', '2026-08-15', 'Capacitor bank inspection and impeller clearance check; operating at nominal pressure.', 'usr-sai')
+ON DUPLICATE KEY UPDATE notes = VALUES(notes);
+

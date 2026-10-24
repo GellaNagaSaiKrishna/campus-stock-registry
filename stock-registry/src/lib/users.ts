@@ -8,7 +8,6 @@ export const DIRECTORY_USERS: DirectoryUser[] = [
     id: 'usr-divyansh',
     name: 'Divyansh Sharma',
     email: 'divyansh.sharma@iitgn.ac.in',
-    role: 'super_admin',
     title: 'Lead Administrator',
     department: 'Stock Registry',
   },
@@ -16,7 +15,6 @@ export const DIRECTORY_USERS: DirectoryUser[] = [
     id: 'usr-anvit',
     name: 'Anvit Agarwal',
     email: 'anvit.agarwal@iitgn.ac.in',
-    role: 'staff',
     title: 'Team Member',
     department: 'Stock Registry',
   },
@@ -24,7 +22,6 @@ export const DIRECTORY_USERS: DirectoryUser[] = [
     id: 'usr-sai',
     name: 'GN Sai Krishna',
     email: 'sai.krishna@iitgn.ac.in',
-    role: 'staff',
     title: 'Team Member',
     department: 'Stock Registry',
   },
@@ -32,7 +29,6 @@ export const DIRECTORY_USERS: DirectoryUser[] = [
     id: 'usr-eshaan',
     name: 'Eshaan Jaiswal',
     email: 'eshaan.jaiswal@iitgn.ac.in',
-    role: 'staff',
     title: 'Team Member',
     department: 'Stock Registry',
   },
@@ -42,12 +38,6 @@ export const DEFAULT_ACTOR_ID = 'usr-divyansh';
 
 export function findUser(userId: string): DirectoryUser | undefined {
   return DIRECTORY_USERS.find((u) => u.id === userId);
-}
-
-export function isSuperAdmin(userId: string): boolean {
-  const u = findUser(userId);
-  if (u) return u.role === 'super_admin';
-  return userId === 'usr-divyansh';
 }
 
 export function userDisplayName(userId: string): string {

@@ -1,7 +1,8 @@
-import { randomUUID } from 'node:crypto';
+import { randomUUID } from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { RowDataPacket } from 'mysql2';
 import pool from '@/lib/db';
+import { recordAuditLog } from '@/lib/audit';
 
 interface RouteContext {
   params: { assetId: string };
@@ -115,7 +116,22 @@ export async function POST(request: NextRequest, { params }: RouteContext) {
 
     await connection.commit();
     const [rows] = await pool.query<RowDataPacket[]>(`${historySelect} WHERE r.id = ?`, [id]);
-    return NextResponse.json(rows[0], { status: 201 });
+    const record = rows[0];
+
+    const [assetRows] = await pool.query<RowDataPacket[]>('SELECT name FROM assets WHERE id = ? LIMIT 1', [params.assetId]);
+    const assetName = assetRows[0]?.name || params.assetId;
+    const performedBy = (body.performedBy as string) || createdBy || 'Campus Staff';
+
+    await recordAuditLog({
+      action: 'ASSET_MAINTENANCE_LOGGED',
+      entityType: 'ASSET',
+      entityId: params.assetId,
+      entityName: assetName,
+      performedBy,
+      details: `Logged maintenance on ${completedAt}${notes ? ': "' + notes + '"' : ''}${nextMaintenanceDate ? ' (Next scheduled: ' + nextMaintenanceDate + ')' : ''}`,
+    });
+
+    return NextResponse.json(record, { status: 201 });
   } catch (error) {
     await connection.rollback();
     console.error('Maintenance creation error:', error);
