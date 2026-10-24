@@ -1,35 +1,8 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import Link from 'next/link';
 import { useSession } from '@/lib/session-context';
-import type { HandoverNote, HandoverCategory } from '@/lib/types';
-
-const CATEGORY_META: Record<
-  HandoverCategory,
-  { label: string; badgeClass: string }
-> = {
-  HANDOVER: {
-    label: 'Handover Note',
-    badgeClass: 'bg-blue-50 text-blue-700 border-blue-200',
-  },
-  URGENT: {
-    label: 'Urgent Alert',
-    badgeClass: 'bg-red-50 text-red-700 border-red-200',
-  },
-  FACILITY_TIP: {
-    label: 'Facility Tip',
-    badgeClass: 'bg-amber-50 text-amber-800 border-amber-200',
-  },
-  PROCUREMENT: {
-    label: 'Procurement & Vendor',
-    badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  },
-  GENERAL: {
-    label: 'General Notice',
-    badgeClass: 'bg-gray-100 text-gray-700 border-gray-200',
-  },
-};
+import type { HandoverNote } from '@/lib/types';
 
 export default function NotesLogPage() {
   const { user } = useSession();
@@ -37,12 +10,12 @@ export default function NotesLogPage() {
   const [notes, setNotes] = useState<HandoverNote[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
-  const [activeCategory, setActiveCategory] = useState<string>('ALL');
+  const [filterPinnedOnly, setFilterPinnedOnly] = useState(false);
 
-  // New Note Composer state
+  // Compose Modal state
+  const [showComposeModal, setShowComposeModal] = useState(false);
   const [newTitle, setNewTitle] = useState('');
   const [newContent, setNewContent] = useState('');
-  const [newCategory, setNewCategory] = useState<HandoverCategory>('HANDOVER');
   const [newIsPinned, setNewIsPinned] = useState(false);
   const [posting, setPosting] = useState(false);
 
@@ -50,7 +23,6 @@ export default function NotesLogPage() {
   const [editingNote, setEditingNote] = useState<HandoverNote | null>(null);
   const [editTitle, setEditTitle] = useState('');
   const [editContent, setEditContent] = useState('');
-  const [editCategory, setEditCategory] = useState<HandoverCategory>('GENERAL');
   const [editIsPinned, setEditIsPinned] = useState(false);
   const [savingEdit, setSavingEdit] = useState(false);
 
@@ -81,13 +53,11 @@ export default function NotesLogPage() {
         n.authorName.toLowerCase().includes(search.toLowerCase());
 
       if (!matchesSearch) return false;
-
-      if (activeCategory === 'PINNED') return n.isPinned;
-      if (activeCategory !== 'ALL') return n.category === activeCategory;
+      if (filterPinnedOnly && !n.isPinned) return false;
 
       return true;
     });
-  }, [notes, search, activeCategory]);
+  }, [notes, search, filterPinnedOnly]);
 
   // Post New Note
   const handlePostNote = async (e: React.FormEvent) => {
@@ -104,7 +74,7 @@ export default function NotesLogPage() {
           authorId: user.id,
           title: newTitle.trim() || undefined,
           content: newContent.trim(),
-          category: newCategory,
+          category: 'GENERAL',
           isPinned: newIsPinned,
         }),
       });
@@ -113,6 +83,7 @@ export default function NotesLogPage() {
         setNewTitle('');
         setNewContent('');
         setNewIsPinned(false);
+        setShowComposeModal(false);
         await fetchNotes();
       } else {
         alert('Failed to post note.');
@@ -160,7 +131,6 @@ export default function NotesLogPage() {
     setEditingNote(note);
     setEditTitle(note.title || '');
     setEditContent(note.content);
-    setEditCategory(note.category);
     setEditIsPinned(note.isPinned);
   };
 
@@ -177,7 +147,6 @@ export default function NotesLogPage() {
         body: JSON.stringify({
           title: editTitle.trim() || undefined,
           content: editContent.trim(),
-          category: editCategory,
           isPinned: editIsPinned,
           performedBy: user.name,
         }),
@@ -199,63 +168,72 @@ export default function NotesLogPage() {
 
   return (
     <div className="space-y-6 max-w-5xl mx-auto">
-      {/* Header */}
+      {/* Header with Compose Button on the right */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight text-gray-900">
-              Institutional Notes Log &amp; Handover
-            </h1>
-          </div>
+          <h1 className="text-2xl font-bold tracking-tight text-gray-900">
+            Institutional Notes Log &amp; Handover
+          </h1>
           <p className="text-xs text-gray-500 mt-1">
-            Chat-style board for institutional memory, handover instructions for incoming staff, and team notices.
+            Institutional memory, handover instructions for incoming staff, and team notices.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
-          <span className="text-xs text-gray-500 font-medium">Posting as:</span>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 text-blue-800 border border-blue-200 text-xs font-semibold">
-            <span className="w-2 h-2 rounded-full bg-blue-600"></span>
-            {user.name}
-          </span>
+        <div className="flex items-center gap-3">
+          <div className="hidden sm:flex items-center gap-2">
+            <span className="text-xs text-gray-500 font-medium">Posting as:</span>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 text-blue-800 border border-blue-200 text-xs font-semibold">
+              <span className="w-2 h-2 rounded-full bg-blue-600"></span>
+              {user.name}
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setShowComposeModal(true)}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs shadow-sm transition-colors"
+          >
+            <span>+ Compose Note</span>
+          </button>
         </div>
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-xs flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
-        {/* Category Pills */}
-        <div className="flex flex-wrap items-center gap-1.5 text-xs">
-          {[
-            { id: 'ALL', label: `All Notes (${notes.length})` },
-            { id: 'PINNED', label: `Pinned (${notes.filter((n) => n.isPinned).length})` },
-            { id: 'HANDOVER', label: `Handover` },
-            { id: 'URGENT', label: `Urgent` },
-            { id: 'FACILITY_TIP', label: `Tips` },
-            { id: 'PROCUREMENT', label: `Procurement` },
-          ].map((cat) => (
-            <button
-              key={cat.id}
-              type="button"
-              onClick={() => setActiveCategory(cat.id)}
-              className={`px-3 py-1.5 rounded-lg font-medium transition-colors ${
-                activeCategory === cat.id
-                  ? 'bg-blue-600 text-white font-semibold shadow-2xs'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-              }`}
-            >
-              {cat.label}
-            </button>
-          ))}
+      <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        {/* Simple All vs Pinned filter */}
+        <div className="flex items-center gap-2 text-xs">
+          <button
+            type="button"
+            onClick={() => setFilterPinnedOnly(false)}
+            className={`px-3 py-1.5 rounded-lg font-medium transition-colors ${
+              !filterPinnedOnly
+                ? 'bg-blue-600 text-white font-semibold shadow-2xs'
+                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+            }`}
+          >
+            All Notes ({notes.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setFilterPinnedOnly(true)}
+            className={`px-3 py-1.5 rounded-lg font-medium transition-colors ${
+              filterPinnedOnly
+                ? 'bg-amber-600 text-white font-semibold shadow-2xs'
+                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+            }`}
+          >
+            Pinned ({notes.filter((n) => n.isPinned).length})
+          </button>
         </div>
 
         {/* Search */}
         <div className="relative">
           <input
             type="text"
-            placeholder="Search notes, tips, author…"
+            placeholder="Search notes, subject, author…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full md:w-64 pl-9 pr-3 py-1.5 text-xs border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+            className="w-full sm:w-64 pl-9 pr-3 py-1.5 text-xs border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
           />
           <svg
             className="w-4 h-4 text-gray-400 absolute left-3 top-2 pointer-events-none"
@@ -268,7 +246,7 @@ export default function NotesLogPage() {
         </div>
       </div>
 
-      {/* CHAT FEED / NOTE MESSAGES CONTAINER */}
+      {/* NOTES FEED */}
       <div className="space-y-4">
         {loading ? (
           <div className="p-12 text-center text-xs text-gray-500 bg-white rounded-xl border border-gray-200">
@@ -278,12 +256,11 @@ export default function NotesLogPage() {
           <div className="p-12 text-center bg-white rounded-xl border border-gray-200">
             <p className="font-bold text-sm text-gray-900">No notes found</p>
             <p className="text-xs text-gray-500 mt-1">
-              Be the first to post a handover tip or institutional notice below.
+              Click &quot;+ Compose Note&quot; to write a note or handover tip.
             </p>
           </div>
         ) : (
           filteredNotes.map((note) => {
-            const meta = CATEGORY_META[note.category] || CATEGORY_META.GENERAL;
             const isMyNote = note.authorName === user.name;
 
             return (
@@ -329,13 +306,18 @@ export default function NotesLogPage() {
                     </div>
                   </div>
 
-                  {/* Badges & Actions */}
+                  {/* Actions & Pin Badge */}
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${meta.badgeClass}`}>
-                      <span>{meta.label}</span>
-                    </span>
+                    {note.isPinned && (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800 border border-amber-300">
+                        <svg className="w-3 h-3 fill-current" viewBox="0 0 24 24">
+                          <path d="M12 17v5m-4-9l1.5-1.5V5a1 1 0 011-1h3a1 1 0 011 1v6.5L16 13H8z" />
+                        </svg>
+                        Pinned
+                      </span>
+                    )}
 
-                    {/* Pin button */}
+                    {/* Pin toggle button */}
                     <button
                       type="button"
                       onClick={() => handleTogglePin(note)}
@@ -347,7 +329,7 @@ export default function NotesLogPage() {
                       title={note.isPinned ? 'Unpin from top' : 'Pin to top of feed'}
                       aria-label={note.isPinned ? 'Unpin note' : 'Pin note'}
                     >
-                      <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill={note.isPinned ? "currentColor" : "none"} stroke="currentColor" strokeWidth={2}>
+                      <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill={note.isPinned ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={2}>
                         <path strokeLinecap="round" strokeLinejoin="round" d="M12 17v5m-4-9l1.5-1.5V5a1 1 0 011-1h3a1 1 0 011 1v6.5L16 13H8z" />
                       </svg>
                     </button>
@@ -397,85 +379,95 @@ export default function NotesLogPage() {
         )}
       </div>
 
-      {/* CHAT COMPOSER DOCK (Bottom Input Box) */}
-      <section className="bg-white rounded-xl border border-gray-300 p-5 shadow-sm space-y-4">
-        <div className="flex items-center justify-between border-b pb-2.5">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-gray-700 flex items-center gap-1.5">
-            <span>Compose New Note or Handover Tip</span>
-          </h2>
-          <span className="text-[11px] text-gray-400">
-            Visible to all incoming and current subsystem operators
-          </span>
-        </div>
-
-        <form onSubmit={handlePostNote} className="space-y-3 text-xs">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {/* Category Selector */}
-            <div>
-              <label className="block font-semibold text-gray-700 mb-1">Category</label>
-              <select
-                value={newCategory}
-                onChange={(e) => setNewCategory(e.target.value as HandoverCategory)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs bg-white focus:ring-2 focus:ring-blue-500"
+      {/* COMPOSE NOTE MODAL */}
+      {showComposeModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="w-full max-w-lg rounded-xl shadow-2xl border bg-white p-6 space-y-4">
+            <div className="flex items-center justify-between border-b pb-3">
+              <div>
+                <h3 className="text-base font-bold text-gray-900">Compose New Note</h3>
+                <p className="text-xs text-gray-500 mt-0.5">Posting as {user.name}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowComposeModal(false)}
+                className="p-1 rounded text-gray-400 hover:text-gray-600 hover:bg-gray-100"
+                aria-label="Close"
               >
-                <option value="HANDOVER">Handover Note</option>
-                <option value="URGENT">Urgent / Safety Alert</option>
-                <option value="FACILITY_TIP">Facility &amp; Equipment Tip</option>
-                <option value="PROCUREMENT">Procurement &amp; Supplier Contact</option>
-                <option value="GENERAL">General Notice</option>
-              </select>
+                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
             </div>
 
-            {/* Optional Title */}
-            <div className="sm:col-span-2">
-              <label className="block font-semibold text-gray-700 mb-1">
-                Subject / Title <span className="font-normal text-gray-400">(Optional)</span>
-              </label>
-              <input
-                type="text"
-                placeholder="e.g. Paint Supplier Contact for Block 4, or Hydraulic Jack Maintenance Tip"
-                value={newTitle}
-                onChange={(e) => setNewTitle(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs focus:ring-2 focus:ring-blue-500"
-              />
-            </div>
-          </div>
+            <form onSubmit={handlePostNote} className="space-y-4 text-xs">
+              {/* Subject */}
+              <div>
+                <label className="block font-semibold text-gray-700 mb-1">
+                  Subject <span className="font-normal text-gray-400">(Optional)</span>
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. Paint Supplier Contact for Block 4, or Hydraulic Jack Maintenance Tip"
+                  value={newTitle}
+                  onChange={(e) => setNewTitle(e.target.value)}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
 
-          {/* Main Content Area */}
-          <div>
-            <label className="block font-semibold text-gray-700 mb-1">Message Content</label>
-            <textarea
-              rows={3}
-              required
-              placeholder="Write what anyone taking over your role or working in the registry should know (e.g. key contacts, recurring quirks, storage procedures)..."
-              value={newContent}
-              onChange={(e) => setNewContent(e.target.value)}
-              className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-xs focus:ring-2 focus:ring-blue-500 leading-relaxed"
-            />
-          </div>
+              {/* Message Content */}
+              <div>
+                <label className="block font-semibold text-gray-700 mb-1">
+                  Content <span className="text-red-500">*</span>
+                </label>
+                <textarea
+                  rows={4}
+                  required
+                  placeholder="Type your message or handover note here..."
+                  value={newContent}
+                  onChange={(e) => setNewContent(e.target.value)}
+                  className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-xs focus:ring-2 focus:ring-blue-500 leading-relaxed"
+                />
+              </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-            <label className="flex items-center gap-2 cursor-pointer select-none text-xs text-gray-700">
-              <input
-                type="checkbox"
-                checked={newIsPinned}
-                onChange={(e) => setNewIsPinned(e.target.checked)}
-                className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-              />
-              <span className="font-medium">Pin this note to top of feed</span>
-            </label>
+              {/* Pin checkbox */}
+              <div className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  id="compose-pin"
+                  checked={newIsPinned}
+                  onChange={(e) => setNewIsPinned(e.target.checked)}
+                  className="rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                />
+                <label htmlFor="compose-pin" className="font-medium text-gray-700 cursor-pointer select-none">
+                  Pin this note to top of feed
+                </label>
+              </div>
 
-            <button
-              type="submit"
-              disabled={posting || !newContent.trim()}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs shadow-sm transition-colors disabled:opacity-50"
-            >
-              <span>{posting ? 'Posting…' : 'Post to Notes Log'}</span>
-              <span>&rarr;</span>
-            </button>
+              <div className="flex justify-end gap-2 pt-3 border-t">
+                <button
+                  type="button"
+                  onClick={() => setShowComposeModal(false)}
+                  className="px-4 py-2 border border-gray-300 rounded-md font-semibold text-gray-700 hover:bg-gray-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={posting || !newContent.trim()}
+                  className="px-4 py-2 rounded-md font-semibold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 transition-colors"
+                >
+                  {posting ? 'Posting…' : 'Post Note'}
+                </button>
+              </div>
+            </form>
           </div>
-        </form>
-      </section>
+        </div>
+      )}
 
       {/* EDIT NOTE MODAL */}
       {editingNote && (
@@ -501,38 +493,27 @@ export default function NotesLogPage() {
 
             <form onSubmit={handleSaveEdit} className="space-y-4 text-xs">
               <div>
-                <label className="block font-semibold text-gray-700 mb-1">Category</label>
-                <select
-                  value={editCategory}
-                  onChange={(e) => setEditCategory(e.target.value as HandoverCategory)}
-                  className="w-full px-3 py-2 border rounded-md"
-                >
-                  <option value="HANDOVER">Handover Note</option>
-                  <option value="URGENT">Urgent / Safety Alert</option>
-                  <option value="FACILITY_TIP">Facility &amp; Equipment Tip</option>
-                  <option value="PROCUREMENT">Procurement &amp; Supplier Contact</option>
-                  <option value="GENERAL">General Notice</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block font-semibold text-gray-700 mb-1">Subject / Title</label>
+                <label className="block font-semibold text-gray-700 mb-1">
+                  Subject <span className="font-normal text-gray-400">(Optional)</span>
+                </label>
                 <input
                   type="text"
                   value={editTitle}
                   onChange={(e) => setEditTitle(e.target.value)}
-                  className="w-full px-3 py-2 border rounded-md"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs focus:ring-2 focus:ring-blue-500"
                 />
               </div>
 
               <div>
-                <label className="block font-semibold text-gray-700 mb-1">Content</label>
+                <label className="block font-semibold text-gray-700 mb-1">
+                  Content <span className="text-red-500">*</span>
+                </label>
                 <textarea
                   rows={4}
                   required
                   value={editContent}
                   onChange={(e) => setEditContent(e.target.value)}
-                  className="w-full px-3 py-2 border rounded-md"
+                  className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-xs focus:ring-2 focus:ring-blue-500 leading-relaxed"
                 />
               </div>
 
@@ -542,9 +523,9 @@ export default function NotesLogPage() {
                   id="edit-pin"
                   checked={editIsPinned}
                   onChange={(e) => setEditIsPinned(e.target.checked)}
-                  className="rounded border-gray-300 text-blue-600"
+                  className="rounded border-gray-300 text-blue-600 cursor-pointer"
                 />
-                <label htmlFor="edit-pin" className="font-medium text-gray-700 cursor-pointer">
+                <label htmlFor="edit-pin" className="font-medium text-gray-700 cursor-pointer select-none">
                   Pin this note to top
                 </label>
               </div>
@@ -553,14 +534,14 @@ export default function NotesLogPage() {
                 <button
                   type="button"
                   onClick={() => setEditingNote(null)}
-                  className="px-4 py-2 border rounded-md text-gray-700 hover:bg-gray-50"
+                  className="px-4 py-2 border border-gray-300 rounded-md font-semibold text-gray-700 hover:bg-gray-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  disabled={savingEdit}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-md font-semibold hover:bg-blue-700"
+                  disabled={savingEdit || !editContent.trim()}
+                  className="px-4 py-2 bg-blue-600 text-white rounded-md font-semibold hover:bg-blue-700 disabled:opacity-50 transition-colors"
                 >
                   {savingEdit ? 'Saving…' : 'Save Changes'}
                 </button>
@@ -572,4 +553,3 @@ export default function NotesLogPage() {
     </div>
   );
 }
-
