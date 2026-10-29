@@ -1,9 +1,9 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import Link from 'next/link';
 import MetricCard from '@/components/ui/MetricCard';
 import type { AuditLogEntry } from '@/lib/types';
+import { userDisplayName } from '@/lib/users';
 
 const ACTION_COLORS: Record<string, string> = {
   STOCK_RESTOCK: 'bg-emerald-50 text-emerald-700 border-emerald-200',
@@ -17,9 +17,24 @@ const ACTION_COLORS: Record<string, string> = {
   STOCK_PERMANENTLY_DELETED: 'bg-rose-50 text-rose-800 border-rose-300',
   RECYCLE_BIN_EMPTIED: 'bg-rose-50 text-rose-800 border-rose-300',
   TRANSACTION_NOTE_EDITED: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+  TRANSACTION_UPDATED: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+  TRANSACTION_RECYCLED: 'bg-orange-50 text-orange-700 border-orange-200',
+  TRANSACTION_RESTORED: 'bg-green-50 text-green-700 border-green-200',
+  TRANSACTION_PERMANENTLY_DELETED: 'bg-rose-50 text-rose-800 border-rose-300',
+  ITEM_NOTE_POSTED: 'bg-purple-50 text-purple-700 border-purple-200',
+  ITEM_NOTE_EDITED: 'bg-purple-50 text-purple-700 border-purple-200',
+  ITEM_NOTE_PINNED: 'bg-purple-50 text-purple-700 border-purple-200',
+  ITEM_NOTE_UNPINNED: 'bg-purple-50 text-purple-700 border-purple-200',
+  ITEM_NOTE_RECYCLED: 'bg-orange-50 text-orange-700 border-orange-200',
+  ITEM_NOTE_RESTORED: 'bg-green-50 text-green-700 border-green-200',
+  ITEM_NOTE_PERMANENTLY_DELETED: 'bg-rose-50 text-rose-800 border-rose-300',
+  // Legacy entries from the retired global Notes board
   HANDOVER_NOTE_POSTED: 'bg-purple-50 text-purple-700 border-purple-200',
   HANDOVER_NOTE_EDITED: 'bg-purple-50 text-purple-700 border-purple-200',
   HANDOVER_NOTE_DELETED: 'bg-gray-100 text-gray-700 border-gray-300',
+  CALENDAR_EVENT_CREATED: 'bg-cyan-50 text-cyan-700 border-cyan-200',
+  CALENDAR_EVENT_COMPLETED: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  CALENDAR_EVENT_REOPENED: 'bg-amber-50 text-amber-700 border-amber-200',
   ASSET_CREATED: 'bg-emerald-50 text-emerald-700 border-emerald-200',
   ASSET_UPDATED: 'bg-sky-50 text-sky-700 border-sky-200',
   ASSET_STATUS_CHANGED: 'bg-amber-50 text-amber-700 border-amber-200',
@@ -27,79 +42,120 @@ const ACTION_COLORS: Record<string, string> = {
   ASSET_MAINTENANCE_LOGGED: 'bg-indigo-50 text-indigo-700 border-indigo-200',
 };
 
+const MOVEMENT_ACTIONS = ['STOCK_RESTOCK', 'STOCK_ISSUE', 'STOCK_ADJUST', 'STOCK_SCRAP'];
+
+const isMovement = (l: AuditLogEntry) => MOVEMENT_ACTIONS.includes(l.action);
+const isLedgerEdit = (l: AuditLogEntry) => l.action.startsWith('TRANSACTION_');
+const isAssetEvent = (l: AuditLogEntry) => l.entityType === 'ASSET' || l.action.startsWith('ASSET_');
+const isNoteEvent = (l: AuditLogEntry) => l.action.startsWith('ITEM_NOTE_') || l.action.startsWith('HANDOVER_NOTE_');
+const isCalendarEvent = (l: AuditLogEntry) => l.action.startsWith('CALENDAR_EVENT_');
+const isRecycleEvent = (l: AuditLogEntry) =>
+  /_(RECYCLED|RESTORED|PERMANENTLY_DELETED)$/.test(l.action) || l.action === 'RECYCLE_BIN_EMPTIED';
+
+const CATEGORY_FILTERS: Record<string, (l: AuditLogEntry) => boolean> = {
+  STOCK_MOVEMENTS: isMovement,
+  LEDGER_EDITS: isLedgerEdit,
+  ASSETS: isAssetEvent,
+  ITEM_NOTES: isNoteEvent,
+  CALENDAR: isCalendarEvent,
+  RECYCLE_BIN: isRecycleEvent,
+};
+
+/** Convert a <input type="datetime-local"> value (local time) to an ISO instant. */
+function localInputToIso(value: string, endOfMinute = false): string | null {
+  if (!value) return null;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+  if (endOfMinute) date.setSeconds(59, 999);
+  return date.toISOString();
+}
+
 export default function AuditLogPage() {
   const [logs, setLogs] = useState<AuditLogEntry[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [actionCategory, setActionCategory] = useState<string>('ALL');
   const [selectedLog, setSelectedLog] = useState<AuditLogEntry | null>(null);
 
+  // Date-time range and user filters (applied server-side)
+  const [afterInput, setAfterInput] = useState('');
+  const [beforeInput, setBeforeInput] = useState('');
+  const [userFilter, setUserFilter] = useState('');
+  const [actors, setActors] = useState<string[]>([]);
+
+  const fromIso = localInputToIso(afterInput);
+  const toIso = localInputToIso(beforeInput, true);
+  const rangeInvalid = Boolean(fromIso && toIso && fromIso > toIso);
+
+  // Debounce free-text search so we don't query on every keystroke
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(search.trim()), 300);
+    return () => clearTimeout(timer);
+  }, [search]);
+
   const fetchLogs = useCallback(async () => {
+    if (rangeInvalid) return;
     setLoading(true);
+    setLoadError(null);
     try {
-      const res = await fetch('/api/audit?limit=250');
-      if (res.ok) {
-        const data = await res.json();
-        setLogs(data);
-      }
+      const params = new URLSearchParams({ limit: '500' });
+      if (debouncedSearch) params.set('search', debouncedSearch);
+      if (userFilter) params.set('user', userFilter);
+      if (fromIso) params.set('from', fromIso);
+      if (toIso) params.set('to', toIso);
+
+      const res = await fetch(`/api/audit?${params.toString()}`);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to load audit logs');
+      setLogs(data);
     } catch (e) {
       console.error('Failed to load audit logs:', e);
+      setLoadError(e instanceof Error ? e.message : 'Failed to load audit logs');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [debouncedSearch, userFilter, fromIso, toIso, rangeInvalid]);
 
   useEffect(() => {
     fetchLogs();
   }, [fetchLogs]);
 
-  // Filtered logs
+  useEffect(() => {
+    fetch('/api/audit/actors')
+      .then((res) => (res.ok ? res.json() : []))
+      .then(setActors)
+      .catch(() => setActors([]));
+  }, []);
+
+  const hasServerFilters = Boolean(debouncedSearch || userFilter || afterInput || beforeInput);
+
+  const clearFilters = () => {
+    setSearch('');
+    setDebouncedSearch('');
+    setAfterInput('');
+    setBeforeInput('');
+    setUserFilter('');
+    setActionCategory('ALL');
+  };
+
+  // Filtered logs (category pills are applied on top of the server-side filters)
   const filteredLogs = useMemo(() => {
-    return logs.filter((log) => {
-      const matchesSearch =
-        (log.entityName && log.entityName.toLowerCase().includes(search.toLowerCase())) ||
-        log.performedBy.toLowerCase().includes(search.toLowerCase()) ||
-        (log.details && log.details.toLowerCase().includes(search.toLowerCase())) ||
-        log.action.toLowerCase().includes(search.toLowerCase()) ||
-        log.entityId.toLowerCase().includes(search.toLowerCase());
-
-      if (!matchesSearch) return false;
-
-      if (actionCategory === 'STOCK_MOVEMENTS') {
-        return ['STOCK_RESTOCK', 'STOCK_ISSUE', 'STOCK_ADJUST', 'STOCK_SCRAP'].includes(log.action);
-      }
-      if (actionCategory === 'NOTE_EDITS') {
-        return log.action === 'TRANSACTION_NOTE_EDITED';
-      }
-      if (actionCategory === 'RECYCLE_BIN') {
-        return ['STOCK_RECYCLED', 'STOCK_RESTORED', 'STOCK_PERMANENTLY_DELETED', 'RECYCLE_BIN_EMPTIED'].includes(log.action);
-      }
-      if (actionCategory === 'HANDOVER_NOTES') {
-        return log.action.startsWith('HANDOVER_NOTE');
-      }
-      if (actionCategory === 'ASSETS') {
-        return log.entityType === 'ASSET' || log.action.startsWith('ASSET_');
-      }
-
-      return true;
-    });
-  }, [logs, search, actionCategory]);
+    const matcher = CATEGORY_FILTERS[actionCategory];
+    return matcher ? logs.filter(matcher) : logs;
+  }, [logs, actionCategory]);
 
   // Derived counts
-  const stockMovementsCount = useMemo(
-    () => logs.filter((l) => ['STOCK_RESTOCK', 'STOCK_ISSUE', 'STOCK_ADJUST', 'STOCK_SCRAP'].includes(l.action)).length,
-    [logs]
-  );
-  const noteEditsCount = useMemo(
-    () => logs.filter((l) => l.action === 'TRANSACTION_NOTE_EDITED').length,
-    [logs]
-  );
-  const recycleEventsCount = useMemo(
-    () => logs.filter((l) => ['STOCK_RECYCLED', 'STOCK_RESTORED', 'STOCK_PERMANENTLY_DELETED'].includes(l.action)).length,
-    [logs]
-  );
-  const assetEventsCount = useMemo(
-    () => logs.filter((l) => l.entityType === 'ASSET' || l.action.startsWith('ASSET_')).length,
+  const counts = useMemo(
+    () => ({
+      movements: logs.filter(isMovement).length,
+      ledgerEdits: logs.filter(isLedgerEdit).length,
+      assets: logs.filter(isAssetEvent).length,
+      notes: logs.filter(isNoteEvent).length,
+      calendar: logs.filter(isCalendarEvent).length,
+      recycle: logs.filter(isRecycleEvent).length,
+    }),
     [logs]
   );
 
@@ -136,7 +192,7 @@ export default function AuditLogPage() {
             <h1 className="text-2xl font-bold tracking-tight text-gray-900">Module Audit Log</h1>
           </div>
           <p className="text-xs text-gray-500 mt-1">
-            Tamper-evident record of all stock transactions, note edits, item deletions/restorations, and handover posts.
+            Tamper-evident record of stock movements, ledger edits, item notes, deletions/restorations, and calendar activity.
           </p>
         </div>
 
@@ -162,71 +218,142 @@ export default function AuditLogPage() {
       {/* Metrics Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <MetricCard
-          title="Total Audit Events"
+          title={hasServerFilters ? 'Matching Audit Events' : 'Total Audit Events'}
           value={loading ? '...' : logs.length}
-          subtitle="System & user operations tracked"
+          subtitle={hasServerFilters ? 'Within the current filters' : 'System & user operations tracked'}
         />
         <MetricCard
           title="Stock Ledger Movements"
-          value={loading ? '...' : stockMovementsCount}
+          value={loading ? '...' : counts.movements}
           subtitle="Restocks, issues, adjustments"
         />
         <MetricCard
-          title="Transaction Note Edits"
-          value={loading ? '...' : noteEditsCount}
-          subtitle="Note edits and remarks"
+          title="Ledger Edits"
+          value={loading ? '...' : counts.ledgerEdits}
+          subtitle="Edited, deleted, or restored entries"
         />
         <MetricCard
           title="Recycle Bin Events"
-          value={loading ? '...' : recycleEventsCount}
+          value={loading ? '...' : counts.recycle}
           subtitle="Soft deletes & restorations"
         />
       </div>
 
       {/* Filter & Search Bar */}
-      <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-xs flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
-        {/* Category Pills */}
-        <div className="flex flex-wrap items-center gap-1.5 text-xs">
-          {[
-            { id: 'ALL', label: `All Events (${logs.length})` },
-            { id: 'STOCK_MOVEMENTS', label: `Movements (${stockMovementsCount})` },
-            { id: 'ASSETS', label: `Assets (${assetEventsCount})` },
-            { id: 'NOTE_EDITS', label: `Note Edits (${noteEditsCount})` },
-            { id: 'RECYCLE_BIN', label: `Recycle Bin (${recycleEventsCount})` },
-            { id: 'HANDOVER_NOTES', label: `Handover Posts` },
-          ].map((cat) => (
-            <button
-              key={cat.id}
-              type="button"
-              onClick={() => setActionCategory(cat.id)}
-              className={`px-3 py-1.5 rounded-lg font-medium transition-colors ${
-                actionCategory === cat.id
-                  ? 'bg-blue-600 text-white font-semibold shadow-2xs'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-              }`}
+      <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-xs space-y-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          {/* Search input */}
+          <div>
+            <label htmlFor="audit-search" className="block font-semibold text-gray-600 mb-1">Search</label>
+            <div className="relative">
+              <input
+                id="audit-search"
+                type="search"
+                placeholder="Item, action, or details…"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="w-full pl-8 pr-3 py-1.5 text-xs border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+              />
+              <svg
+                className="w-3.5 h-3.5 text-gray-400 absolute left-2.5 top-2 pointer-events-none"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </div>
+          </div>
+
+          {/* User filter */}
+          <div>
+            <label htmlFor="audit-user" className="block font-semibold text-gray-600 mb-1">User</label>
+            <select
+              id="audit-user"
+              value={userFilter}
+              onChange={(e) => setUserFilter(e.target.value)}
+              className="w-full py-1.5 px-2.5 text-xs rounded-lg border border-gray-300 bg-white text-gray-700 focus:ring-2 focus:ring-blue-500"
             >
-              {cat.label}
-            </button>
-          ))}
+              <option value="">All users</option>
+              {actors.map((a) => (
+                <option key={a} value={a}>
+                  {a}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Date-time range */}
+          <div>
+            <label htmlFor="audit-after" className="block font-semibold text-gray-600 mb-1">After</label>
+            <input
+              id="audit-after"
+              type="datetime-local"
+              value={afterInput}
+              max={beforeInput || undefined}
+              onChange={(e) => setAfterInput(e.target.value)}
+              className={`w-full py-1.5 px-2.5 text-xs rounded-lg border bg-white text-gray-700 focus:ring-2 focus:ring-blue-500 ${
+                rangeInvalid ? 'border-red-400' : 'border-gray-300'
+              }`}
+            />
+          </div>
+          <div>
+            <label htmlFor="audit-before" className="block font-semibold text-gray-600 mb-1">Before</label>
+            <input
+              id="audit-before"
+              type="datetime-local"
+              value={beforeInput}
+              min={afterInput || undefined}
+              onChange={(e) => setBeforeInput(e.target.value)}
+              className={`w-full py-1.5 px-2.5 text-xs rounded-lg border bg-white text-gray-700 focus:ring-2 focus:ring-blue-500 ${
+                rangeInvalid ? 'border-red-400' : 'border-gray-300'
+              }`}
+            />
+          </div>
         </div>
 
-        {/* Search input */}
-        <div className="relative">
-          <input
-            type="text"
-            placeholder="Search by user, item, or details…"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full md:w-72 pl-9 pr-3 py-1.5 text-xs border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
-          />
-          <svg
-            className="w-4 h-4 text-gray-400 absolute left-3 top-2 pointer-events-none"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-          </svg>
+        {rangeInvalid && (
+          <p className="text-xs text-red-600" role="alert">
+            &ldquo;After&rdquo; must be earlier than &ldquo;Before&rdquo;.
+          </p>
+        )}
+
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-3 border-t border-gray-100">
+          {/* Category Pills */}
+          <div className="flex flex-wrap items-center gap-1.5 text-xs">
+            {[
+              { id: 'ALL', label: `All Events (${logs.length})` },
+              { id: 'STOCK_MOVEMENTS', label: `Movements (${counts.movements})` },
+              { id: 'LEDGER_EDITS', label: `Ledger Edits (${counts.ledgerEdits})` },
+              { id: 'ASSETS', label: `Assets (${counts.assets})` },
+              { id: 'ITEM_NOTES', label: `Item Notes (${counts.notes})` },
+              { id: 'CALENDAR', label: `Calendar (${counts.calendar})` },
+              { id: 'RECYCLE_BIN', label: `Recycle Bin (${counts.recycle})` },
+            ].map((cat) => (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => setActionCategory(cat.id)}
+                className={`px-3 py-1.5 rounded-lg font-medium transition-colors ${
+                  actionCategory === cat.id
+                    ? 'bg-blue-600 text-white font-semibold shadow-2xs'
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                }`}
+              >
+                {cat.label}
+              </button>
+            ))}
+          </div>
+
+          {(hasServerFilters || actionCategory !== 'ALL') && (
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="self-start md:self-auto text-xs font-semibold text-blue-600 hover:text-blue-800 whitespace-nowrap"
+            >
+              Clear filters
+            </button>
+          )}
         </div>
       </div>
 
@@ -234,6 +361,8 @@ export default function AuditLogPage() {
       <section className="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
         {loading ? (
           <div className="p-12 text-center text-xs text-gray-500">Loading audit records…</div>
+        ) : loadError ? (
+          <div className="p-12 text-center text-xs text-red-600">{loadError}</div>
         ) : filteredLogs.length === 0 ? (
           <div className="p-12 text-center text-xs text-gray-400">
             No audit records found matching your filters.
@@ -281,7 +410,7 @@ export default function AuditLogPage() {
                         </span>
                       </td>
                       <td className="py-3 px-4 whitespace-nowrap font-medium text-gray-900">
-                        {log.performedBy}
+                        {userDisplayName(log.performedBy)}
                       </td>
                       <td className="py-3 px-4 max-w-md">
                         <p className="truncate text-gray-600 text-xs" title={log.details || ''}>
@@ -344,7 +473,7 @@ export default function AuditLogPage() {
                 </div>
                 <div>
                   <span className="text-gray-500 block">Operator / Performed By</span>
-                  <span className="font-semibold text-gray-900">{selectedLog.performedBy}</span>
+                  <span className="font-semibold text-gray-900">{userDisplayName(selectedLog.performedBy)}</span>
                 </div>
                 <div>
                   <span className="text-gray-500 block">Target Entity</span>

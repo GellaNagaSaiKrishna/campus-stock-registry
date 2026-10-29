@@ -2,26 +2,52 @@ import { NextRequest, NextResponse } from 'next/server';
 import {
   restoreStockItem,
   permanentlyDeleteItem,
-  restoreHandoverNote,
-  permanentlyDeleteHandoverNote,
+  restoreEntityNote,
+  permanentlyDeleteEntityNote,
+  restoreTransaction,
+  permanentlyDeleteTransaction,
 } from '@/lib/recycle-bin';
 
 interface RouteContext {
   params: { itemId: string };
 }
 
-// POST: Restore an item or note from the recycle bin back to active use
+type BinEntryType = 'item' | 'note' | 'transaction';
+
+/** Explicit ?type= (or body.type) wins; otherwise infer from the id prefix. */
+function resolveType(itemId: string, explicit: unknown): BinEntryType {
+  if (explicit === 'note' || explicit === 'transaction' || explicit === 'item') return explicit;
+  if (itemId.startsWith('note-')) return 'note';
+  if (itemId.startsWith('txn-')) return 'transaction';
+  return 'item';
+}
+
+// POST: Restore an item, note, or ledger entry from the recycle bin back to active use
 export async function POST(request: NextRequest, { params }: RouteContext) {
   try {
     const { itemId } = params;
     const body = await request.json().catch(() => ({}));
     const { searchParams } = new URL(request.url);
     const performedBy = body.performedBy || searchParams.get('performedBy') || 'Campus Staff';
-    const isNote = searchParams.get('type') === 'note' || body.type === 'note' || itemId.startsWith('note-');
+    const type = resolveType(itemId, searchParams.get('type') || body.type);
 
-    if (isNote) {
-      await restoreHandoverNote(itemId, performedBy);
-      return NextResponse.json({ message: 'Handover note successfully restored to active board' }, { status: 200 });
+    if (type === 'note') {
+      const restored = await restoreEntityNote(itemId, performedBy);
+      if (!restored) {
+        return NextResponse.json({ error: 'Note is not in the Recycle Bin' }, { status: 404 });
+      }
+      return NextResponse.json({ message: 'Note restored to its item' }, { status: 200 });
+    }
+
+    if (type === 'transaction') {
+      const result = await restoreTransaction(itemId, performedBy);
+      if (!result.ok) {
+        return NextResponse.json({ error: result.error }, { status: result.status });
+      }
+      return NextResponse.json(
+        { message: 'Ledger entry restored', currentStock: result.data.stockAfter },
+        { status: 200 }
+      );
     }
 
     await restoreStockItem(itemId, performedBy);
@@ -32,16 +58,27 @@ export async function POST(request: NextRequest, { params }: RouteContext) {
   }
 }
 
-// DELETE: Permanently delete an item or note from the recycle bin immediately
+// DELETE: Permanently delete an item, note, or ledger entry from the recycle bin immediately
 export async function DELETE(request: NextRequest, { params }: RouteContext) {
   try {
     const { itemId } = params;
     const { searchParams } = new URL(request.url);
     const performedBy = searchParams.get('performedBy') || 'Campus Staff';
-    const isNote = searchParams.get('type') === 'note' || itemId.startsWith('note-');
+    const type = resolveType(itemId, searchParams.get('type'));
 
-    if (isNote) {
-      await permanentlyDeleteHandoverNote(itemId, performedBy);
+    if (type === 'note') {
+      const deleted = await permanentlyDeleteEntityNote(itemId, performedBy);
+      if (!deleted) {
+        return NextResponse.json({ error: 'Note not found' }, { status: 404 });
+      }
+      return new NextResponse(null, { status: 204 });
+    }
+
+    if (type === 'transaction') {
+      const result = await permanentlyDeleteTransaction(itemId, performedBy);
+      if (!result.ok) {
+        return NextResponse.json({ error: result.error }, { status: result.status });
+      }
       return new NextResponse(null, { status: 204 });
     }
 

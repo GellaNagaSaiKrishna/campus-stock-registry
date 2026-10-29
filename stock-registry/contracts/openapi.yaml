@@ -6,7 +6,7 @@ info:
     Consumables and durable assets are separate resources. In accordance with POC
     review (October 16, 2026), module-level RBAC is removed in favor of unrestricted
     operational access with tamper-evident audit logging and 30-day recycle bin retention.
-  version: 1.1.0
+  version: 1.2.0
   contact:
     name: Stock Registry Team
 
@@ -20,7 +20,8 @@ tags:
   - name: Alerts
   - name: Recycle Bin
   - name: Audit
-  - name: Handover Notes
+  - name: Item Notes
+  - name: Calendar
   - name: Assets
   - name: Maintenance
   - name: Modules
@@ -205,34 +206,66 @@ paths:
           type: string
     patch:
       tags: [Transactions]
-      summary: Update mutable note/remark on an existing stock transaction
+      summary: Edit a ledger entry (quantity, work order / PO reference, notes)
+      description: |
+        Quantity changes replay every later entry for the item (recomputing
+        balanceBefore/balanceAfter) and move the item's stock on hand by the net
+        change. Rejected with 422 if any later ISSUE/SCRAP would go negative.
+        Audit actions: TRANSACTION_UPDATED, or TRANSACTION_NOTE_EDITED for a notes-only edit.
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/TransactionNoteUpdate'
+              $ref: '#/components/schemas/TransactionUpdate'
       responses:
         '200':
-          description: Transaction note successfully updated
+          description: Ledger entry updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockTransaction'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/DatabaseError'
+    delete:
+      tags: [Transactions]
+      summary: Move a ledger entry to the 30-day Recycle Bin
+      description: |
+        Soft-deletes the entry, reverses its effect on stock on hand, and replays
+        later entries. Rejected with 422 if a later ISSUE/SCRAP depends on it.
+        Audit action: TRANSACTION_RECYCLED.
+      parameters:
+        - name: performedBy
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Ledger entry moved to Recycle Bin
           content:
             application/json:
               schema:
                 type: object
                 properties:
-                  id:
-                    type: string
-                  notes:
-                    type: string
-                  updatedAt:
-                    type: string
-                    format: date-time
-                  message:
-                    type: string
-        '400':
-          $ref: '#/components/responses/BadRequest'
+                  message: { type: string }
+                  id: { type: string }
+                  currentStock:
+                    type: integer
+                    description: Item stock on hand after the entry was reversed
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
         '500':
           $ref: '#/components/responses/DatabaseError'
 
@@ -301,19 +334,19 @@ paths:
   /api/recycle-bin:
     get:
       tags: [Recycle Bin]
-      summary: List items and handover notes held in the 30-day Recycle Bin
-      description: Returns soft-deleted items or notes with remaining auto-purge countdown. Records older than 30 days are automatically purged.
+      summary: List stock items, ledger entries, or item notes held in the 30-day Recycle Bin
+      description: Returns soft-deleted records with remaining auto-purge countdown. Records older than 30 days are automatically purged.
       parameters:
         - name: type
           in: query
-          description: Filter by quarantined entity type ('items', 'notes', or 'all')
+          description: Quarantined entity type. 'all' returns { items, notes, transactions }.
           schema:
             type: string
-            enum: [items, notes, all]
+            enum: [items, transactions, notes, all]
             default: items
       responses:
         '200':
-          description: Quarantined consumable items or handover notes
+          description: Quarantined records
           content:
             application/json:
               schema:
@@ -323,12 +356,15 @@ paths:
                       $ref: '#/components/schemas/RecycledItem'
                   - type: array
                     items:
+                      $ref: '#/components/schemas/RecycledTransaction'
+                  - type: array
+                    items:
                       $ref: '#/components/schemas/RecycledNote'
         '500':
           $ref: '#/components/responses/DatabaseError'
     delete:
       tags: [Recycle Bin]
-      summary: Permanently empty items or notes in the Recycle Bin
+      summary: Permanently empty a section of the Recycle Bin
       parameters:
         - name: performedBy
           in: query
@@ -336,10 +372,9 @@ paths:
             type: string
         - name: type
           in: query
-          description: Quarantined entity type to empty ('items', 'notes', or 'all')
           schema:
             type: string
-            enum: [items, notes, all]
+            enum: [items, transactions, notes, all]
             default: items
       responses:
         '200':
@@ -361,14 +396,17 @@ paths:
       - $ref: '#/components/parameters/ItemId'
     post:
       tags: [Recycle Bin]
-      summary: Restore an item or note from the Recycle Bin back to active use
+      summary: Restore a stock item, ledger entry, or item note from the Recycle Bin
+      description: |
+        Restoring a ledger entry re-applies it to the item's balance chain (422 if a
+        later ISSUE/SCRAP would go negative; 409 if the parent item is itself binned).
       parameters:
         - name: type
           in: query
-          description: Explicit entity type ('item' or 'note'). Auto-detected if ID starts with 'note-'.
+          description: Explicit entity type. Inferred from the 'txn-' / 'note-' id prefix when omitted.
           schema:
             type: string
-            enum: [item, note]
+            enum: [item, transaction, note]
       requestBody:
         content:
           application/json:
@@ -379,10 +417,10 @@ paths:
                   type: string
                 type:
                   type: string
-                  enum: [item, note]
+                  enum: [item, transaction, note]
       responses:
         '200':
-          description: Record restored to active catalog or bulletin board
+          description: Record restored
           content:
             application/json:
               schema:
@@ -390,11 +428,21 @@ paths:
                 properties:
                   message:
                     type: string
+                  currentStock:
+                    type: integer
+                    description: Present when a ledger entry was restored
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
         '500':
           $ref: '#/components/responses/DatabaseError'
     delete:
       tags: [Recycle Bin]
-      summary: Permanently delete an item or note from the Recycle Bin immediately
+      summary: Permanently delete a stock item, ledger entry, or item note immediately
+      description: Permanently deleting a stock item also removes its ledger entries and notes. Ledger entries must already be in the Recycle Bin (409 otherwise).
       parameters:
         - name: performedBy
           in: query
@@ -402,13 +450,16 @@ paths:
             type: string
         - name: type
           in: query
-          description: Explicit entity type ('item' or 'note')
           schema:
             type: string
-            enum: [item, note]
+            enum: [item, transaction, note]
       responses:
         '204':
           description: Record permanently deleted
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
         '500':
           $ref: '#/components/responses/DatabaseError'
 
@@ -416,7 +467,7 @@ paths:
     get:
       tags: [Audit]
       summary: Query tamper-evident module audit logs
-      description: Retrieves activity traces for stock changes, note edits, deletions, and handover notes.
+      description: Retrieves activity traces for stock movements, ledger edits, item notes, deletions/restorations, and calendar activity, newest first.
       parameters:
         - name: action
           in: query
@@ -428,8 +479,26 @@ paths:
             type: string
         - name: search
           in: query
+          description: Case-insensitive match on entity name/id, actor, details, or action code
           schema:
             type: string
+        - name: user
+          in: query
+          description: Actor display name or user id; matches entries recorded under either
+          schema:
+            type: string
+        - name: from
+          in: query
+          description: Only entries at or after this instant
+          schema:
+            type: string
+            format: date-time
+        - name: to
+          in: query
+          description: Only entries at or before this instant (must not precede 'from')
+          schema:
+            type: string
+            format: date-time
         - name: limit
           in: query
           schema:
@@ -467,51 +536,96 @@ paths:
         '500':
           $ref: '#/components/responses/DatabaseError'
 
+  /api/audit/actors:
+    get:
+      tags: [Audit]
+      summary: Distinct actors in the audit log (user ids mapped to display names)
+      responses:
+        '200':
+          description: Sorted list of display names
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { type: string }
+        '500':
+          $ref: '#/components/responses/DatabaseError'
+
   /api/notes:
     get:
-      tags: [Handover Notes]
-      summary: List handover and institutional memory notes
-      description: Returns chat-style handover notices ordered by pinned status and timestamp.
+      tags: [Item Notes]
+      summary: List the notes thread for one consumable or asset
+      description: Active notes, oldest first. Pinned notes carry isPinned=true and are shown at the top by the UI.
       parameters:
-        - name: category
+        - name: entityType
           in: query
+          required: true
           schema:
             type: string
-        - name: search
+            enum: [STOCK_ITEM, ASSET]
+        - name: entityId
           in: query
+          required: true
           schema:
             type: string
       responses:
         '200':
-          description: Handover notes feed
+          description: Notes thread
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/HandoverNote'
+                  $ref: '#/components/schemas/EntityNote'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '500':
           $ref: '#/components/responses/DatabaseError'
     post:
-      tags: [Handover Notes]
-      summary: Post a handover note or institutional tip
+      tags: [Item Notes]
+      summary: Post a note on a consumable or asset
+      description: The author is the acting user (x-user-id header or sr-acting-user cookie). Audit action ITEM_NOTE_POSTED.
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/HandoverNoteCreate'
+              $ref: '#/components/schemas/EntityNoteCreate'
       responses:
         '201':
           description: Note posted
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/HandoverNote'
+                $ref: '#/components/schemas/EntityNote'
         '400':
           $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/DatabaseError'
+
+  /api/notes/counts:
+    get:
+      tags: [Item Notes]
+      summary: Active note counts per entity, for inventory table indicators
+      parameters:
+        - name: entityType
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [STOCK_ITEM, ASSET]
+      responses:
+        '200':
+          description: Map of entityId to active note count
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: { type: integer }
+        '400':
+          $ref: '#/components/responses/BadRequest'
 
   /api/notes/{noteId}:
     parameters:
@@ -521,37 +635,137 @@ paths:
         schema:
           type: string
     patch:
-      tags: [Handover Notes]
-      summary: Edit note content or toggle sticky pin
+      tags: [Item Notes]
+      summary: Edit note text (author only) or pin / unpin (anyone)
+      description: Audit actions ITEM_NOTE_EDITED, ITEM_NOTE_PINNED, ITEM_NOTE_UNPINNED.
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/HandoverNoteUpdate'
+              $ref: '#/components/schemas/EntityNoteUpdate'
       responses:
         '200':
           description: Note updated
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/HandoverNote'
+                $ref: '#/components/schemas/EntityNote'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/DatabaseError'
     delete:
-      tags: [Handover Notes]
-      summary: Soft-delete a handover note and move to 30-day Recycle Bin
-      description: Quarantines the note in the Recycle Bin with a 30-day auto-purge countdown. Can be restored or permanently purged.
-      parameters:
-        - name: performedBy
-          in: query
-          schema:
-            type: string
+      tags: [Item Notes]
+      summary: Move a note to the 30-day Recycle Bin
+      description: Audit action ITEM_NOTE_RECYCLED.
       responses:
         '204':
           description: Note moved to Recycle Bin
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/DatabaseError'
+
+  /api/calendar:
+    get:
+      tags: [Calendar]
+      summary: List custom calendar events created from this module
+      description: Interim in-process store until the central campus calendar integration lands.
+      responses:
+        '200':
+          description: Events ordered by target date
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CalendarEvent'
+    post:
+      tags: [Calendar]
+      summary: Create a calendar event (audit action CALENDAR_EVENT_CREATED)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CalendarEventCreate'
+      responses:
+        '201':
+          description: Event created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CalendarEvent'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /api/calendar/{eventId}:
+    parameters:
+      - name: eventId
+        in: path
+        required: true
+        schema:
+          type: string
+    patch:
+      tags: [Calendar]
+      summary: Mark a custom event completed, or reopen it
+      description: Audit actions CALENDAR_EVENT_COMPLETED / CALENDAR_EVENT_REOPENED. Maintenance and restock events are completed through POST /api/assets/{assetId}/maintenance and POST /api/stock/{itemId}/transactions respectively.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status:
+                  type: string
+                  enum: [COMPLETED, SCHEDULED]
+                performedBy: { type: string }
+      responses:
+        '200':
+          description: Event updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CalendarEvent'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/maintenance:
+    get:
+      tags: [Maintenance]
+      summary: Completed maintenance records across all assets
+      parameters:
+        - name: from
+          in: query
+          schema: { type: string, format: date }
+        - name: to
+          in: query
+          schema: { type: string, format: date }
+      responses:
+        '200':
+          description: Records newest first (max 500), with asset name
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  allOf:
+                    - $ref: '#/components/schemas/MaintenanceRecord'
+                    - type: object
+                      properties:
+                        assetName: { type: string }
+                        departmentName: { type: string, nullable: true }
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '500':
           $ref: '#/components/responses/DatabaseError'
 
@@ -839,8 +1053,11 @@ components:
       properties:
         itemId: { type: string }
         itemName: { type: string }
+        sku: { type: string }
+        unit: { type: string }
         currentStock: { type: integer, minimum: 0 }
         minThreshold: { type: integer, minimum: 0 }
+        reorderQty: { type: integer, minimum: 1 }
         severity:
           type: string
           enum: [CRITICAL, WARNING]
@@ -991,12 +1208,21 @@ components:
           items:
             $ref: '#/components/schemas/MaintenanceRecord'
 
-    TransactionNoteUpdate:
+    TransactionUpdate:
       type: object
-      required: [notes]
+      minProperties: 1
       properties:
+        quantity:
+          type: integer
+          minimum: 0
+          description: New quantity (absolute count for ADJUST; must be > 0 for other types)
+        referenceId:
+          type: string
+          nullable: true
+          description: Work order / PO reference
         notes:
           type: string
+          nullable: true
           description: Updated remark or description for the historical stock movement
         performedBy:
           type: string
@@ -1017,16 +1243,37 @@ components:
 
     RecycledNote:
       allOf:
-        - $ref: '#/components/schemas/HandoverNote'
+        - $ref: '#/components/schemas/EntityNote'
         - type: object
           required: [deletedAt, daysRemaining]
           properties:
+            entityName:
+              type: string
+              nullable: true
+              description: Name of the consumable or asset the note belongs to
             deletedAt:
               type: string
               format: date-time
             daysRemaining:
               type: integer
               description: Calendar days remaining before automated permanent database purge (out of 30)
+
+    RecycledTransaction:
+      allOf:
+        - $ref: '#/components/schemas/StockTransaction'
+        - type: object
+          required: [deletedAt, daysRemaining]
+          properties:
+            itemName: { type: string, nullable: true }
+            unit: { type: string, nullable: true }
+            itemDeleted:
+              type: boolean
+              description: True when the parent stock item is itself in the Recycle Bin
+            deletedAt:
+              type: string
+              format: date-time
+            daysRemaining:
+              type: integer
 
     AuditLog:
       type: object
@@ -1035,10 +1282,11 @@ components:
         id: { type: string }
         action:
           type: string
-          description: Operation action code (e.g. STOCK_RESTOCK, TRANSACTION_NOTE_EDITED, STOCK_RECYCLED)
+          description: Operation action code (e.g. STOCK_RESTOCK, TRANSACTION_UPDATED, TRANSACTION_RECYCLED, ITEM_NOTE_POSTED, CALENDAR_EVENT_COMPLETED)
         entityType:
           type: string
-          enum: [STOCK_ITEM, TRANSACTION, ASSET, HANDOVER_NOTE, SYSTEM]
+          description: HANDOVER_NOTE appears only on historical entries from the retired global notes board
+          enum: [STOCK_ITEM, TRANSACTION, ASSET, NOTE, CALENDAR_EVENT, SYSTEM, HANDOVER_NOTE]
         entityId: { type: string }
         entityName: { type: string, nullable: true }
         performedBy: { type: string }
@@ -1056,46 +1304,70 @@ components:
         performedBy: { type: string }
         details: { type: string }
 
-    HandoverNote:
+    EntityNote:
       type: object
-      required: [id, authorName, authorId, content, category, isPinned, createdAt, updatedAt]
+      required: [id, entityType, entityId, authorId, authorName, content, isPinned, createdAt, updatedAt]
       properties:
         id: { type: string }
-        authorName: { type: string }
-        authorId: { type: string }
-        title: { type: string, nullable: true }
-        content: { type: string }
-        category:
+        entityType:
           type: string
-          enum: [HANDOVER, URGENT, FACILITY_TIP, PROCUREMENT, GENERAL]
+          enum: [STOCK_ITEM, ASSET]
+        entityId: { type: string }
+        authorId: { type: string }
+        authorName: { type: string }
+        content: { type: string }
         isPinned: { type: boolean }
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
 
-    HandoverNoteCreate:
+    EntityNoteCreate:
       type: object
-      required: [content]
+      required: [entityType, entityId, content]
       properties:
-        authorName: { type: string }
-        authorId: { type: string }
-        title: { type: string }
-        content: { type: string }
-        category:
+        entityType:
           type: string
-          enum: [HANDOVER, URGENT, FACILITY_TIP, PROCUREMENT, GENERAL]
-          default: GENERAL
-        isPinned: { type: boolean, default: false }
+          enum: [STOCK_ITEM, ASSET]
+        entityId: { type: string }
+        content: { type: string, minLength: 1 }
 
-    HandoverNoteUpdate:
+    EntityNoteUpdate:
       type: object
       minProperties: 1
       properties:
-        title: { type: string }
-        content: { type: string }
-        category:
-          type: string
-          enum: [HANDOVER, URGENT, FACILITY_TIP, PROCUREMENT, GENERAL]
+        content: { type: string, minLength: 1 }
         isPinned: { type: boolean }
+
+    CalendarEvent:
+      type: object
+      required: [id, title, targetDate, recurrence, status, createdAt]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        targetDate: { type: string, format: date }
+        recurrence: { type: string }
+        moduleId: { type: string, nullable: true }
+        assignedTo: { type: string, nullable: true }
+        status:
+          type: string
+          enum: [SCHEDULED, COMPLETED]
+        centralEventId: { type: string }
+        createdBy: { type: string }
+        createdAt: { type: string, format: date-time }
+        completedAt: { type: string, format: date-time, nullable: true }
+        completedBy: { type: string, nullable: true }
+
+    CalendarEventCreate:
+      type: object
+      required: [title, targetDate]
+      properties:
+        title: { type: string, minLength: 1 }
+        targetDate: { type: string, format: date }
+        recurrence:
+          type: string
+          enum: [NONE, DAILY, WEEKLY, MONTHLY, QUARTERLY]
+          default: NONE
+        moduleId: { type: string }
+        assignedTo: { type: string }
         performedBy: { type: string }
 
   responses:

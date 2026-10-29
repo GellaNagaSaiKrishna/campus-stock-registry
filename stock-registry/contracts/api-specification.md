@@ -21,7 +21,7 @@
 Authentication is provided upstream by the SuperApp gateway. In accordance with POC directives from Prof. Sushobhan Sen (October 16, 2026), **all module-level role-based authorization (RBAC) and local permission gating have been eliminated**:
 
 1. **Unrestricted Operational Access:** Any user authenticated and directed to this module has full operational permissions to record transactions, modify catalog thresholds, register assets, and post notes.
-2. **Identity for Audit & Attribution:** Upstream user identity (`x-user-id` header or gateway identity context) is consumed exclusively for tamper-evident activity attribution in the Audit Log and authorship attribution in the Handover Notes log. Requests are never rejected with `403 Forbidden` for insufficient module roles.
+2. **Identity for Audit & Attribution:** Upstream user identity (`x-user-id` header or gateway identity context) is consumed exclusively for tamper-evident activity attribution in the Audit Log and authorship attribution on item notes. Requests are never rejected with `403 Forbidden` for insufficient module roles. The single identity check is that a note's text can only be edited by its author.
 3. **No Dual-Master Permission Stores:** Local permission tables have been decommissioned. If institutional access control is managed upstream by the SuperApp gateway, the gateway enforces route entry prior to directing traffic to this subsystem.
 
 ### 1.3 Standard Error Response Structure
@@ -269,27 +269,37 @@ Executes an atomic inventory mutation (`RESTOCK`, `ISSUE`, `ADJUST`, or `SCRAP`)
 ---
 
 #### `PATCH /api/transactions/{transactionId}`
-Updates the mutable remark / note of an existing historical transaction. Addresses the requirement that operational notes attached to stock adjustments must remain editable for clarifications, invoice tagging, and audit corrections.
+Edits an existing ledger entry's quantity, work order / PO reference, and/or notes.
 
 * **URL Parameter:** `transactionId` (*string, required*)
-* **Request Body:**
+* **Request Body** (at least one field):
   ```json
   {
+    "quantity": 45,
+    "referenceId": "PO-2026-0891",
     "notes": "Updated remark: Dispatched to Block 4 walkway repairs under Contractor Sharma",
     "performedBy": "Anvit Agarwal"
   }
   ```
-* **Validation Rules:**
-  * `notes` is required (*string*).
-  * Quantities and balance snapshots (`balanceBefore`, `balanceAfter`) remain immutable.
-  * An automated `TRANSACTION_NOTE_EDITED` trace is recorded in the Audit Log containing the previous note and updated note.
+* **Validation & Rules:**
+  * `quantity` must be an integer; `> 0` for `RESTOCK` / `ISSUE` / `SCRAP`, `>= 0` for `ADJUST` (absolute count).
+  * A quantity change replays every later entry for the item, recomputing `balanceBefore` / `balanceAfter`, and moves the item's `currentStock` by the net change. Later `ADJUST` entries absorb the change, because they set an absolute count.
+  * `422 Unprocessable Entity` if any later `ISSUE` / `SCRAP` would go negative; nothing is changed.
+  * `409 Conflict` if the entry or its item is in the Recycle Bin.
+  * Audit: `TRANSACTION_UPDATED` (with old -> new values and stock impact), or `TRANSACTION_NOTE_EDITED` for a notes-only edit.
+* **Response `200 OK`:** the updated `StockTransaction`.
+
+#### `DELETE /api/transactions/{transactionId}`
+Moves a ledger entry to the 30-Day Recycle Bin, reversing its effect on stock on hand and replaying later entries.
+
+* **Query Parameters:** `performedBy` (*string, optional*)
+* **Rules:** `422` if a later `ISSUE` / `SCRAP` depends on the entry; `409` if it is already binned. Audit: `TRANSACTION_RECYCLED`.
 * **Response `200 OK`:**
   ```json
   {
-    "id": "txn-001",
-    "notes": "Updated remark: Dispatched to Block 4 walkway repairs under Contractor Sharma",
-    "updatedAt": "2026-10-22T19:30:00.000Z",
-    "message": "Transaction note successfully updated"
+    "message": "Ledger entry moved to Recycle Bin. It will be permanently removed after 30 days.",
+    "id": "txn-003",
+    "currentStock": 15
   }
   ```
 
@@ -371,17 +381,17 @@ Creates a new department or sub-unit in the hierarchy tree.
 
 ### 2.5 Role-Based Access Control Decommissioning Notice (`/api/permissions`)
 > **Status: DECOMMISSIONED & REMOVED (POC Review Oct 16, 2026)**  
-> In accordance with guidance from Prof. Sushobhan Sen, the local RBAC system, department-level permission hierarchies, and `/api/permissions` endpoints were completely removed. All authenticated operators arriving at the module have equal, unrestricted write/edit/delete authority. User identity headers (`x-user-id`) are retained solely for operator attribution in the tamper-evident Audit Log and author attribution in Handover Notes.
+> In accordance with guidance from Prof. Sushobhan Sen, the local RBAC system, department-level permission hierarchies, and `/api/permissions` endpoints were completely removed. All authenticated operators arriving at the module have equal, unrestricted write/edit/delete authority. User identity headers (`x-user-id`) are retained solely for operator attribution in the tamper-evident Audit Log and author attribution on item notes.
 
 ---
 
 ### 2.6 30-Day Recycle Bin (`/api/recycle-bin`)
 
 #### `GET /api/recycle-bin`
-Retrieves quarantined items or handover notes currently soft-deleted in the Recycle Bin. Automatically purges records older than 30 calendar days.
+Retrieves quarantined stock items, ledger entries, or item notes currently soft-deleted in the Recycle Bin. Automatically purges records older than 30 calendar days.
 
 * **Query Parameters:**
-  * `type` (*string, optional, default: "items"*): Quarantined entity type: `items` (stock items), `notes` (handover notes), or `all` (`{ items: [...], notes: [...] }`).
+  * `type` (*string, optional, default: "items"*): `items` (stock items), `transactions` (ledger entries), `notes` (item notes), or `all` (`{ items: [...], transactions: [...], notes: [...] }`).
 * **Response `200 OK` (when `type=items` or omitted):**
   ```json
   [
@@ -398,15 +408,33 @@ Retrieves quarantined items or handover notes currently soft-deleted in the Recy
     }
   ]
   ```
+* **Response `200 OK` (when `type=transactions`):**
+  ```json
+  [
+    {
+      "id": "txn-003",
+      "itemId": "item-paint-white",
+      "itemName": "Exterior Weathercoat Paint White 20L",
+      "unit": "Buckets",
+      "itemDeleted": false,
+      "type": "ISSUE",
+      "quantity": 7,
+      "performedBy": "Anvit Agarwal",
+      "deletedAt": "2026-10-18T10:00:00.000Z",
+      "daysRemaining": 26
+    }
+  ]
+  ```
 * **Response `200 OK` (when `type=notes`):**
   ```json
   [
     {
-      "id": "note-001",
-      "authorName": "Prof. Sushobhan Sen",
-      "title": "IMS Module Handover & Operational Policy",
-      "content": "All authenticated staff have full operational rights...",
-      "category": "HANDOVER",
+      "id": "note-004",
+      "entityType": "STOCK_ITEM",
+      "entityId": "item-paint-white",
+      "entityName": "Exterior Weathercoat Paint White 20L",
+      "authorName": "Anvit Agarwal",
+      "content": "Stock up by June before the monsoon...",
       "isPinned": true,
       "deletedAt": "2026-10-18T10:00:00.000Z",
       "daysRemaining": 26
@@ -419,7 +447,7 @@ Permanently empties quarantined records currently in the Recycle Bin without wai
 
 * **Query Parameters:**
   * `performedBy` (*string, optional*): Operator identity.
-  * `type` (*string, optional, default: "items"*): `items`, `notes`, or `all`.
+  * `type` (*string, optional, default: "items"*): `items`, `transactions`, `notes`, or `all`.
 * **Response `200 OK`:**
   ```json
   {
@@ -429,47 +457,52 @@ Permanently empties quarantined records currently in the Recycle Bin without wai
   ```
 
 #### `POST /api/recycle-bin/{itemId}`
-Restores a quarantined stock item or handover note from the Recycle Bin back to active use (`deleted_at = NULL`).
+Restores a quarantined stock item, ledger entry, or item note back to active use (`deleted_at = NULL`). Restoring a ledger entry re-applies it to the item's balance chain.
 
-* **URL Parameter:** `itemId` (*string, required*): The ID of the stock item or handover note.
+* **URL Parameter:** `itemId` (*string, required*): The ID of the stock item, ledger entry, or note.
 * **Query Parameters:**
-  * `type` (*string, optional*): Explicit entity type (`item` or `note`). Auto-detected if ID starts with `note-`.
+  * `type` (*string, optional*): `item`, `transaction`, or `note`. Inferred from a `txn-` / `note-` id prefix when omitted.
 * **Request Body:**
   ```json
   {
     "performedBy": "Divyansh Sharma",
-    "type": "note"
+    "type": "transaction"
   }
   ```
+* **Errors (ledger entries):** `422` if a later `ISSUE` / `SCRAP` would go negative; `409` if the parent stock item is itself in the Recycle Bin (restore the item first).
 * **Response `200 OK`:**
   ```json
   {
-    "message": "Item successfully restored to inventory"
+    "message": "Ledger entry restored",
+    "currentStock": 22
   }
   ```
 
 #### `DELETE /api/recycle-bin/{itemId}`
-Permanently deletes a specific stock item or handover note immediately from the database.
+Permanently deletes a specific stock item, ledger entry, or item note immediately. Permanently deleting a stock item also removes its ledger entries and notes. Ledger entries must already be in the Recycle Bin (`409` otherwise).
 
 * **URL Parameter:** `itemId` (*string, required*)
 * **Query Parameters:**
   * `performedBy` (*string, optional*): Operator identity.
-  * `type` (*string, optional*): `item` or `note`. Auto-detected if ID starts with `note-`.
+  * `type` (*string, optional*): `item`, `transaction`, or `note`.
 * **Response `204 No Content`**
 
 ---
 
 ### 2.7 Tamper-Evident Audit Log (`/api/audit`)
 
-Stores an append-only event trace of all operational movements, note edits, item deletions/restorations, and handover posts.
+Stores an append-only event trace of stock movements, ledger edits, item notes, deletions/restorations, and calendar activity.
 
 #### `GET /api/audit`
 Queries the module audit ledger with filtering and pagination.
 
 * **Query Parameters:**
-  * `action` (*string, optional*): Filter by action code (e.g. `STOCK_RESTOCK`, `TRANSACTION_NOTE_EDITED`, `STOCK_RECYCLED`, `HANDOVER_NOTE_POSTED`).
-  * `entityType` (*string, optional*): Filter by entity (`STOCK_ITEM`, `TRANSACTION`, `ASSET`, `HANDOVER_NOTE`, `SYSTEM`).
-  * `search` (*string, optional*): Case-insensitive search across entity name, details, or actor.
+  * `action` (*string, optional*): Filter by action code (e.g. `STOCK_RESTOCK`, `TRANSACTION_UPDATED`, `TRANSACTION_RECYCLED`, `ITEM_NOTE_POSTED`, `CALENDAR_EVENT_COMPLETED`).
+  * `entityType` (*string, optional*): Filter by entity (`STOCK_ITEM`, `TRANSACTION`, `ASSET`, `NOTE`, `CALENDAR_EVENT`, `SYSTEM`; historical entries may use `HANDOVER_NOTE`).
+  * `search` (*string, optional*): Case-insensitive search across entity name/id, details, actor, or action code.
+  * `user` (*string, optional*): Actor display name or user id. Matches entries recorded under either form (e.g. `Divyansh Sharma` also matches `usr-divyansh`).
+  * `from` (*ISO 8601 date-time, optional*): Only entries at or after this instant.
+  * `to` (*ISO 8601 date-time, optional*): Only entries at or before this instant. `400` if earlier than `from`.
   * `limit` (*integer, optional, default: 100*): Maximum entries to return.
 * **Response `200 OK`:**
   ```json
@@ -486,6 +519,9 @@ Queries the module audit ledger with filtering and pagination.
     }
   ]
   ```
+
+#### `GET /api/audit/actors`
+Returns the distinct people who appear in the audit log as sorted display names (known user ids are mapped to names), for the user filter.
 
 #### `POST /api/audit`
 Records a custom operational event in the audit trail.
@@ -505,69 +541,61 @@ Records a custom operational event in the audit trail.
 
 ---
 
-### 2.8 Institutional Handover Notes Log (`/api/notes`)
+### 2.8 Item Notes (`/api/notes`)
 
-Provides a chat/bulletin-style institutional knowledge board for staff transitions, vendor contacts, urgent notices, and recurring equipment advice.
+Discussion threads attached to a single consumable (`STOCK_ITEM`) or durable asset (`ASSET`), e.g. "Why was this restocked?" followed by the answer. Notes can be pinned to the top of the thread. This replaces the retired global Handover Notes board; historical `handover_notes` rows are left in the database but are no longer read.
 
-#### `GET /api/notes`
-Fetches the handover notice feed, sorted with pinned notes first (`isPinned DESC, createdAt DESC`).
+#### `GET /api/notes?entityType={STOCK_ITEM|ASSET}&entityId={id}`
+Returns the active thread for one entity, oldest first.
 
-* **Query Parameters:**
-  * `category` (*string, optional*): Filter by `HANDOVER`, `URGENT`, `FACILITY_TIP`, `PROCUREMENT`, or `GENERAL`.
-  * `search` (*string, optional*): Keyword search.
 * **Response `200 OK`:**
   ```json
   [
     {
-      "id": "note-001",
-      "authorName": "Prof. Sushobhan Sen",
-      "authorId": "usr-sushobhan",
-      "title": "IMS Module Handover & Operational Policy",
-      "content": "All authenticated staff have full operational rights. Maintain detailed transaction notes...",
-      "category": "HANDOVER",
-      "isPinned": true,
-      "createdAt": "2026-10-16T10:00:00.000Z",
-      "updatedAt": "2026-10-16T10:00:00.000Z"
+      "id": "note-002",
+      "entityType": "STOCK_ITEM",
+      "entityId": "item-cement",
+      "authorId": "usr-anvit",
+      "authorName": "Anvit Agarwal",
+      "content": "Why was this restocked by 50 bags in September?",
+      "isPinned": false,
+      "createdAt": "2026-10-18T04:35:00.000Z",
+      "updatedAt": "2026-10-18T04:35:00.000Z"
     }
   ]
   ```
 
+#### `GET /api/notes/counts?entityType={STOCK_ITEM|ASSET}`
+Returns `{ "<entityId>": <activeNoteCount> }` for inventory table indicators.
+
 #### `POST /api/notes`
-Posts a new handover note or institutional tip.
+Posts a note. The author is the acting user (`x-user-id` header or `sr-acting-user` cookie). `404` if the consumable or asset does not exist. Audit: `ITEM_NOTE_POSTED`.
 
 * **Request Body:**
   ```json
   {
-    "authorName": "Eshaan Jaiswal",
-    "authorId": "usr-eshaan",
-    "title": "Substation 3 Spare Wire Protocol",
-    "content": "Only FR cabling may be routed through high-voltage utility trenches.",
-    "category": "URGENT",
-    "isPinned": false
+    "entityType": "STOCK_ITEM",
+    "entityId": "item-cement",
+    "content": "The Academic Complex renovation needed ~45 bags the following week."
   }
   ```
-* **Response `201 Created`**
+* **Response `201 Created`:** the created note.
 
 #### `PATCH /api/notes/{noteId}`
-Edits an existing note's content or toggles sticky pin status.
+Edits a note's text (author only, otherwise `403`) and/or pins / unpins it (anyone). Audit: `ITEM_NOTE_EDITED`, `ITEM_NOTE_PINNED`, `ITEM_NOTE_UNPINNED`.
 
-* **URL Parameter:** `noteId` (*string, required*)
 * **Request Body:**
   ```json
   {
-    "content": "Updated notice instructions...",
-    "isPinned": true,
-    "performedBy": "Eshaan Jaiswal"
+    "content": "Updated note text...",
+    "isPinned": true
   }
   ```
-* **Response `200 OK`**
+* **Response `200 OK`:** the updated note. `404` if the note is missing or in the Recycle Bin.
 
 #### `DELETE /api/notes/{noteId}`
-Soft-deletes a note and moves it into the 30-Day Recycle Bin (`deleted_at = NOW()`), safely quarantining it for 30 calendar days before automated purge.
+Soft-deletes a note into the 30-Day Recycle Bin. Audit: `ITEM_NOTE_RECYCLED`.
 
-* **URL Parameter:** `noteId` (*string, required*)
-* **Query Parameters:**
-  * `performedBy` (*string, optional*): Operator identity.
 * **Response `204 No Content`**
 
 ---
@@ -698,6 +726,28 @@ Updates or cancels a future maintenance schedule associated with a maintenance r
   * Supported statuses are `COMPLETED`, `SCHEDULED`, and `CANCELLED`.
 * **Response `200 OK`:** Returns the updated maintenance record.
 
+#### `GET /api/maintenance?from=YYYY-MM-DD&to=YYYY-MM-DD`
+Completed maintenance records across all assets (newest first, max 500), with `assetName` and `departmentName`. Used by the calendar to show completed service events.
+
+---
+
+### 2.11 Calendar Events (`/api/calendar`)
+
+> **Interim implementation.** The campus-wide Central Calendar Service is being built by a separate team (see §3.1). Until it is available, custom events are held in an in-process store and are lost on server restart.
+
+#### `GET /api/calendar`
+Lists custom events created from this module, ordered by `targetDate`.
+
+#### `POST /api/calendar`
+Creates an event. `title` and `targetDate` (`YYYY-MM-DD`) are required; `recurrence` is one of `NONE`, `DAILY`, `WEEKLY`, `MONTHLY`, `QUARTERLY`. Audit: `CALENDAR_EVENT_CREATED`.
+
+#### `PATCH /api/calendar/{eventId}`
+Marks a custom event completed or reopens it. Body: `{ "status": "COMPLETED" | "SCHEDULED", "performedBy"?: string }`. Audit: `CALENDAR_EVENT_COMPLETED` / `CALENDAR_EVENT_REOPENED`.
+
+Other calendar events are completed through their source record, so completion is reflected everywhere and audited:
+* **Asset maintenance:** `POST /api/assets/{assetId}/maintenance` (optionally with a `nextMaintenanceDate` to reschedule).
+* **Stock replenishment:** `POST /api/stock/{itemId}/transactions` with `type: "RESTOCK"`; the reminder clears once the item is above its threshold.
+
 ---
 
 ## 3. External Service Dependencies
@@ -725,10 +775,12 @@ The Stock Registry integration must:
 - [x] Consumable vs. Asset models separated in accordance with POC feedback.
 - [x] Negative inventory protection enforced with HTTP 422 standard.
 - [x] Module RBAC and local permission gating stripped per PI/POC instruction (October 16, 2026).
-- [x] Mutable transaction notes contract implemented (`PATCH /api/transactions/{transactionId}`).
+- [x] Editable and deletable ledger entries with balance-chain replay (`PATCH` / `DELETE /api/transactions/{transactionId}`).
 - [x] 30-Day Recycle Bin soft-delete and purge lifecycle contract implemented (`/api/recycle-bin`).
 - [x] Tamper-evident Audit Log contract specified and implemented (`/api/audit`).
-- [x] Institutional Handover Notes Log contract specified and implemented (`/api/notes`).
+- [x] Per-item notes with pinning, replacing the global Handover Notes Log (`/api/notes`).
+- [x] Audit Log date-time range and user filters (`/api/audit?from=&to=&user=`).
+- [x] Calendar events can be marked complete (`PATCH /api/calendar/{eventId}`).
 - [ ] SuperApp authentication and gateway entry boundary confirmed against the authoritative security contract.
 - [ ] Central Calendar Service integration aligned with its authoritative outbound contract.
 - [x] Verified build compatibility against Next.js 14 App Router and MySQL 8.0 schema.

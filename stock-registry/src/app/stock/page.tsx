@@ -6,8 +6,11 @@ import Link from 'next/link';
 import StatusBadge from '@/components/ui/StatusBadge';
 import EmptyState from '@/components/ui/EmptyState';
 import MetricCard from '@/components/ui/MetricCard';
+import NotesButton from '@/components/notes/NotesButton';
+import NotesDrawer from '@/components/notes/NotesDrawer';
+import type { NotesTarget } from '@/components/notes/NotesDrawer';
 import { useSession } from '@/lib/session-context';
-import type { ConsumableItem, Asset, Department, StockStatus, AssetStatus } from '@/lib/types';
+import type { ConsumableItem, Asset, Department, StockStatus, AssetStatus, NoteEntityType } from '@/lib/types';
 import { computeStockStatus } from '@/lib/types';
 import {
   buildDepartmentTree,
@@ -25,6 +28,9 @@ function StockContent() {
 
   const paramTab = (searchParams?.get('tab') as InventoryTab) || 'consumables';
   const paramDept = searchParams?.get('dept') || 'all';
+  const rawStatus = searchParams?.get('status');
+  const paramStatus: StockStatus | 'all' =
+    rawStatus === 'in-stock' || rawStatus === 'low-stock' || rawStatus === 'critical' ? rawStatus : 'all';
 
   const [activeTab, setActiveTab] = useState<InventoryTab>(paramTab);
 
@@ -43,7 +49,7 @@ function StockContent() {
   // Filter state
   const [search, setSearch] = useState('');
   const [deptFilter, setDeptFilter] = useState<string>(paramDept);
-  const [consumableStatusFilter, setConsumableStatusFilter] = useState<StockStatus | 'all'>('all');
+  const [consumableStatusFilter, setConsumableStatusFilter] = useState<StockStatus | 'all'>(paramStatus);
   const [assetStatusFilter, setAssetStatusFilter] = useState<AssetStatus | 'all'>('all');
   const [needsAttentionOnly, setNeedsAttentionOnly] = useState(false);
 
@@ -57,6 +63,13 @@ function StockContent() {
   const [editingConsumable, setEditingConsumable] = useState<ConsumableItem | null>(null);
   const [editingAsset, setEditingAsset] = useState<Asset | null>(null);
   const [selectedAssetForMaint, setSelectedAssetForMaint] = useState<Asset | null>(null);
+
+  // Item notes sidebar
+  const [notesTarget, setNotesTarget] = useState<NotesTarget | null>(null);
+  const [noteCounts, setNoteCounts] = useState<Record<NoteEntityType, Record<string, number>>>({
+    STOCK_ITEM: {},
+    ASSET: {},
+  });
 
   // Modal form states
   const [modalSubmitting, setModalSubmitting] = useState(false);
@@ -159,11 +172,37 @@ function StockContent() {
     }
   }, [actorId]);
 
+  // Fetch note counts for the notes indicators
+  const loadNoteCounts = useCallback(async () => {
+    try {
+      const [stockRes, assetRes] = await Promise.all([
+        fetch('/api/notes/counts?entityType=STOCK_ITEM'),
+        fetch('/api/notes/counts?entityType=ASSET'),
+      ]);
+      setNoteCounts({
+        STOCK_ITEM: stockRes.ok ? await stockRes.json() : {},
+        ASSET: assetRes.ok ? await assetRes.json() : {},
+      });
+    } catch (e) {
+      console.error('Failed to load note counts', e);
+    }
+  }, []);
+
   useEffect(() => {
     loadDepartments();
     loadConsumables();
     loadAssets();
-  }, [loadDepartments, loadConsumables, loadAssets]);
+    loadNoteCounts();
+  }, [loadDepartments, loadConsumables, loadAssets, loadNoteCounts]);
+
+  const handleNoteCountChange = useCallback(
+    (entityId: string, count: number) => {
+      if (!notesTarget) return;
+      const type = notesTarget.entityType;
+      setNoteCounts((prev) => ({ ...prev, [type]: { ...prev[type], [entityId]: count } }));
+    },
+    [notesTarget]
+  );
 
   // Sync tab with URL
   const handleTabChange = (tab: InventoryTab) => {
@@ -436,7 +475,7 @@ function StockContent() {
       return;
     }
     try {
-      const res = await fetch(`/api/stock/${item.id}?performedBy=${encodeURIComponent(actorId || 'Campus Staff')}`, {
+      const res = await fetch(`/api/stock/${item.id}?performedBy=${encodeURIComponent(user.name)}`, {
         method: 'DELETE',
       });
       if (res.ok) {
@@ -1054,6 +1093,12 @@ function StockContent() {
                               <StatusBadge status={status} />
                             </td>
                             <td className="py-3 px-4 text-right whitespace-nowrap">
+                              <NotesButton
+                                count={noteCounts.STOCK_ITEM[item.id] || 0}
+                                onClick={() =>
+                                  setNotesTarget({ entityType: 'STOCK_ITEM', entityId: item.id, entityName: item.name })
+                                }
+                              />
                               <button
                                 type="button"
                                 onClick={() => openEditConsumable(item)}
@@ -1194,6 +1239,12 @@ function StockContent() {
                               )}
                             </td>
                             <td className="py-3 px-4 text-right whitespace-nowrap">
+                              <NotesButton
+                                count={noteCounts.ASSET[asset.id] || 0}
+                                onClick={() =>
+                                  setNotesTarget({ entityType: 'ASSET', entityId: asset.id, entityName: asset.name })
+                                }
+                              />
                               <button
                                 type="button"
                                 onClick={() => openEditAsset(asset)}
@@ -1221,6 +1272,15 @@ function StockContent() {
               )}
             </div>
           )}
+
+      {/* Item Notes Sidebar */}
+      {notesTarget && (
+        <NotesDrawer
+          {...notesTarget}
+          onClose={() => setNotesTarget(null)}
+          onCountChange={handleNoteCountChange}
+        />
+      )}
 
       {/* Add Consumable Modal */}
       {isAddConsumableOpen && (

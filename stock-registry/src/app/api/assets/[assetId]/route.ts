@@ -3,6 +3,7 @@ import { RowDataPacket } from 'mysql2';
 import pool from '@/lib/db';
 import { ensureDepartment } from '@/lib/departments-server';
 import { recordAuditLog } from '@/lib/audit';
+import { purgeNotesForEntity } from '@/lib/entity-notes';
 
 const ASSET_STATUSES = ['ACTIVE', 'IN_REPAIR', 'RETIRED', 'LOST'] as const;
 type AssetStatus = (typeof ASSET_STATUSES)[number];
@@ -18,10 +19,10 @@ function isAssetStatus(value: unknown): value is AssetStatus {
 const assetSelect = `
   SELECT a.id, a.name, a.asset_tag AS assetTag, a.serial_number AS serialNumber,
          a.module_id AS moduleId, m.name AS departmentName, a.status,
-         a.purchase_date AS purchaseDate,
+         DATE_FORMAT(a.purchase_date, '%Y-%m-%d') AS purchaseDate,
          a.created_at AS createdAt, a.updated_at AS updatedAt,
          (
-           SELECT s.next_maintenance_date
+           SELECT DATE_FORMAT(s.next_maintenance_date, '%Y-%m-%d')
            FROM asset_maintenance_schedules s
            WHERE s.asset_id = a.id AND s.status = 'SCHEDULED'
            ORDER BY s.updated_at DESC LIMIT 1
@@ -169,6 +170,7 @@ export async function DELETE(request: NextRequest, { params }: RouteContext) {
     const asset = rows[0];
 
     await pool.query('DELETE FROM assets WHERE id = ?', [params.assetId]);
+    await purgeNotesForEntity('ASSET', params.assetId);
 
     await recordAuditLog({
       action: 'ASSET_DELETED',

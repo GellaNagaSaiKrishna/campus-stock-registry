@@ -1,5 +1,6 @@
 import pool from './db';
 import { recordAuditLog } from './audit';
+import { purgeNotesForEntity } from './entity-notes';
 import type { RecycledItem, ConsumableItem } from './types';
 import { RowDataPacket } from 'mysql2';
 
@@ -29,10 +30,15 @@ if (!global.__memoryRecycleBin) {
 
 export async function getRecycledItems(): Promise<RecycledItem[]> {
   try {
-    // 1. Auto-purge items older than 30 days
-    await pool.query(
-      "DELETE FROM stock_items WHERE deleted_at IS NOT NULL AND deleted_at < DATE_SUB(NOW(), INTERVAL 30 DAY)"
+    // 1. Auto-purge items older than 30 days (ledger entries and notes first, to satisfy foreign keys)
+    const [expired] = await pool.query<RowDataPacket[]>(
+      'SELECT id FROM stock_items WHERE deleted_at IS NOT NULL AND deleted_at < DATE_SUB(NOW(), INTERVAL 30 DAY)'
     );
+    for (const r of expired) {
+      await pool.query('DELETE FROM stock_transactions WHERE item_id = ?', [r.id]);
+      await purgeNotesForEntity('STOCK_ITEM', r.id);
+      await pool.query('DELETE FROM stock_items WHERE id = ?', [r.id]);
+    }
 
     // 2. Fetch all soft-deleted items
     const [rows] = await pool.query<RowDataPacket[]>(`
@@ -165,8 +171,9 @@ export async function permanentlyDeleteItem(itemId: string, performedBy: string)
     );
     if (rows.length > 0) deletedName = rows[0].name;
 
-    // Remove transactions first to avoid foreign key issues
+    // Remove transactions and notes first to avoid foreign key issues and orphans
     await pool.query('DELETE FROM stock_transactions WHERE item_id = ?', [itemId]);
+    await purgeNotesForEntity('STOCK_ITEM', itemId);
     await pool.query('DELETE FROM stock_items WHERE id = ?', [itemId]);
   } catch (err) {
     console.warn('[RecycleBin] DB permanent delete skipped:', (err as Error).message);
@@ -184,7 +191,7 @@ export async function permanentlyDeleteItem(itemId: string, performedBy: string)
     entityId: itemId,
     entityName: deletedName,
     performedBy,
-    details: 'Permanently purged from database and transaction ledger',
+    details: 'Permanently purged from database, transaction ledger, and item notes',
   });
 
   return true;
@@ -200,6 +207,7 @@ export async function emptyRecycleBin(performedBy: string): Promise<number> {
     count = rows.length;
     for (const r of rows) {
       await pool.query('DELETE FROM stock_transactions WHERE item_id = ?', [r.id]);
+      await purgeNotesForEntity('STOCK_ITEM', r.id);
     }
     await pool.query('DELETE FROM stock_items WHERE deleted_at IS NOT NULL');
   } catch (err) {
@@ -223,11 +231,18 @@ export async function emptyRecycleBin(performedBy: string): Promise<number> {
   return count;
 }
 
-// Re-export Handover Notes Recycle Bin operations
+// Re-export Item Notes Recycle Bin operations
 export {
-  getRecycledNotes,
-  restoreHandoverNote,
-  permanentlyDeleteHandoverNote,
-  emptyRecycledNotes,
-} from './handover-notes';
+  getRecycledEntityNotes,
+  restoreEntityNote,
+  permanentlyDeleteEntityNote,
+  emptyRecycledEntityNotes,
+} from './entity-notes';
 
+// Re-export Ledger Entry Recycle Bin operations
+export {
+  getRecycledTransactions,
+  restoreTransaction,
+  permanentlyDeleteTransaction,
+  emptyRecycledTransactions,
+} from './ledger';

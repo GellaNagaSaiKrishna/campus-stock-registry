@@ -5,9 +5,12 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import StatusBadge from '@/components/ui/StatusBadge';
 import MetricCard from '@/components/ui/MetricCard';
+import NotesButton from '@/components/notes/NotesButton';
+import NotesDrawer from '@/components/notes/NotesDrawer';
 import { useSession } from '@/lib/session-context';
 import type { ConsumableItem, StockTransaction, TransactionType } from '@/lib/types';
 import { computeStockStatus } from '@/lib/types';
+import { userDisplayName } from '@/lib/users';
 
 const typeColors: Record<string, string> = {
   RESTOCK: 'bg-emerald-50 text-emerald-700 border border-emerald-200',
@@ -37,11 +40,20 @@ export default function ItemDetailPage() {
   const [txSubmitting, setTxSubmitting] = useState(false);
   const [txError, setTxError] = useState<string | null>(null);
 
-  // Mutable Transaction Note Edit modal state
+  // Ledger entry edit modal state
   const [editingTx, setEditingTx] = useState<StockTransaction | null>(null);
-  const [editNoteText, setEditNoteText] = useState('');
-  const [savingNote, setSavingNote] = useState(false);
-  const [noteEditError, setNoteEditError] = useState<string | null>(null);
+  const [editTxForm, setEditTxForm] = useState({ quantity: 0, referenceId: '', notes: '' });
+  const [savingTx, setSavingTx] = useState(false);
+  const [txEditError, setTxEditError] = useState<string | null>(null);
+
+  // Ledger entry delete confirmation
+  const [deletingTx, setDeletingTx] = useState<StockTransaction | null>(null);
+  const [deletingInProgress, setDeletingInProgress] = useState(false);
+  const [txDeleteError, setTxDeleteError] = useState<string | null>(null);
+
+  // Item notes sidebar
+  const [notesOpen, setNotesOpen] = useState(false);
+  const [noteCount, setNoteCount] = useState(0);
 
   // Recycle bin confirmation
   const [showRecycleModal, setShowRecycleModal] = useState(false);
@@ -52,9 +64,10 @@ export default function ItemDetailPage() {
     setLoading(true);
     setError(null);
     try {
-      const [itemRes, txRes] = await Promise.all([
+      const [itemRes, txRes, notesRes] = await Promise.all([
         fetch(`/api/stock/${itemId}`),
         fetch(`/api/stock/${itemId}/transactions`),
+        fetch(`/api/notes?entityType=STOCK_ITEM&entityId=${encodeURIComponent(itemId)}`),
       ]);
 
       if (!itemRes.ok) throw new Error('Stock item not found or currently in Recycle Bin.');
@@ -64,6 +77,10 @@ export default function ItemDetailPage() {
       if (txRes.ok) {
         const txData = await txRes.json();
         setTransactions(txData);
+      }
+      if (notesRes.ok) {
+        const notesData = await notesRes.json();
+        setNoteCount(notesData.length);
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to load item details');
@@ -119,39 +136,83 @@ export default function ItemDetailPage() {
     }
   };
 
-  // Mutable Note: Save updated note
-  const handleSaveTransactionNote = async (e: React.FormEvent) => {
+  const openEditTransaction = (tx: StockTransaction) => {
+    setEditingTx(tx);
+    setEditTxForm({
+      quantity: tx.quantity,
+      referenceId: tx.referenceId || '',
+      notes: tx.notes || '',
+    });
+    setTxEditError(null);
+  };
+
+  // Save edits to a ledger entry (quantity, reference, notes)
+  const handleSaveTransaction = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingTx) return;
 
-    setSavingNote(true);
-    setNoteEditError(null);
+    const changes: Record<string, unknown> = {};
+    if (Number(editTxForm.quantity) !== editingTx.quantity) changes.quantity = Number(editTxForm.quantity);
+    if (editTxForm.referenceId.trim() !== (editingTx.referenceId || '')) changes.referenceId = editTxForm.referenceId.trim();
+    if (editTxForm.notes.trim() !== (editingTx.notes || '')) changes.notes = editTxForm.notes.trim();
+
+    if (Object.keys(changes).length === 0) {
+      setEditingTx(null);
+      return;
+    }
+
+    setSavingTx(true);
+    setTxEditError(null);
 
     try {
       const res = await fetch(`/api/transactions/${editingTx.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          notes: editNoteText.trim(),
-          performedBy: user.name,
-        }),
+        body: JSON.stringify({ ...changes, performedBy: user.name }),
       });
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || 'Failed to update transaction note');
+        throw new Error(data.error || 'Failed to update ledger entry');
       }
 
-      // Update in local transaction list
-      setTransactions((prev) =>
-        prev.map((t) => (t.id === editingTx.id ? { ...t, notes: editNoteText.trim() } : t))
+      setToastMessage(
+        changes.quantity !== undefined
+          ? 'Ledger entry updated. Later entries and stock on hand were recalculated.'
+          : 'Ledger entry updated & recorded in audit log.'
       );
-      setToastMessage('Transaction note updated & recorded in audit log.');
       setEditingTx(null);
+      await loadItemData();
     } catch (err) {
-      setNoteEditError(err instanceof Error ? err.message : 'Failed to update note');
+      setTxEditError(err instanceof Error ? err.message : 'Failed to update ledger entry');
     } finally {
-      setSavingNote(false);
+      setSavingTx(false);
+    }
+  };
+
+  // Move a ledger entry to the Recycle Bin
+  const handleDeleteTransaction = async () => {
+    if (!deletingTx) return;
+    setDeletingInProgress(true);
+    setTxDeleteError(null);
+
+    try {
+      const res = await fetch(
+        `/api/transactions/${deletingTx.id}?performedBy=${encodeURIComponent(user.name)}`,
+        { method: 'DELETE' }
+      );
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to delete ledger entry');
+      }
+
+      setToastMessage(`Ledger entry moved to Recycle Bin. Stock on hand is now ${data.currentStock} ${item?.unit ?? ''}.`);
+      setDeletingTx(null);
+      await loadItemData();
+    } catch (err) {
+      setTxDeleteError(err instanceof Error ? err.message : 'Failed to delete ledger entry');
+    } finally {
+      setDeletingInProgress(false);
     }
   };
 
@@ -244,6 +305,8 @@ export default function ItemDetailPage() {
         </div>
 
         <div className="flex items-center gap-2">
+          <NotesButton variant="button" count={noteCount} onClick={() => setNotesOpen(true)} />
+
           {/* Move to Recycle Bin button */}
           <button
             type="button"
@@ -321,6 +384,7 @@ export default function ItemDetailPage() {
                   <th className="py-2.5 px-4 font-semibold">Performed By</th>
                   <th className="py-2.5 px-4 font-semibold">Work Order / PO</th>
                   <th className="py-2.5 px-4 font-semibold">Notes</th>
+                  <th className="py-2.5 px-4 font-semibold text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100 text-gray-700">
@@ -344,37 +408,47 @@ export default function ItemDetailPage() {
                       {tx.balanceBefore} &rarr; <span className="font-bold text-gray-900">{tx.balanceAfter}</span>
                     </td>
                     <td className="py-3 px-4 text-gray-900 font-medium whitespace-nowrap">
-                      {tx.performedBy}
+                      {userDisplayName(tx.performedBy)}
                     </td>
                     <td className="py-3 px-4 font-mono text-[11px] text-gray-500 whitespace-nowrap">
                       {tx.referenceId || '—'}
                     </td>
                     {/* NOTE CELL - Expands downwards so long notes are fully visible */}
                     <td className="py-3 px-4 min-w-[240px]">
-                      <div className="flex items-start justify-between gap-3 group">
-                        <div className="text-gray-700 break-words whitespace-pre-wrap leading-relaxed">
-                          {tx.notes ? (
-                            <span>{tx.notes}</span>
-                          ) : (
-                            <span className="text-gray-400 italic">No note added</span>
-                          )}
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setEditingTx(tx);
-                            setEditNoteText(tx.notes || '');
-                            setNoteEditError(null);
-                          }}
-                          className="opacity-70 group-hover:opacity-100 inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-semibold text-blue-600 hover:text-blue-800 hover:bg-blue-50 border border-transparent hover:border-blue-200 transition-all shrink-0 mt-0.5"
-                          title="Edit transaction note"
-                        >
-                          <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-                          </svg>
-                          Edit
-                        </button>
+                      <div className="text-gray-700 break-words whitespace-pre-wrap leading-relaxed">
+                        {tx.notes ? (
+                          <span>{tx.notes}</span>
+                        ) : (
+                          <span className="text-gray-400 italic">No note added</span>
+                        )}
                       </div>
+                    </td>
+                    <td className="py-3 px-4 text-right whitespace-nowrap">
+                      <button
+                        type="button"
+                        onClick={() => openEditTransaction(tx)}
+                        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-semibold text-blue-600 hover:text-blue-800 hover:bg-blue-50 transition-colors mr-1"
+                        title="Edit ledger entry"
+                      >
+                        <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                        </svg>
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setDeletingTx(tx);
+                          setTxDeleteError(null);
+                        }}
+                        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-semibold text-red-600 hover:text-red-800 hover:bg-red-50 transition-colors"
+                        title="Move ledger entry to Recycle Bin"
+                      >
+                        <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                        Delete
+                      </button>
                     </td>
                   </tr>
                 ))}
@@ -384,7 +458,7 @@ export default function ItemDetailPage() {
         )}
       </div>
 
-      {/* MUTABLE NOTE EDIT MODAL */}
+      {/* LEDGER ENTRY EDIT MODAL */}
       {editingTx && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in"
@@ -394,9 +468,11 @@ export default function ItemDetailPage() {
           <div className="w-full max-w-md rounded-xl shadow-2xl border bg-white p-6 space-y-4">
             <div className="flex items-center justify-between border-b pb-3">
               <div>
-                <h3 className="text-base font-bold text-gray-900">Edit Transaction Note</h3>
+                <h3 className="text-base font-bold text-gray-900">Edit Ledger Entry</h3>
                 <p className="text-xs text-gray-500">
-                  {editingTx.type} of {editingTx.quantity} {item.unit} ({editingTx.id})
+                  {editingTx.type} ·{' '}
+                  {new Date(editingTx.createdAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })} ·{' '}
+                  {userDisplayName(editingTx.performedBy)}
                 </p>
               </div>
               <button
@@ -411,27 +487,55 @@ export default function ItemDetailPage() {
               </button>
             </div>
 
-            <form onSubmit={handleSaveTransactionNote} className="space-y-4 text-xs">
-              {noteEditError && (
+            <form onSubmit={handleSaveTransaction} className="space-y-4 text-xs">
+              {txEditError && (
                 <div className="p-3 rounded-md bg-red-50 text-red-700 border border-red-200">
-                  {noteEditError}
+                  {txEditError}
                 </div>
               )}
 
               <div>
                 <label className="block font-semibold text-gray-700 mb-1">
-                  Remark / Note on Transaction
+                  {editingTx.type === 'ADJUST' ? 'Absolute Physical Count' : 'Quantity'}{' '}
+                  <span className="text-gray-400">({item.unit})</span>
                 </label>
+                <input
+                  type="number"
+                  min={editingTx.type === 'ADJUST' ? 0 : 1}
+                  required
+                  value={editTxForm.quantity}
+                  onChange={(e) => setEditTxForm({ ...editTxForm, quantity: parseInt(e.target.value, 10) || 0 })}
+                  className="w-full px-3 py-2 rounded-md border border-gray-300 focus:ring-2 focus:ring-blue-500 text-sm font-semibold"
+                />
+                {Number(editTxForm.quantity) !== editingTx.quantity && (
+                  <p className="text-[11px] text-amber-700 mt-1">
+                    Changing the quantity recalculates every later entry and the stock on hand.
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label className="block font-semibold text-gray-700 mb-1">Work Order / PO Number</label>
+                <input
+                  type="text"
+                  placeholder="e.g. WO-CAMPUS-2026-89 or PO-Havells-441"
+                  value={editTxForm.referenceId}
+                  onChange={(e) => setEditTxForm({ ...editTxForm, referenceId: e.target.value })}
+                  className="w-full px-3 py-2 rounded-md border border-gray-300 focus:ring-2 focus:ring-blue-500 font-mono text-xs"
+                />
+              </div>
+
+              <div>
+                <label className="block font-semibold text-gray-700 mb-1">Notes / Reason</label>
                 <textarea
                   rows={3}
-                  required
                   placeholder="Update transaction remarks, delivery challan details, or contractor usage notes..."
-                  value={editNoteText}
-                  onChange={(e) => setEditNoteText(e.target.value)}
+                  value={editTxForm.notes}
+                  onChange={(e) => setEditTxForm({ ...editTxForm, notes: e.target.value })}
                   className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 text-xs"
                 />
                 <p className="text-[11px] text-gray-400 mt-1">
-                  All note edits are automatically logged with your user identity in the module Audit Log.
+                  All edits are automatically logged with your user identity in the module Audit Log.
                 </p>
               </div>
 
@@ -445,15 +549,72 @@ export default function ItemDetailPage() {
                 </button>
                 <button
                   type="submit"
-                  disabled={savingNote}
+                  disabled={savingTx}
                   className="px-4 py-2 rounded-md bg-blue-600 text-white font-semibold hover:bg-blue-700 disabled:opacity-50"
                 >
-                  {savingNote ? 'Saving…' : 'Save Note'}
+                  {savingTx ? 'Saving…' : 'Save Changes'}
                 </button>
               </div>
             </form>
           </div>
         </div>
+      )}
+
+      {/* LEDGER ENTRY DELETE CONFIRMATION MODAL */}
+      {deletingTx && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="w-full max-w-md rounded-xl shadow-2xl border bg-white p-6 space-y-4">
+            <h3 className="text-base font-bold text-gray-900">Delete Ledger Entry?</h3>
+            <p className="text-xs text-gray-600 leading-relaxed">
+              <span className="font-semibold text-gray-900">
+                {deletingTx.type} of {deletingTx.quantity} {item.unit}
+              </span>{' '}
+              by {userDisplayName(deletingTx.performedBy)} on{' '}
+              {new Date(deletingTx.createdAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}.
+            </p>
+            <div className="p-3 rounded-lg bg-amber-50 text-amber-900 border border-amber-200 text-xs leading-relaxed">
+              Its effect on stock is reversed and later entries are recalculated. The entry is held in the
+              Recycle Bin for <strong>30 days</strong> and can be restored at any time.
+            </div>
+            {txDeleteError && (
+              <div className="p-3 rounded-md bg-red-50 text-red-700 border border-red-200 text-xs">
+                {txDeleteError}
+              </div>
+            )}
+            <div className="flex justify-end gap-2 pt-3 border-t">
+              <button
+                type="button"
+                onClick={() => setDeletingTx(null)}
+                className="px-4 py-2 border rounded-md text-xs font-semibold text-gray-700 hover:bg-gray-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleDeleteTransaction}
+                disabled={deletingInProgress}
+                className="px-4 py-2 bg-red-600 text-white rounded-md text-xs font-semibold hover:bg-red-700 disabled:opacity-50"
+              >
+                {deletingInProgress ? 'Deleting…' : 'Move to Recycle Bin'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Item Notes Sidebar */}
+      {notesOpen && (
+        <NotesDrawer
+          entityType="STOCK_ITEM"
+          entityId={item.id}
+          entityName={item.name}
+          onClose={() => setNotesOpen(false)}
+          onCountChange={(_, count) => setNoteCount(count)}
+        />
       )}
 
       {/* RECYCLE BIN CONFIRMATION MODAL */}

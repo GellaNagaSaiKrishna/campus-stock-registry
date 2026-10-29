@@ -96,7 +96,17 @@ export interface RecycledItem extends ConsumableItem {
   daysRemaining: number;
 }
 
-export interface RecycledNote extends HandoverNote {
+export interface RecycledNote extends EntityNote {
+  entityName?: string | null;
+  deletedAt: string;
+  daysRemaining: number;
+}
+
+export interface RecycledTransaction extends StockTransaction {
+  itemName?: string | null;
+  unit?: string | null;
+  /** True when the parent stock item is itself in the Recycle Bin */
+  itemDeleted?: boolean;
   deletedAt: string;
   daysRemaining: number;
 }
@@ -113,20 +123,30 @@ export type AuditActionType =
   | 'STOCK_PERMANENTLY_DELETED'
   | 'RECYCLE_BIN_EMPTIED'
   | 'TRANSACTION_NOTE_EDITED'
-  | 'HANDOVER_NOTE_POSTED'
-  | 'HANDOVER_NOTE_EDITED'
-  | 'HANDOVER_NOTE_DELETED'
-  | 'HANDOVER_NOTE_RECYCLED'
-  | 'HANDOVER_NOTE_RESTORED'
-  | 'HANDOVER_NOTE_PERMANENTLY_DELETED'
+  | 'TRANSACTION_UPDATED'
+  | 'TRANSACTION_RECYCLED'
+  | 'TRANSACTION_RESTORED'
+  | 'TRANSACTION_PERMANENTLY_DELETED'
+  | 'ITEM_NOTE_POSTED'
+  | 'ITEM_NOTE_EDITED'
+  | 'ITEM_NOTE_PINNED'
+  | 'ITEM_NOTE_UNPINNED'
+  | 'ITEM_NOTE_RECYCLED'
+  | 'ITEM_NOTE_RESTORED'
+  | 'ITEM_NOTE_PERMANENTLY_DELETED'
+  | 'CALENDAR_EVENT_CREATED'
+  | 'CALENDAR_EVENT_COMPLETED'
+  | 'CALENDAR_EVENT_REOPENED'
   | 'ASSET_CREATED'
   | 'ASSET_UPDATED'
-  | 'ASSET_MAINTENANCE_RECORDED';
+  | 'ASSET_STATUS_CHANGED'
+  | 'ASSET_DELETED'
+  | 'ASSET_MAINTENANCE_LOGGED';
 
 export interface AuditLogEntry {
   id: string;
   action: AuditActionType | string;
-  entityType: 'STOCK_ITEM' | 'TRANSACTION' | 'ASSET' | 'HANDOVER_NOTE' | 'SYSTEM' | string;
+  entityType: 'STOCK_ITEM' | 'TRANSACTION' | 'ASSET' | 'NOTE' | 'CALENDAR_EVENT' | 'SYSTEM' | string;
   entityId: string;
   entityName?: string | null;
   performedBy: string;
@@ -134,20 +154,16 @@ export interface AuditLogEntry {
   createdAt: string;
 }
 
-export type HandoverCategory =
-  | 'HANDOVER'
-  | 'URGENT'
-  | 'FACILITY_TIP'
-  | 'PROCUREMENT'
-  | 'GENERAL';
+/** Entities that can carry a notes thread */
+export type NoteEntityType = 'STOCK_ITEM' | 'ASSET';
 
-export interface HandoverNote {
+export interface EntityNote {
   id: string;
-  authorName: string;
+  entityType: NoteEntityType;
+  entityId: string;
   authorId: string;
-  title?: string | null;
+  authorName: string;
   content: string;
-  category?: string;
   isPinned: boolean;
   createdAt: string;
   updatedAt: string;
@@ -163,6 +179,7 @@ export interface StockAlert {
   departmentName?: string;
   currentStock: number;
   minThreshold: number;
+  reorderQty?: number;
   unit: string;
   severity: 'CRITICAL' | 'WARNING';
   message: string;

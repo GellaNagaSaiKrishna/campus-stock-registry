@@ -13,7 +13,8 @@ function isIsoDate(value: unknown): value is string {
 }
 
 const historySelect = `SELECT r.id, r.asset_id AS assetId,
-  r.completed_at AS completedAt, r.notes, s.next_maintenance_date AS nextMaintenanceDate,
+  DATE_FORMAT(r.completed_at, '%Y-%m-%d') AS completedAt, r.notes,
+  DATE_FORMAT(s.next_maintenance_date, '%Y-%m-%d') AS nextMaintenanceDate,
   COALESCE(s.status, 'COMPLETED') AS status, r.created_by AS createdBy,
   r.created_at AS createdAt
   FROM asset_maintenance_records r
@@ -34,7 +35,7 @@ export async function GET(_request: NextRequest, { params }: RouteContext) {
       [params.assetId]
     );
     const [schedule] = await pool.query<RowDataPacket[]>(
-      `SELECT next_maintenance_date AS nextMaintenanceDate
+      `SELECT DATE_FORMAT(next_maintenance_date, '%Y-%m-%d') AS nextMaintenanceDate
        FROM asset_maintenance_schedules
        WHERE asset_id = ? AND status = 'SCHEDULED'
        ORDER BY updated_at DESC LIMIT 1`,

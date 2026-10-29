@@ -45,14 +45,6 @@ function IconCalendar() {
   );
 }
 
-function IconNotes() {
-  return (
-    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
-      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-    </svg>
-  );
-}
-
 function IconAudit() {
   return (
     <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
@@ -85,9 +77,8 @@ const navGroups: NavGroup[] = [
     ],
   },
   {
-    heading: 'Collaboration & Compliance',
+    heading: 'Compliance & Planning',
     items: [
-      { name: 'Notes Log', href: '/notes', icon: <IconNotes /> },
       { name: 'Audit Log', href: '/audit', icon: <IconAudit /> },
       { name: 'Campus Calendar', href: '/calendar', icon: <IconCalendar /> },
     ],

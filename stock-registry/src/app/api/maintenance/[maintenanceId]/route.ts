@@ -11,7 +11,8 @@ function isIsoDate(value: unknown): value is string {
 }
 
 const recordSelect = `SELECT r.id, r.asset_id AS assetId,
-  r.completed_at AS completedAt, r.notes, s.next_maintenance_date AS nextMaintenanceDate,
+  DATE_FORMAT(r.completed_at, '%Y-%m-%d') AS completedAt, r.notes,
+  DATE_FORMAT(s.next_maintenance_date, '%Y-%m-%d') AS nextMaintenanceDate,
   s.status, r.created_by AS createdBy, r.created_at AS createdAt
   FROM asset_maintenance_records r
   INNER JOIN asset_maintenance_schedules s ON s.id = r.id`;

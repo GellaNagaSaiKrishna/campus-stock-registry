@@ -67,14 +67,16 @@ INSERT INTO audit_logs (id, action, entity_type, entity_id, entity_name, perform
 ON DUPLICATE KEY UPDATE details = VALUES(details);
 
 -- ============================================================================
--- Seed Data: handover_notes
--- Institutional knowledge log for staff handovers, key contacts, and tips.
+-- Seed Data: entity_notes
+-- Discussion notes attached to individual consumables and assets.
 -- ============================================================================
-INSERT INTO handover_notes (id, author_name, author_id, title, content, category, is_pinned, created_at) VALUES
-  ('note-001', 'Prof. Sushobhan Sen', 'usr-sushobhan', 'IMS Module Handover & Operational Policy', 'Welcome to the Stock Registry module. Remember: All authenticated campus staff arriving at this module have full administrative rights to execute stock changes, create items, and update asset statuses. Every movement must have a clear note. When items are removed, use the 30-day Recycle Bin so accidental deletions can be recovered without database restores.', 'HANDOVER', 1, '2026-10-16 10:00:00'),
-  ('note-002', 'Divyansh Sharma', 'usr-divyansh', 'Vendor Contact for Portland Cement Delivery', 'The primary supplier for UltraTech 50kg bags is Rajkot Building Depot (Contact: Hemantbhai +91 98250 11223). Deliveries usually take 48 hours to reach Gate 1 unloading dock. Always inspect bags for moisture before signing the delivery challan.', 'PROCUREMENT', 1, '2026-10-17 11:30:00'),
-  ('note-003', 'Anvit Agarwal', 'usr-anvit', 'Monsoon Exterior Paint Pre-order Notice', 'Make sure white exterior paint (CIV-PNT-001) is stocked up by June before monsoons hit. In case of emergency shortage, Asian Paints distributor in Gandhinagar Sector 11 can supply same-day at our pre-negotiated rate.', 'FACILITY_TIP', 0, '2026-10-18 15:45:00'),
-  ('note-004', 'GN Sai Krishna', 'usr-sai', 'Electrical Substation 3 Spare Wire Protocol', 'Substation 3 requires only 4.0 sq mm and 2.5 sq mm fire-retardant (FR) wire rolls. Do not issue non-FR cabling to campus high-voltage utility trenches under any circumstances.', 'URGENT', 0, '2026-10-19 09:15:00')
+INSERT INTO entity_notes (id, entity_type, entity_id, author_id, author_name, content, is_pinned, created_at) VALUES
+  ('note-001', 'STOCK_ITEM', 'item-cement', 'usr-divyansh', 'Divyansh Sharma', 'Primary supplier is Rajkot Building Depot (Hemantbhai +91 98250 11223). Deliveries take ~48 hours to reach the Gate 1 unloading dock. Inspect bags for moisture before signing the challan.', 1, '2026-10-17 11:30:00'),
+  ('note-002', 'STOCK_ITEM', 'item-cement', 'usr-anvit', 'Anvit Agarwal', 'Why was this restocked by 50 bags in September? We were already above threshold.', 0, '2026-10-18 10:05:00'),
+  ('note-003', 'STOCK_ITEM', 'item-cement', 'usr-divyansh', 'Divyansh Sharma', 'The Academic Complex renovation needed ~45 bags the following week, so we ordered ahead to avoid a mid-project shortage (PO-2026-0891).', 0, '2026-10-18 10:40:00'),
+  ('note-004', 'STOCK_ITEM', 'item-paint-white', 'usr-anvit', 'Anvit Agarwal', 'Stock up by June before the monsoon. In an emergency, the Asian Paints distributor in Gandhinagar Sector 11 supplies same-day at our campus rate.', 1, '2026-10-18 15:45:00'),
+  ('note-005', 'STOCK_ITEM', 'item-wire-copper', 'usr-sai', 'GN Sai Krishna', 'Substation 3 takes only fire-retardant (FR) 2.5 and 4.0 sq mm rolls. Never issue non-FR cabling for the high-voltage utility trenches.', 1, '2026-10-19 09:15:00'),
+  ('note-006', 'ASSET', 'ast-004', 'usr-eshaan', 'Eshaan Jaiswal', 'Run the generator under load for 15 minutes every Friday and log the fuel level before the monthly service.', 0, '2026-10-20 16:00:00')
 ON DUPLICATE KEY UPDATE content = VALUES(content);
 
 -- ============================================================================
