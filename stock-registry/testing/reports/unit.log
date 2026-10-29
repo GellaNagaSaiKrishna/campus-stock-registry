@@ -1,0 +1,288 @@
+▶ getAlertSeverity — boundary values (threshold = 10)
+  ✔ stock -1 -> CRITICAL (0.9391ms)
+  ✔ stock 0 -> CRITICAL (0.1412ms)
+  ✔ stock 1 -> WARNING (0.0867ms)
+  ✔ stock 5 -> WARNING (0.0638ms)
+  ✔ stock 9 -> WARNING (0.0732ms)
+  ✔ stock 10 -> WARNING (0.0565ms)
+  ✔ stock 11 -> null (0.0579ms)
+  ✔ stock 10000 -> null (0.0703ms)
+  ✔ threshold 0: only an empty shelf alerts (0.0881ms)
+✔ getAlertSeverity — boundary values (threshold = 10) (2.9293ms)
+▶ computeStockStatus — boundary values (threshold = 10)
+  ✔ stock 0 -> critical (0.1491ms)
+  ✔ stock 1 -> low-stock (0.0592ms)
+  ✔ stock 10 -> low-stock (0.0577ms)
+  ✔ stock 11 -> in-stock (0.0464ms)
+✔ computeStockStatus — boundary values (threshold = 10) (0.4609ms)
+▶ pairwise consistency of the two classifiers
+  ✔ status and severity agree for every stock 0..30 x threshold 0..20 (0.347ms)
+✔ pairwise consistency of the two classifiers (0.4173ms)
+▶ computeAlerts
+  ✔ returns only items at or below threshold (0.367ms)
+  ✔ orders CRITICAL before WARNING, then by ascending stock (1.0501ms)
+  ✔ filters by module when moduleId is given (0.1163ms)
+  ✔ unknown module yields no alerts (0.2704ms)
+  ✔ copies the fields the dashboard needs (0.1633ms)
+  ✔ does not mutate the input list (1.3462ms)
+  ✔ empty inventory yields no alerts (0.093ms)
+✔ computeAlerts (3.6664ms)
+▶ evaluateAlerts
+  ✔ defaults to the development dataset (0.615ms)
+  ✔ uses the dataset it is given (0.1161ms)
+  ✔ supports module filtering (0.1283ms)
+✔ evaluateAlerts (0.9763ms)
+▶ date key helpers
+  ✔ toDateKey zero-pads month and day (3.6562ms)
+  ✔ parseDateKey returns local midnight (2.4152ms)
+  ✔ parse/format round-trips (0.1602ms)
+  ✔ addDays(2026-10-29, 0) = 2026-10-29 (0.4554ms)
+  ✔ addDays(2026-10-31, 1) = 2026-11-01 (0.1055ms)
+  ✔ addDays(2026-12-31, 1) = 2027-01-01 (0.0738ms)
+  ✔ addDays(2028-02-28, 1) = 2028-02-29 (0.0779ms)
+  ✔ addDays(2027-02-28, 1) = 2027-03-01 (0.074ms)
+  ✔ addDays(2026-03-01, -1) = 2026-02-28 (0.1201ms)
+  ✔ addDays(2026-01-01, 365) = 2027-01-01 (0.064ms)
+  ✔ todayKey matches the local date (0.1248ms)
+✔ date key helpers (9.7129ms)
+▶ fetchCalendarEvents — aggregates module data into calendar items
+  ✔ queries the four source endpoints (64.4354ms)
+  ✔ maps scheduled service, completed service, restock reminders and custom events (7.7186ms)
+  ✔ overdue boundary: due yesterday is overdue, due today and tomorrow are pending (0.9644ms)
+  ✔ sorts by date, then title (0.4256ms)
+  ✔ normalises ISO timestamps to local date keys (0.7065ms)
+  ✔ a failing endpoint is skipped, not fatal (1.8671ms)
+  ✔ a network error yields an empty feed (0.2764ms)
+✔ fetchCalendarEvents — aggregates module data into calendar items (76.7482ms)
+▶ StatusBadge
+  ✔ critical renders "Critical" in the danger palette (3.4499ms)
+  ✔ overdue renders "Overdue" in the danger palette (0.227ms)
+  ✔ low-stock renders "Low Stock" in the warning palette (0.1295ms)
+  ✔ pending renders "Pending" in the warning palette (0.1175ms)
+  ✔ in-stock renders "In Stock" in the success palette (0.1325ms)
+  ✔ completed renders "Completed" in the success palette (0.1134ms)
+  ✔ active renders "Active" in the success palette (0.101ms)
+  ✔ children override the default label (0.133ms)
+  ✔ unknown status falls back to a neutral badge showing the raw value (0.2379ms)
+✔ StatusBadge (5.8891ms)
+▶ MetricCard
+  ✔ shows title, value and subtitle (1.0452ms)
+  ✔ renders no trend pill or subtitle when omitted (0.7981ms)
+  ✔ trend "up" uses the success colour and an icon (1.1257ms)
+  ✔ trend "down" uses the danger colour and an icon (0.549ms)
+  ✔ trend "neutral" uses the gray colour and an icon (0.5059ms)
+✔ MetricCard (4.4929ms)
+▶ EmptyState
+  ✔ renders title and description (0.4781ms)
+  ✔ renders a call-to-action link only when both label and href are given (2.7795ms)
+✔ EmptyState (3.3711ms)
+▶ DataTable
+  ✔ renders a header cell per column (0.6888ms)
+  ✔ shows the empty message spanning all columns (0.2619ms)
+  ✔ renders rows, using an em dash for missing values (0.5701ms)
+  ✔ column render functions receive value, row and index (0.8562ms)
+  ✔ renderCell overrides cells and falls back when it returns undefined (0.5001ms)
+✔ DataTable (3.1782ms)
+▶ StockHealthDonut
+  ✔ summarises counts in an accessible label and the centre readout (2.8038ms)
+  ✔ each arc has a hover tooltip with count and share (1.0062ms)
+  ✔ draws one arc per non-empty segment (2.6521ms)
+  ✔ percentages: whole numbers, one decimal below 10%, 0% for an empty registry (5.5333ms)
+  ✔ legend links filter the stock page by status (0.8143ms)
+  ✔ loading state hides arcs and numbers (0.6805ms)
+✔ StockHealthDonut (14.0791ms)
+▶ buildDepartmentTree
+  ✔ roots are departments without a parent (1.7158ms)
+  ✔ nests children under their parents, preserving input order (0.1817ms)
+  ✔ treats a department whose parent is missing as a root (orphan) (0.1185ms)
+  ✔ does not mutate the input objects (0.2661ms)
+  ✔ empty input gives an empty forest (0.1373ms)
+✔ buildDepartmentTree (3.7187ms)
+▶ flattenDepartmentTree
+  ✔ produces depth-first order with indentation depth (0.2141ms)
+✔ flattenDepartmentTree (0.2918ms)
+▶ ancestors and descendants
+  ✔ buildParentMap maps every id to its parent or null (0.1589ms)
+  ✔ getAncestorIds walks from immediate parent up to the root (0.1491ms)
+  ✔ getAncestorIds terminates on a corrupt cyclic hierarchy (0.1578ms)
+  ✔ getDescendantIds includes the department itself and every level below it (0.2561ms)
+  ✔ getDescendantIds terminates on a cycle (0.1289ms)
+✔ ancestors and descendants (1.0387ms)
+▶ departmentPath
+  ✔ formats a readable breadcrumb from an array (0.2462ms)
+  ✔ accepts a Map of departments (0.1454ms)
+  ✔ accepts a parent map (ids are used as names) (0.1065ms)
+  ✔ falls back to the raw id for an unknown department (0.0869ms)
+✔ departmentPath (0.7079ms)
+▶ users directory
+  ✔ user ids and emails are unique and institutional (1.1785ms)
+  ✔ the default actor exists in the directory (0.3338ms)
+  ✔ findUser is exact-match only (0.2496ms)
+  ✔ userDisplayName maps ids to names and passes unknown values through (0.3158ms)
+  ✔ userInitials uses first and last name (0.4421ms)
+  ✔ userInitials of a single word uses its first two letters (0.2941ms)
+✔ users directory (4.5837ms)
+▶ getActorId — precedence: header, then cookie, then default
+  ✔ no request -> default actor (0.6187ms)
+  ✔ no identity at all -> default actor (3.4583ms)
+  ✔ known x-user-id header wins (0.4814ms)
+  ✔ header value is trimmed (0.4273ms)
+  ✔ unknown header falls through to the cookie (0.3893ms)
+  ✔ header beats cookie when both are valid (0.4604ms)
+  ✔ reads the cookie among other cookies (0.2866ms)
+  ✔ plain Request (no cookies API) parses the raw cookie header, URL-decoded (0.2044ms)
+  ✔ unknown cookie value -> default actor (stale session) (0.1966ms)
+✔ getActorId — precedence: header, then cookie, then default (7.0704ms)
+▶ extractUserFromHeaders — SuperApp gateway identity
+  ✔ reads all identity headers from a Headers object (0.9368ms)
+  ✔ defaults name to the email local part and role to viewer (0.1212ms)
+  ✔ id without email is not an identity (0.0664ms)
+  ✔ decodes the payload segment of a JWT-shaped bearer token (0.1814ms)
+  ✔ accepts a raw JSON bearer token in development (0.0851ms)
+  ✔ rejects a malformed token (0.7088ms)
+  ✔ rejects claims without any id (0.1533ms)
+  ✔ ignores non-Bearer schemes (0.0572ms)
+  ✔ getCurrentUser returns the development session (0.086ms)
+✔ extractUserFromHeaders — SuperApp gateway identity (2.6422ms)
+▶ audit log (in-memory fallback)
+  ✔ records an entry with an id, timestamp and defaults (1.0698ms)
+  ✔ newest entry comes first (1.946ms)
+  ✔ filters by action, entity type and entity id (1.8297ms)
+  ✔ "all" means no filter (0.2795ms)
+  ✔ search is case-insensitive across name, actor, details, id and action (0.386ms)
+  ✔ filters by actor list (0.3128ms)
+  ✔ filters by time window (inclusive) (0.3074ms)
+  ✔ honours the limit (0.1866ms)
+  ✔ lists distinct actors alphabetically (0.31ms)
+✔ audit log (in-memory fallback) (7.9917ms)
+▶ item notes (in-memory fallback)
+  ✔ isNoteEntityType accepts exactly STOCK_ITEM and ASSET (0.3767ms)
+  ✔ creates a trimmed, unpinned note and audits it (0.5953ms)
+  ✔ threads are per entity and oldest first (0.4247ms)
+  ✔ counts active notes per entity (0.2238ms)
+  ✔ long note text is shortened to 100 characters in the audit trail (0.2162ms)
+  ✔ pin and edit are audited separately (0.5055ms)
+  ✔ an update that changes nothing is a no-op (no audit entry) (0.1724ms)
+  ✔ recycle -> hidden from thread, listed in bin with 30 days left -> restore (0.7435ms)
+  ✔ notes past the 30-day retention disappear from the bin (0.7019ms)
+  ✔ permanent delete removes the note entirely (0.3255ms)
+  ✔ emptying the notes bin returns how many were purged (0.4942ms)
+  ✔ purgeNotesForEntity removes every note on that entity only (0.2991ms)
+  ✔ resolveEntityName falls back to the id when the DB is down (0.0881ms)
+✔ item notes (in-memory fallback) (5.6098ms)
+▶ stock recycle bin (in-memory fallback)
+  ✔ starts with the demo item, 4 days into its 30-day retention (0.2983ms)
+  ✔ recycle -> listed; restore -> gone; both audited (0.4462ms)
+  ✔ permanent delete removes the item and records the purge (0.3309ms)
+  ✔ emptying the bin purges everything and reports the count (0.4934ms)
+✔ stock recycle bin (in-memory fallback) (1.7219ms)
+▶ calendar event recycle bin
+  ✔ recycling hides the event from the active list (0.5254ms)
+  ✔ recycling an unknown or already-binned event returns false (0.1246ms)
+  ✔ restore brings it back; restoring an active event fails (2.0342ms)
+  ✔ bin is newest-deletion-first and expired events are purged (6.3058ms)
+  ✔ permanent delete and empty-bin (0.3748ms)
+✔ calendar event recycle bin (9.5715ms)
+▶ validateTransaction — equivalence classes of each field
+  ✔ valid RESTOCK (0.8855ms)
+  ✔ valid ISSUE within stock (0.0994ms)
+  ✔ valid SCRAP within stock (0.0518ms)
+  ✔ valid ADJUST (physical count) (0.1019ms)
+  ✔ empty itemId (0.5528ms)
+  ✔ whitespace-only itemId (0.0824ms)
+  ✔ non-string itemId (0.0852ms)
+  ✔ unknown type (0.0629ms)
+  ✔ lower-case type (0.0644ms)
+  ✔ quantity as numeric string (0.0523ms)
+  ✔ quantity NaN (0.6067ms)
+  ✔ quantity Infinity (0.0892ms)
+  ✔ fractional quantity (0.0982ms)
+  ✔ missing performedBy (0.058ms)
+  ✔ whitespace performedBy (3.717ms)
+  ✔ checks fields in a fixed order (itemId before type before quantity) (0.7803ms)
+✔ validateTransaction — equivalence classes of each field (9.3175ms)
+▶ validateTransaction — boundary values for quantity vs. stock on hand (stock = 20)
+  ✔ ISSUE quantity -1 is rejected (0.75ms)
+  ✔ ISSUE quantity 0 is rejected (0.0783ms)
+  ✔ ISSUE quantity 1 is accepted (0.0476ms)
+  ✔ ISSUE quantity 10 is accepted (0.0377ms)
+  ✔ ISSUE quantity 19 is accepted (0.0347ms)
+  ✔ ISSUE quantity 20 is accepted (0.0467ms)
+  ✔ ISSUE quantity 21 is rejected (0.0295ms)
+  ✔ SCRAP quantity -1 is rejected (0.0273ms)
+  ✔ SCRAP quantity 0 is rejected (0.0343ms)
+  ✔ SCRAP quantity 1 is accepted (0.0284ms)
+  ✔ SCRAP quantity 10 is accepted (0.0263ms)
+  ✔ SCRAP quantity 19 is accepted (0.0276ms)
+  ✔ SCRAP quantity 20 is accepted (0.0274ms)
+  ✔ SCRAP quantity 21 is rejected (0.0286ms)
+  ✔ ISSUE beyond stock reports requested and available amounts (0.0964ms)
+  ✔ ISSUE of 1 from zero stock is rejected (0.0712ms)
+  ✔ RESTOCK has no upper bound relative to stock on hand (0.0449ms)
+  ✔ ADJUST to -1 is rejected (zero is a valid count) (0.0744ms)
+  ✔ ADJUST to 0 is accepted (zero is a valid count) (0.0413ms)
+  ✔ ADJUST to 1 is accepted (zero is a valid count) (0.0538ms)
+  ✔ ADJUST error message mentions non-negative (0.1149ms)
+  ✔ RESTOCK of 0 is rejected as not positive (0.0567ms)
+✔ validateTransaction — boundary values for quantity vs. stock on hand (stock = 20) (2.3055ms)
+▶ applyTransaction — balance arithmetic
+  ✔ RESTOCK 25 on 0 -> 25 (0.1488ms)
+  ✔ RESTOCK 1 on 100 -> 101 (0.0441ms)
+  ✔ ISSUE 1 on 100 -> 99 (0.026ms)
+  ✔ ISSUE 7 on 7 -> 0 (0.0227ms)
+  ✔ SCRAP 3 on 12 -> 9 (0.0213ms)
+  ✔ ADJUST 0 on 50 -> 0 (0.0234ms)
+  ✔ ADJUST 80 on 0 -> 80 (0.0222ms)
+✔ applyTransaction — balance arithmetic (0.4292ms)
+▶ buildTransactionRecord
+  ✔ copies the request and the computed balances (2.9147ms)
+  ✔ generates txn- prefixed ids that fit the VARCHAR(36) column and are unique (0.8933ms)
+  ✔ stamps createdAt with the current time in ISO-8601 (0.2118ms)
+✔ buildTransactionRecord (4.163ms)
+▶ replayLedger — recomputing the balance chain
+  ✔ chains each entry from the previous balance (0.3357ms)
+  ✔ stops at the first entry that would go negative and names it (0.106ms)
+  ✔ an empty chain keeps the opening balance (0.0888ms)
+  ✔ ADJUST is not blocked by a low running balance (0.0511ms)
+✔ replayLedger — recomputing the balance chain (0.7266ms)
+ℹ tests 191
+ℹ suites 28
+ℹ pass 191
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 787.3946
+ℹ start of coverage report
+ℹ ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ℹ file                    | line % | branch % | funcs % | uncovered lines
+ℹ ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ℹ src                     |        |          |         | 
+ℹ  components             |        |          |         | 
+ℹ   ui                    |        |          |         | 
+ℹ    DataTable.tsx        |  83.02 |    92.31 |   81.82 | 16-32 93
+ℹ    EmptyState.tsx       | 100.00 |   100.00 |  100.00 | 
+ℹ    MetricCard.tsx       | 100.00 |    92.31 |  100.00 | 
+ℹ    StatusBadge.tsx      | 100.00 |    88.89 |  100.00 | 
+ℹ    StockHealthDonut.tsx |  92.94 |    84.38 |   78.57 | 87 149-159
+ℹ  lib                    |        |          |         | 
+ℹ   alerts.ts             |  96.46 |    95.83 |  100.00 | 7-10
+ℹ   audit.ts              |  87.10 |    89.33 |   91.89 | 8-9 20-25 139-150 214-220 222-230
+ℹ   auth.ts               | 100.00 |    96.00 |  100.00 | 
+ℹ   calendar-bin.ts       | 100.00 |   100.00 |  100.00 | 
+ℹ   calendar-events.ts    | 100.00 |   100.00 |  100.00 | 
+ℹ   calendar-store.ts     | 100.00 |    80.00 |  100.00 | 
+ℹ   db.ts                 |  93.88 |    66.67 |   50.00 | 47-49
+ℹ   departments.ts        | 100.00 |   100.00 |  100.00 | 
+ℹ   entity-notes.ts       |  85.81 |    80.21 |   86.89 | 5-8 10-20 70-72 74-79 146-150 188-191 233 246-247 320-342 420-423
+ℹ   identity.ts           | 100.00 |    97.14 |  100.00 | 
+ℹ   ledger.ts             |  26.13 |    66.67 |    5.26 | 5 7-17 62-64 66-73 75-86 89-91 93-96 98-104 106-114 116-122 133-169 174-194 201-270 274-309 314-347 352-372 377-408 413-424
+ℹ   mock-data.ts          | 100.00 |   100.00 |  100.00 | 
+ℹ   recycle-bin.ts        |  68.75 |    65.22 |   80.00 | 10 13 49-72 74-92 157-163 186-199 229-242
+ℹ   transactions.ts       | 100.00 |   100.00 |  100.00 | 
+ℹ   types.ts              |  62.89 |   100.00 |  100.00 | 119-151 153-162 164-165 167-178 180-194
+ℹ   users.ts              | 100.00 |   100.00 |  100.00 | 
+ℹ ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ℹ all files               |  80.86 |    90.49 |   84.17 | 
+ℹ ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ℹ end of coverage report

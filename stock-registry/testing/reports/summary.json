@@ -1,0 +1,24 @@
+{
+  "generatedAt": "2026-10-29T14:16:55.024Z",
+  "node": "v24.20.0",
+  "mysql": "8.0.46",
+  "suites": {
+    "e2e": {
+      "label": "End-to-end (system) tests",
+      "files": 2,
+      "exitCode": 0,
+      "tests": 33,
+      "passed": 33,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "durationMs": 25767.1535
+    }
+  },
+  "totals": {
+    "tests": 33,
+    "passed": 33,
+    "failed": 0,
+    "skipped": 0
+  }
+}

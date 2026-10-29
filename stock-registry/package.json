@@ -7,13 +7,19 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "node -r sucrase/register --test tests/poc-requirements.test.ts tests/transactions.test.ts tests/alerts.test.ts tests/module-tree.test.ts tests/ledger.integration.test.ts"
+    "test": "node -r sucrase/register --test tests/poc-requirements.test.ts tests/transactions.test.ts tests/alerts.test.ts tests/module-tree.test.ts tests/ledger.integration.test.ts",
+    "test:all": "node testing/run-tests.mjs --coverage",
+    "test:unit": "node testing/run-tests.mjs unit --coverage",
+    "test:integration": "node testing/run-tests.mjs integration --coverage",
+    "test:e2e": "node testing/run-tests.mjs e2e",
+    "test:fuzz": "node testing/run-tests.mjs fuzz",
+    "test:mutation": "node testing/run-tests.mjs mutation"
   },
   "dependencies": {
+    "mysql2": "^3.11.0",
     "next": "14.2.29",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "mysql2": "^3.11.0"
+    "react-dom": "^18.3.1"
   },
   "devDependencies": {
     "@types/node": "^20",
@@ -22,6 +28,8 @@
     "autoprefixer": "^10.4.20",
     "eslint": "^8",
     "eslint-config-next": "14.2.29",
+    "mysql-memory-server": "^1.18.0",
+    "playwright-core": "^1.64.1",
     "postcss": "^8.4.49",
     "tailwindcss": "^3.4.17",
     "typescript": "^5"
