@@ -130,3 +130,46 @@ export function buildTransactionRecord(
     createdAt: new Date().toISOString(),
   };
 }
+
+export interface LedgerReplayEntry {
+  id: string;
+  type: TransactionType;
+  quantity: number;
+}
+
+export interface LedgerReplayResult {
+  /** Recomputed balance snapshots, in the order the entries were supplied */
+  entries: { id: string; balanceBefore: number; balanceAfter: number }[];
+  /** Balance after the last entry (or the opening balance when empty) */
+  finalBalance: number;
+  /** Set when an ISSUE/SCRAP would take the running balance below zero */
+  error: string | null;
+}
+
+/**
+ * Replay a chronologically ordered run of ledger entries from an opening
+ * balance, recomputing every balanceBefore/balanceAfter snapshot.
+ *
+ * Used when an entry is edited, deleted, or restored: the entries after it are
+ * replayed so the chain stays consistent. ADJUST entries set an absolute count,
+ * so they naturally absorb changes made to earlier entries.
+ */
+export function replayLedger(openingBalance: number, entries: LedgerReplayEntry[]): LedgerReplayResult {
+  const replayed: LedgerReplayResult['entries'] = [];
+  let balance = openingBalance;
+
+  for (const entry of entries) {
+    if ((entry.type === 'ISSUE' || entry.type === 'SCRAP') && entry.quantity > balance) {
+      return {
+        entries: replayed,
+        finalBalance: balance,
+        error: `This change would leave ${entry.type} ${entry.id} short: it needs ${entry.quantity} but only ${balance} would be on hand.`,
+      };
+    }
+    const next = applyTransaction(entry.type, balance, entry.quantity);
+    replayed.push({ id: entry.id, balanceBefore: balance, balanceAfter: next });
+    balance = next;
+  }
+
+  return { entries: replayed, finalBalance: balance, error: null };
+}

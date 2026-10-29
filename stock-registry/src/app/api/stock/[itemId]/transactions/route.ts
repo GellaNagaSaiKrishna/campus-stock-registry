@@ -18,7 +18,8 @@ interface RouteContext {
 
 /**
  * GET /api/stock/[itemId]/transactions
- * Returns the ledger history for a specific stock item.
+ * Returns the active ledger history for a specific stock item (entries in the
+ * Recycle Bin are excluded).
  */
 export async function GET(
   _request: NextRequest,
@@ -33,8 +34,8 @@ export async function GET(
               performed_by AS performedBy, reference_id AS referenceId,
               notes, created_at AS createdAt
        FROM stock_transactions
-       WHERE item_id = ?
-       ORDER BY created_at DESC`,
+       WHERE item_id = ? AND deleted_at IS NULL
+       ORDER BY created_at DESC, id DESC`,
       [itemId]
     );
 
@@ -93,7 +94,7 @@ export async function POST(
     await connection.beginTransaction();
 
     const [rows] = await connection.query<RowDataPacket[]>(
-      'SELECT current_stock AS currentStock FROM stock_items WHERE id = ? FOR UPDATE',
+      'SELECT name, current_stock AS currentStock FROM stock_items WHERE id = ? AND deleted_at IS NULL FOR UPDATE',
       [itemId]
     );
 

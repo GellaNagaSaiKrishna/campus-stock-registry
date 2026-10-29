@@ -103,16 +103,22 @@ CREATE TABLE IF NOT EXISTS asset_maintenance_schedules (
   updated_by VARCHAR(64) NOT NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  -- asset_id while SCHEDULED, NULL otherwise: enforces one active schedule per asset
+  -- while allowing any number of CANCELLED rows (MySQL has no partial unique index)
+  active_asset_id VARCHAR(36) GENERATED ALWAYS AS (CASE WHEN status = 'SCHEDULED' THEN asset_id ELSE NULL END) STORED,
   CONSTRAINT fk_maintenance_schedule_asset FOREIGN KEY (asset_id) REFERENCES assets(id) ON DELETE RESTRICT,
-  UNIQUE KEY uq_active_asset_schedule (asset_id, status),
+  UNIQUE KEY uq_one_scheduled_per_asset (active_asset_id),
+  INDEX idx_schedule_asset (asset_id),
   INDEX idx_maintenance_schedule_due (status, next_maintenance_date)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================================================
 -- Table: stock_transactions
--- Purpose: Append-only immutable audit ledger recording every stock movement
--- (restocks, issues, cycle-count adjustments, scrap). Enforces snapshotting of
--- balance_before and balance_after alongside operator identity and work order/PO.
+-- Purpose: Audit ledger recording every stock movement (restocks, issues,
+-- cycle-count adjustments, scrap). Enforces snapshotting of balance_before and
+-- balance_after alongside operator identity and work order/PO. Entries can be
+-- edited or soft-deleted to the 30-day Recycle Bin (deleted_at); the balance
+-- chain is replayed on every such change and each change is audit-logged.
 -- ============================================================================
 CREATE TABLE IF NOT EXISTS stock_transactions (
   id VARCHAR(36) PRIMARY KEY,
@@ -124,17 +130,20 @@ CREATE TABLE IF NOT EXISTS stock_transactions (
   performed_by VARCHAR(64) NOT NULL,
   reference_id VARCHAR(100) DEFAULT NULL,
   notes TEXT,
+  deleted_at TIMESTAMP NULL DEFAULT NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   CONSTRAINT fk_stock_transactions_item FOREIGN KEY (item_id) REFERENCES stock_items(id) ON DELETE RESTRICT,
   INDEX idx_item_created (item_id, created_at),
+  INDEX idx_tx_deleted_at (deleted_at),
   CONSTRAINT chk_quantity CHECK (type = 'ADJUST' OR quantity > 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================================================
 -- Table: audit_logs
 -- Purpose: Tamper-evident ledger recording every system action, stock movement,
--- note modification, item deletion/restoration, and handover post.
+-- ledger edit/deletion, item note activity, deletion/restoration, and
+-- calendar event creation/completion.
 -- ============================================================================
 CREATE TABLE IF NOT EXISTS audit_logs (
   id VARCHAR(36) PRIMARY KEY,
@@ -151,22 +160,22 @@ CREATE TABLE IF NOT EXISTS audit_logs (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================================================
--- Table: handover_notes
--- Purpose: Chat-like institutional handover and notice log where departing staff,
--- store managers, and team members leave practical tips and transfer notes.
--- Supports 30-day Recycle Bin retention via deleted_at.
+-- Table: entity_notes
+-- Purpose: Discussion notes attached to a single consumable (STOCK_ITEM) or
+-- durable asset (ASSET), e.g. "Why was this restocked?" followed by the answer.
+-- Supports pinning and 30-day Recycle Bin retention via deleted_at.
 -- ============================================================================
-CREATE TABLE IF NOT EXISTS handover_notes (
-  id VARCHAR(36) PRIMARY KEY,
-  author_name VARCHAR(100) NOT NULL,
+CREATE TABLE IF NOT EXISTS entity_notes (
+  id VARCHAR(64) PRIMARY KEY,
+  entity_type ENUM('STOCK_ITEM', 'ASSET') NOT NULL,
+  entity_id VARCHAR(36) NOT NULL,
   author_id VARCHAR(64) NOT NULL,
-  title VARCHAR(200) DEFAULT NULL,
+  author_name VARCHAR(100) NOT NULL,
   content TEXT NOT NULL,
-  category VARCHAR(50) NOT NULL DEFAULT 'GENERAL',
   is_pinned TINYINT(1) NOT NULL DEFAULT 0,
   deleted_at TIMESTAMP NULL DEFAULT NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  INDEX idx_notes_pinned (is_pinned, created_at DESC),
-  INDEX idx_notes_deleted (deleted_at)
+  INDEX idx_entity_notes_entity (entity_type, entity_id, deleted_at),
+  INDEX idx_entity_notes_deleted (deleted_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

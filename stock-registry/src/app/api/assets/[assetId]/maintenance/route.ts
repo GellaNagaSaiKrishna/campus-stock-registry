@@ -3,6 +3,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { RowDataPacket } from 'mysql2';
 import pool from '@/lib/db';
 import { recordAuditLog } from '@/lib/audit';
+import { getActorId } from '@/lib/identity';
+import { userDisplayName } from '@/lib/users';
 
 interface RouteContext {
   params: { assetId: string };
@@ -13,7 +15,8 @@ function isIsoDate(value: unknown): value is string {
 }
 
 const historySelect = `SELECT r.id, r.asset_id AS assetId,
-  r.completed_at AS completedAt, r.notes, s.next_maintenance_date AS nextMaintenanceDate,
+  DATE_FORMAT(r.completed_at, '%Y-%m-%d') AS completedAt, r.notes,
+  DATE_FORMAT(s.next_maintenance_date, '%Y-%m-%d') AS nextMaintenanceDate,
   COALESCE(s.status, 'COMPLETED') AS status, r.created_by AS createdBy,
   r.created_at AS createdAt
   FROM asset_maintenance_records r
@@ -34,7 +37,7 @@ export async function GET(_request: NextRequest, { params }: RouteContext) {
       [params.assetId]
     );
     const [schedule] = await pool.query<RowDataPacket[]>(
-      `SELECT next_maintenance_date AS nextMaintenanceDate
+      `SELECT DATE_FORMAT(next_maintenance_date, '%Y-%m-%d') AS nextMaintenanceDate
        FROM asset_maintenance_schedules
        WHERE asset_id = ? AND status = 'SCHEDULED'
        ORDER BY updated_at DESC LIMIT 1`,
@@ -71,7 +74,7 @@ export async function POST(request: NextRequest, { params }: RouteContext) {
     return NextResponse.json({ error: 'notes must be a string' }, { status: 400 });
   }
 
-  const createdBy = request.headers.get('x-user-id') || 'usr-local-development';
+  const createdBy = getActorId(request);
   const id = randomUUID();
   const connection = await pool.getConnection();
   try {
@@ -120,7 +123,7 @@ export async function POST(request: NextRequest, { params }: RouteContext) {
 
     const [assetRows] = await pool.query<RowDataPacket[]>('SELECT name FROM assets WHERE id = ? LIMIT 1', [params.assetId]);
     const assetName = assetRows[0]?.name || params.assetId;
-    const performedBy = (body.performedBy as string) || createdBy || 'Campus Staff';
+    const performedBy = (body.performedBy as string) || userDisplayName(createdBy);
 
     await recordAuditLog({
       action: 'ASSET_MAINTENANCE_LOGGED',

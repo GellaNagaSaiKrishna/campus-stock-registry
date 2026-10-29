@@ -38,8 +38,11 @@ export async function GET(request: NextRequest) {
       SELECT
         i.id AS itemId,
         i.name AS itemName,
+        i.sku,
+        i.unit,
         i.current_stock AS currentStock,
         i.min_threshold AS minThreshold,
+        i.reorder_qty AS reorderQty,
         CASE
           WHEN i.current_stock <= 0 THEN 'CRITICAL'
           ELSE 'WARNING'

@@ -4,6 +4,7 @@ import {
   validateTransaction,
   applyTransaction,
   buildTransactionRecord,
+  replayLedger,
 } from '../src/lib/transactions.ts';
 import type { TransactionRequest } from '../src/lib/transactions.ts';
 
@@ -181,6 +182,57 @@ describe('Stock Transaction Ledger (transactions.ts)', () => {
       };
       const record = buildTransactionRecord(reqNoNotes, 50, 70);
       assert.strictEqual(record.notes, undefined);
+    });
+  });
+
+  // ── replayLedger ───────────────────────────────────────────────────────────
+
+  describe('replayLedger — recomputing the balance chain after an edit/delete', () => {
+    it('recomputes before/after snapshots from the opening balance', () => {
+      const result = replayLedger(10, [
+        { id: 't1', type: 'RESTOCK', quantity: 5 },
+        { id: 't2', type: 'ISSUE', quantity: 3 },
+        { id: 't3', type: 'SCRAP', quantity: 2 },
+      ]);
+      assert.strictEqual(result.error, null);
+      assert.deepStrictEqual(result.entries, [
+        { id: 't1', balanceBefore: 10, balanceAfter: 15 },
+        { id: 't2', balanceBefore: 15, balanceAfter: 12 },
+        { id: 't3', balanceBefore: 12, balanceAfter: 10 },
+      ]);
+      assert.strictEqual(result.finalBalance, 10);
+    });
+
+    it('returns the opening balance for an empty chain', () => {
+      const result = replayLedger(7, []);
+      assert.strictEqual(result.finalBalance, 7);
+      assert.deepStrictEqual(result.entries, []);
+    });
+
+    it('lets a later ADJUST absorb changes to earlier entries', () => {
+      // A physical count (ADJUST) sets an absolute balance, so the final result
+      // is the same whether or not an earlier RESTOCK is in the chain.
+      const later = [
+        { id: 't3', type: 'ADJUST' as const, quantity: 40 },
+        { id: 't4', type: 'ISSUE' as const, quantity: 5 },
+      ];
+      const withRestock = replayLedger(10, [{ id: 't2', type: 'RESTOCK', quantity: 20 }, ...later]);
+      const withoutRestock = replayLedger(10, later);
+      assert.strictEqual(withRestock.finalBalance, 35);
+      assert.strictEqual(withoutRestock.finalBalance, 35);
+    });
+
+    it('flags a later ISSUE that would go negative', () => {
+      // Removing a RESTOCK of 20 leaves only 5 on hand for an ISSUE of 10.
+      const result = replayLedger(5, [{ id: 't2', type: 'ISSUE', quantity: 10 }]);
+      assert.ok(result.error);
+      assert.ok(result.error!.includes('t2'));
+    });
+
+    it('allows an ISSUE that exactly empties the stock', () => {
+      const result = replayLedger(5, [{ id: 't2', type: 'ISSUE', quantity: 5 }]);
+      assert.strictEqual(result.error, null);
+      assert.strictEqual(result.finalBalance, 0);
     });
   });
 });

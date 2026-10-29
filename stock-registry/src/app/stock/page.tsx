@@ -6,8 +6,12 @@ import Link from 'next/link';
 import StatusBadge from '@/components/ui/StatusBadge';
 import EmptyState from '@/components/ui/EmptyState';
 import MetricCard from '@/components/ui/MetricCard';
+import NotesButton from '@/components/notes/NotesButton';
+import { PencilIcon, TrashIcon } from '@/components/ui/Icons';
+import NotesDrawer from '@/components/notes/NotesDrawer';
+import type { NotesTarget } from '@/components/notes/NotesDrawer';
 import { useSession } from '@/lib/session-context';
-import type { ConsumableItem, Asset, Department, StockStatus, AssetStatus } from '@/lib/types';
+import type { ConsumableItem, Asset, Department, StockStatus, AssetStatus, NoteEntityType } from '@/lib/types';
 import { computeStockStatus } from '@/lib/types';
 import {
   buildDepartmentTree,
@@ -25,6 +29,9 @@ function StockContent() {
 
   const paramTab = (searchParams?.get('tab') as InventoryTab) || 'consumables';
   const paramDept = searchParams?.get('dept') || 'all';
+  const rawStatus = searchParams?.get('status');
+  const paramStatus: StockStatus | 'all' =
+    rawStatus === 'in-stock' || rawStatus === 'low-stock' || rawStatus === 'critical' ? rawStatus : 'all';
 
   const [activeTab, setActiveTab] = useState<InventoryTab>(paramTab);
 
@@ -43,7 +50,7 @@ function StockContent() {
   // Filter state
   const [search, setSearch] = useState('');
   const [deptFilter, setDeptFilter] = useState<string>(paramDept);
-  const [consumableStatusFilter, setConsumableStatusFilter] = useState<StockStatus | 'all'>('all');
+  const [consumableStatusFilter, setConsumableStatusFilter] = useState<StockStatus | 'all'>(paramStatus);
   const [assetStatusFilter, setAssetStatusFilter] = useState<AssetStatus | 'all'>('all');
   const [needsAttentionOnly, setNeedsAttentionOnly] = useState(false);
 
@@ -57,6 +64,13 @@ function StockContent() {
   const [editingConsumable, setEditingConsumable] = useState<ConsumableItem | null>(null);
   const [editingAsset, setEditingAsset] = useState<Asset | null>(null);
   const [selectedAssetForMaint, setSelectedAssetForMaint] = useState<Asset | null>(null);
+
+  // Item notes sidebar
+  const [notesTarget, setNotesTarget] = useState<NotesTarget | null>(null);
+  const [noteCounts, setNoteCounts] = useState<Record<NoteEntityType, Record<string, number>>>({
+    STOCK_ITEM: {},
+    ASSET: {},
+  });
 
   // Modal form states
   const [modalSubmitting, setModalSubmitting] = useState(false);
@@ -159,11 +173,37 @@ function StockContent() {
     }
   }, [actorId]);
 
+  // Fetch note counts for the notes indicators
+  const loadNoteCounts = useCallback(async () => {
+    try {
+      const [stockRes, assetRes] = await Promise.all([
+        fetch('/api/notes/counts?entityType=STOCK_ITEM'),
+        fetch('/api/notes/counts?entityType=ASSET'),
+      ]);
+      setNoteCounts({
+        STOCK_ITEM: stockRes.ok ? await stockRes.json() : {},
+        ASSET: assetRes.ok ? await assetRes.json() : {},
+      });
+    } catch (e) {
+      console.error('Failed to load note counts', e);
+    }
+  }, []);
+
   useEffect(() => {
     loadDepartments();
     loadConsumables();
     loadAssets();
-  }, [loadDepartments, loadConsumables, loadAssets]);
+    loadNoteCounts();
+  }, [loadDepartments, loadConsumables, loadAssets, loadNoteCounts]);
+
+  const handleNoteCountChange = useCallback(
+    (entityId: string, count: number) => {
+      if (!notesTarget) return;
+      const type = notesTarget.entityType;
+      setNoteCounts((prev) => ({ ...prev, [type]: { ...prev[type], [entityId]: count } }));
+    },
+    [notesTarget]
+  );
 
   // Sync tab with URL
   const handleTabChange = (tab: InventoryTab) => {
@@ -436,7 +476,7 @@ function StockContent() {
       return;
     }
     try {
-      const res = await fetch(`/api/stock/${item.id}?performedBy=${encodeURIComponent(actorId || 'Campus Staff')}`, {
+      const res = await fetch(`/api/stock/${item.id}?performedBy=${encodeURIComponent(user.name)}`, {
         method: 'DELETE',
       });
       if (res.ok) {
@@ -1016,9 +1056,17 @@ function StockContent() {
                         const deptPathStr = departmentPath(item.moduleId, deptMap);
 
                         return (
-                          <tr key={item.id} className="hover:bg-gray-50/80 transition-colors">
+                          <tr
+                            key={item.id}
+                            onClick={() => router.push(`/stock/${item.id}`)}
+                            className="hover:bg-gray-50/80 transition-colors cursor-pointer"
+                          >
                             <td className="py-3 px-4 font-medium text-gray-900">
-                              <Link href={`/stock/${item.id}`} className="hover:underline hover:text-blue-600 block font-semibold">
+                              <Link
+                                href={`/stock/${item.id}`}
+                                onClick={(e) => e.stopPropagation()}
+                                className="hover:underline hover:text-blue-600 block font-semibold"
+                              >
                                 {item.name}
                               </Link>
                             </td>
@@ -1053,20 +1101,22 @@ function StockContent() {
                             <td className="py-3 px-4 whitespace-nowrap">
                               <StatusBadge status={status} />
                             </td>
-                            <td className="py-3 px-4 text-right whitespace-nowrap">
+                            <td className="py-3 px-4 text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
+                              <NotesButton
+                                count={noteCounts.STOCK_ITEM[item.id] || 0}
+                                onClick={() =>
+                                  setNotesTarget({ entityType: 'STOCK_ITEM', entityId: item.id, entityName: item.name })
+                                }
+                              />
                               <button
                                 type="button"
                                 onClick={() => openEditConsumable(item)}
-                                className="inline-flex items-center px-2 py-1 rounded text-xs font-medium text-gray-700 hover:bg-gray-100 transition-colors mr-1"
+                                className="inline-flex items-center p-1.5 rounded text-gray-500 hover:text-gray-900 hover:bg-gray-100 transition-colors mr-1"
+                                title="Edit consumable"
+                                aria-label="Edit consumable"
                               >
-                                Edit
+                                <PencilIcon />
                               </button>
-                              <Link
-                                href={`/stock/${item.id}`}
-                                className="inline-flex items-center px-2 py-1 rounded text-xs font-semibold text-blue-600 hover:bg-blue-50 transition-colors mr-1"
-                              >
-                                View
-                              </Link>
                               <button
                                 type="button"
                                 onClick={() => handleRecycleConsumable(item)}
@@ -1074,9 +1124,7 @@ function StockContent() {
                                 title="Move to Recycle Bin (30-day retention)"
                                 aria-label="Move to Recycle Bin"
                               >
-                                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                </svg>
+                                <TrashIcon />
                               </button>
                             </td>
                           </tr>
@@ -1143,9 +1191,19 @@ function StockContent() {
                         const deptPathStr = departmentPath(asset.moduleId, deptMap);
 
                         return (
-                          <tr key={asset.id} className="hover:bg-gray-50/80 transition-colors">
+                          <tr
+                            key={asset.id}
+                            onClick={() => router.push(`/stock/assets/${asset.id}`)}
+                            className="hover:bg-gray-50/80 transition-colors cursor-pointer"
+                          >
                             <td className="py-3 px-4 font-medium text-gray-900">
-                              <p className="font-semibold text-gray-900">{asset.name}</p>
+                              <Link
+                                href={`/stock/assets/${asset.id}`}
+                                onClick={(e) => e.stopPropagation()}
+                                className="hover:underline hover:text-blue-600 block font-semibold text-gray-900"
+                              >
+                                {asset.name}
+                              </Link>
                               {asset.purchaseDate && (
                                 <p className="text-[11px] text-gray-400">
                                   Registered: {asset.purchaseDate}
@@ -1165,7 +1223,7 @@ function StockContent() {
                                 {asset.departmentName || deptMap.get(asset.moduleId)?.name || asset.moduleId}
                               </span>
                             </td>
-                            <td className="py-3 px-4 whitespace-nowrap">
+                            <td className="py-3 px-4 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
                               <select
                                 value={asset.status}
                                 onChange={(e) => handleAssetStatusChange(asset.id, e.target.value as AssetStatus)}
@@ -1193,13 +1251,21 @@ function StockContent() {
                                 <span className="text-gray-400 italic">No schedule set</span>
                               )}
                             </td>
-                            <td className="py-3 px-4 text-right whitespace-nowrap">
+                            <td className="py-3 px-4 text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
+                              <NotesButton
+                                count={noteCounts.ASSET[asset.id] || 0}
+                                onClick={() =>
+                                  setNotesTarget({ entityType: 'ASSET', entityId: asset.id, entityName: asset.name })
+                                }
+                              />
                               <button
                                 type="button"
                                 onClick={() => openEditAsset(asset)}
-                                className="inline-flex items-center px-2 py-1 rounded text-xs font-medium text-gray-700 hover:bg-gray-100 transition-colors mr-1"
+                                className="inline-flex items-center p-1.5 rounded text-gray-500 hover:text-gray-900 hover:bg-gray-100 transition-colors mr-1"
+                                title="Edit asset"
+                                aria-label="Edit asset"
                               >
-                                Edit
+                                <PencilIcon />
                               </button>
                               <button
                                 type="button"
@@ -1221,6 +1287,15 @@ function StockContent() {
               )}
             </div>
           )}
+
+      {/* Item Notes Sidebar */}
+      {notesTarget && (
+        <NotesDrawer
+          {...notesTarget}
+          onClose={() => setNotesTarget(null)}
+          onCountChange={handleNoteCountChange}
+        />
+      )}
 
       {/* Add Consumable Modal */}
       {isAddConsumableOpen && (

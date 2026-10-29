@@ -76,7 +76,7 @@ if (!global.__memoryAuditLogs) {
 
 export interface RecordAuditParams {
   action: AuditActionType | string;
-  entityType: 'STOCK_ITEM' | 'TRANSACTION' | 'ASSET' | 'HANDOVER_NOTE' | 'SYSTEM' | string;
+  entityType: 'STOCK_ITEM' | 'TRANSACTION' | 'ASSET' | 'NOTE' | 'CALENDAR_EVENT' | 'SYSTEM' | string;
   entityId: string;
   entityName?: string | null;
   performedBy: string;
@@ -114,7 +114,8 @@ export async function recordAuditLog(params: RecordAuditParams): Promise<AuditLo
         entry.entityName,
         entry.performedBy,
         entry.details,
-        new Date().toISOString().slice(0, 19).replace('T', ' '),
+        // Pass a Date so mysql2 converts it with the same timezone used when reading rows back
+        new Date(entry.createdAt),
       ]
     );
   } catch (err) {
@@ -125,12 +126,35 @@ export async function recordAuditLog(params: RecordAuditParams): Promise<AuditLo
   return entry;
 }
 
-export async function getAuditLogs(options?: {
+export interface AuditLogQuery {
   action?: string;
   entityType?: string;
+  /** Only entries about this entity (e.g. one asset) */
+  entityId?: string;
   search?: string;
+  /** Only entries performed by one of these actor strings (names and/or user ids) */
+  performedBy?: string[];
+  /** Only entries at or after this instant */
+  from?: Date;
+  /** Only entries at or before this instant */
+  to?: Date;
   limit?: number;
-}): Promise<AuditLogEntry[]> {
+}
+
+function hasNarrowingFilters(options?: AuditLogQuery): boolean {
+  return Boolean(
+    options &&
+      ((options.action && options.action !== 'all') ||
+        (options.entityType && options.entityType !== 'all') ||
+        options.entityId ||
+        options.search ||
+        options.performedBy?.length ||
+        options.from ||
+        options.to)
+  );
+}
+
+export async function getAuditLogs(options?: AuditLogQuery): Promise<AuditLogEntry[]> {
   const limit = options?.limit || 100;
 
   try {
@@ -153,17 +177,39 @@ export async function getAuditLogs(options?: {
       params.push(options.entityType);
     }
 
-    if (options?.search) {
-      sql += ' AND (entity_name LIKE ? OR performed_by LIKE ? OR details LIKE ? OR entity_id LIKE ?)';
-      const term = `%${options.search}%`;
-      params.push(term, term, term, term);
+    if (options?.entityId) {
+      sql += ' AND entity_id = ?';
+      params.push(options.entityId);
     }
 
-    sql += ' ORDER BY created_at DESC LIMIT ?';
+    if (options?.search) {
+      sql += ' AND (entity_name LIKE ? OR performed_by LIKE ? OR details LIKE ? OR entity_id LIKE ? OR action LIKE ?)';
+      const term = `%${options.search}%`;
+      params.push(term, term, term, term, term);
+    }
+
+    if (options?.performedBy?.length) {
+      sql += ` AND performed_by IN (${options.performedBy.map(() => '?').join(', ')})`;
+      params.push(...options.performedBy);
+    }
+
+    if (options?.from) {
+      sql += ' AND created_at >= ?';
+      params.push(options.from);
+    }
+
+    if (options?.to) {
+      sql += ' AND created_at <= ?';
+      params.push(options.to);
+    }
+
+    sql += ' ORDER BY created_at DESC, id DESC LIMIT ?';
     params.push(limit);
 
     const [rows] = await pool.query<RowDataPacket[]>(sql, params);
-    if (rows && rows.length > 0) {
+    // An empty, unfiltered table falls through to the in-memory seed log for demos.
+    // A filtered query that matches nothing is a real (empty) answer.
+    if (rows && (rows.length > 0 || hasNarrowingFilters(options))) {
       return rows.map((r: any) => ({
         id: r.id,
         action: r.action,
@@ -188,6 +234,9 @@ export async function getAuditLogs(options?: {
   if (options?.entityType && options.entityType !== 'all') {
     logs = logs.filter((l) => l.entityType === options.entityType);
   }
+  if (options?.entityId) {
+    logs = logs.filter((l) => l.entityId === options.entityId);
+  }
   if (options?.search) {
     const q = options.search.toLowerCase();
     logs = logs.filter(
@@ -195,10 +244,36 @@ export async function getAuditLogs(options?: {
         (l.entityName && l.entityName.toLowerCase().includes(q)) ||
         l.performedBy.toLowerCase().includes(q) ||
         (l.details && l.details.toLowerCase().includes(q)) ||
+        l.entityId.toLowerCase().includes(q) ||
         l.action.toLowerCase().includes(q)
     );
+  }
+  if (options?.performedBy?.length) {
+    const actors = new Set(options.performedBy);
+    logs = logs.filter((l) => actors.has(l.performedBy));
+  }
+  if (options?.from) {
+    const fromMs = options.from.getTime();
+    logs = logs.filter((l) => new Date(l.createdAt).getTime() >= fromMs);
+  }
+  if (options?.to) {
+    const toMs = options.to.getTime();
+    logs = logs.filter((l) => new Date(l.createdAt).getTime() <= toMs);
   }
 
   return logs.slice(0, limit);
 }
 
+/** Distinct actor strings that appear in the audit log, for the user filter. */
+export async function getAuditActors(): Promise<string[]> {
+  try {
+    const [rows] = await pool.query<RowDataPacket[]>(
+      'SELECT DISTINCT performed_by AS performedBy FROM audit_logs ORDER BY performed_by ASC'
+    );
+    if (rows.length > 0) return rows.map((r: any) => String(r.performedBy));
+  } catch (err) {
+    console.warn('[AuditLog] Actor list fallback to in-memory store:', (err as Error).message);
+  }
+  const logs = global.__memoryAuditLogs ?? SEED_AUDIT_LOGS;
+  return Array.from(new Set(logs.map((l) => l.performedBy))).sort();
+}
