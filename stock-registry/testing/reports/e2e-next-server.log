@@ -1,0 +1,194 @@
+  ▲ Next.js 14.2.29
+  - Local:        http://127.0.0.1:60348
+  - Network:      http://127.0.0.1:60348
+
+ ✓ Starting...
+ ✓ Ready in 1745ms
+ ✓ Compiled /api/users in 198ms (57 modules)
+ GET /api/users 200 in 329ms
+ ○ Compiling / ...
+ ✓ Compiled / in 603ms (600 modules)
+ GET / 200 in 781ms
+ ○ Compiling /stock ...
+ ✓ Compiled /stock in 1863ms (630 modules)
+ GET /stock 200 in 2068ms
+ ✓ Compiled in 189ms (292 modules)
+ ✓ Compiled /stock/[itemId] in 390ms (622 modules)
+ GET /stock/item-cement 200 in 821ms
+ ✓ Compiled /stock/assets/[assetId] in 189ms (628 modules)
+ GET /stock/assets/ast-001 200 in 582ms
+ ✓ Compiled /audit in 172ms (634 modules)
+ GET /audit 200 in 232ms
+ ✓ Compiled /recycle-bin in 193ms (640 modules)
+ GET /recycle-bin 200 in 282ms
+ ✓ Compiled /calendar in 237ms (646 modules)
+ GET /calendar 200 in 332ms
+ ✓ Compiled /api/stock in 172ms (364 modules)
+ POST /api/stock 201 in 303ms
+ ✓ Compiled /api/alerts in 101ms (366 modules)
+ GET /api/alerts 200 in 132ms
+ ✓ Compiled /api/stock/[itemId]/transactions in 105ms (370 modules)
+ POST /api/stock/item-1793283388628/transactions 201 in 584ms
+ GET /api/alerts 200 in 11ms
+ POST /api/stock/item-1793283388628/transactions 201 in 32ms
+ GET /api/alerts 200 in 7ms
+ GET /api/stock?lowStockOnly=true 200 in 9ms
+ POST /api/stock/item-1793283388628/transactions 422 in 12ms
+ ✓ Compiled /api/stock/[itemId] in 155ms (377 modules)
+ GET /api/stock/item-1793283388628 200 in 590ms
+ ✓ Compiled /api/transactions/[transactionId] in 146ms (379 modules)
+ PATCH /api/transactions/txn-1793283389458-h5bx4 200 in 587ms
+ GET /api/stock/item-1793283388628 200 in 28ms
+ GET /api/alerts 200 in 15ms
+ GET /api/stock/item-1793283388628/transactions 200 in 20ms
+ DELETE /api/stock/item-1793283388628?performedBy=Divyansh%20Sharma 200 in 16ms
+ GET /api/stock/item-1793283388628 404 in 9ms
+ ✓ Compiled /api/recycle-bin in 112ms (381 modules)
+ GET /api/recycle-bin 200 in 144ms
+ ✓ Compiled /api/recycle-bin/[itemId] in 124ms (383 modules)
+ POST /api/recycle-bin/item-1793283388628 200 in 607ms
+ GET /api/stock/item-1793283388628 200 in 23ms
+ ✓ Compiled /api/audit in 130ms (385 modules)
+ GET /api/audit?entityId=item-1793283388628 200 in 155ms
+ GET /api/audit?entityId=txn-1793283389458-h5bx4 200 in 7ms
+ ✓ Compiled /api/assets in 98ms (388 modules)
+ POST /api/assets 201 in 130ms
+ ✓ Compiled /api/assets/[assetId]/schedule in 115ms (390 modules)
+ PUT /api/assets/918e4f9c-58f1-4cd7-b312-dbc4ffa0516a/schedule 200 in 477ms
+ GET /api/assets 200 in 8ms
+ ✓ Compiled /api/assets/[assetId]/maintenance in 120ms (392 modules)
+ POST /api/assets/918e4f9c-58f1-4cd7-b312-dbc4ffa0516a/maintenance 201 in 617ms
+ ✓ Compiled /api/maintenance in 102ms (394 modules)
+ GET /api/maintenance?from=2026-11-20&to=2026-11-20 200 in 127ms
+ ✓ Compiled /api/assets/[assetId] in 134ms (396 modules)
+ GET /api/assets/918e4f9c-58f1-4cd7-b312-dbc4ffa0516a 200 in 586ms
+ PATCH /api/assets/918e4f9c-58f1-4cd7-b312-dbc4ffa0516a 200 in 27ms
+ GET /api/audit?entityId=918e4f9c-58f1-4cd7-b312-dbc4ffa0516a 200 in 10ms
+ ✓ Compiled /api/me in 118ms (398 modules)
+ GET /api/me 200 in 143ms
+ ✓ Compiled /api/notes in 124ms (400 modules)
+ POST /api/notes 201 in 222ms
+ ✓ Compiled /api/notes/[noteId] in 142ms (402 modules)
+ PATCH /api/notes/note-1793283394225-i4ms 403 in 538ms
+ PATCH /api/notes/note-1793283394225-i4ms 200 in 34ms
+ ✓ Compiled /api/notes/counts in 128ms (404 modules)
+ GET /api/notes/counts?entityType=STOCK_ITEM 200 in 155ms
+ ✓ Compiled /api/calendar in 117ms (406 modules)
+ POST /api/calendar 201 in 176ms
+ ✓ Compiled /api/calendar/[eventId] in 135ms (408 modules)
+ PATCH /api/calendar/cal-evt-1793283395182 200 in 599ms
+ DELETE /api/calendar/cal-evt-1793283395182 200 in 21ms
+ GET /api/recycle-bin?type=events 200 in 9ms
+ POST /api/recycle-bin/cal-evt-1793283395182 200 in 23ms
+ GET /api/calendar 200 in 10ms
+ ○ Compiling /_not-found ...
+ ✓ Compiled /_not-found in 588ms (699 modules)
+ GET /api/does-not-exist 404 in 706ms
+ PUT /api/stock 405 in 28ms
+ ✓ Compiled /api/modules in 376ms (411 modules)
+ POST /api/modules 400 in 442ms
+ GET / 200 in 109ms
+ GET /stock 200 in 93ms
+ GET /stock/item-cement 200 in 94ms
+ GET /stock/assets/ast-001 200 in 91ms
+ GET /audit 200 in 86ms
+ GET /recycle-bin 200 in 58ms
+ GET /calendar 200 in 72ms
+ GET / 200 in 44ms
+ ○ Compiling /favicon.ico ...
+ ✓ Compiled /favicon.ico in 778ms (440 modules)
+ GET /favicon.ico 200 in 1379ms
+ GET /api/alerts 200 in 1342ms
+ GET /api/maintenance 200 in 1338ms
+ GET /api/stock 200 in 1376ms
+ GET /api/assets 200 in 1371ms
+ GET /api/assets 200 in 1364ms
+ GET /api/calendar 200 in 32ms
+ GET /api/me 200 in 52ms
+ GET /api/calendar 200 in 52ms
+ GET /api/assets 200 in 58ms
+ GET /api/alerts 200 in 59ms
+ GET /api/maintenance 200 in 60ms
+ GET /api/stock 200 in 47ms
+ GET /api/assets 200 in 24ms
+ GET /api/me 200 in 28ms
+ GET /api/modules 200 in 34ms
+ GET /api/stock 200 in 45ms
+ GET /api/assets 200 in 46ms
+ GET /api/notes/counts?entityType=ASSET 200 in 58ms
+ GET /api/notes/counts?entityType=STOCK_ITEM 200 in 59ms
+ GET /favicon.ico 200 in 55ms
+ GET /api/modules 200 in 79ms
+ GET /api/assets 200 in 116ms
+ GET /api/notes/counts?entityType=ASSET 200 in 118ms
+ GET /api/notes/counts?entityType=STOCK_ITEM 200 in 122ms
+ GET /api/stock 200 in 125ms
+ POST /api/stock 201 in 33ms
+ GET /api/stock 200 in 12ms
+ GET /stock/item-wire-copper 200 in 122ms
+ GET /favicon.ico 200 in 11ms
+ GET /api/notes?entityType=STOCK_ITEM&entityId=item-wire-copper 200 in 30ms
+ GET /api/me 200 in 36ms
+ GET /api/stock/item-wire-copper/transactions 200 in 65ms
+ GET /api/stock/item-wire-copper 200 in 100ms
+ GET /api/notes?entityType=STOCK_ITEM&entityId=item-wire-copper 200 in 65ms
+ GET /api/me 200 in 35ms
+ GET /api/stock/item-wire-copper/transactions 200 in 34ms
+ GET /api/stock/item-wire-copper 200 in 37ms
+ GET /api/stock/item-wire-copper 200 in 14ms
+ POST /api/stock/item-wire-copper/transactions 201 in 27ms
+ GET /api/notes?entityType=STOCK_ITEM&entityId=item-wire-copper 200 in 27ms
+ GET /api/stock/item-wire-copper/transactions 200 in 70ms
+ GET /api/stock/item-wire-copper 200 in 73ms
+ GET /api/stock/item-wire-copper 200 in 15ms
+ GET /api/stock/item-wire-copper 200 in 14ms
+ POST /api/stock/item-wire-copper/transactions 422 in 18ms
+ GET /api/stock/item-wire-copper 200 in 15ms
+ GET /audit 200 in 36ms
+ GET /favicon.ico 200 in 27ms
+ GET /api/audit?limit=500 200 in 76ms
+ ✓ Compiled /api/audit/actors in 483ms (442 modules)
+ GET /api/me 200 in 955ms
+ GET /api/audit?limit=500 200 in 943ms
+ GET /api/audit/actors 200 in 1033ms
+ GET /api/me 200 in 86ms
+ DELETE /api/stock/item-cpvc-pipe?performedBy=UI%20Test 200 in 888ms
+ GET /api/audit/actors 200 in 22ms
+ GET /recycle-bin 200 in 168ms
+ GET /favicon.ico 200 in 39ms
+ GET /api/recycle-bin 200 in 56ms
+ GET /api/recycle-bin?type=notes 200 in 60ms
+ GET /api/recycle-bin?type=transactions 200 in 63ms
+ GET /api/recycle-bin?type=events 200 in 69ms
+ GET /api/me 200 in 67ms
+ GET /api/recycle-bin 200 in 45ms
+ GET /api/recycle-bin?type=notes 200 in 59ms
+ GET /api/recycle-bin?type=transactions 200 in 63ms
+ GET /api/recycle-bin?type=events 200 in 59ms
+ GET /api/me 200 in 56ms
+ POST /api/recycle-bin/item-cpvc-pipe?type=item 200 in 58ms
+ GET /api/recycle-bin?type=events 200 in 21ms
+ GET /api/recycle-bin?type=notes 200 in 28ms
+ GET /api/recycle-bin?type=transactions 200 in 29ms
+ GET /api/recycle-bin 200 in 33ms
+ GET /api/stock/item-cpvc-pipe 200 in 40ms
+ GET /stock/assets/ast-001 200 in 78ms
+ GET /favicon.ico 200 in 32ms
+ GET /api/me 200 in 43ms
+ GET /api/audit?entityType=ASSET&entityId=ast-001&limit=200 200 in 45ms
+ GET /api/notes?entityType=ASSET&entityId=ast-001 200 in 47ms
+ GET /api/assets/ast-001 200 in 104ms
+ GET /api/assets/ast-001/maintenance 200 in 110ms
+ GET /api/me 200 in 99ms
+ GET /api/notes?entityType=ASSET&entityId=ast-001 200 in 110ms
+ GET /api/audit?entityType=ASSET&entityId=ast-001&limit=200 200 in 114ms
+ GET /api/assets/ast-001 200 in 62ms
+ GET /api/assets/ast-001/maintenance 200 in 63ms
+ GET /calendar 200 in 87ms
+ GET /favicon.ico 200 in 14ms
+ GET /api/alerts 200 in 46ms
+ GET /api/me 200 in 61ms
+ GET /api/maintenance 200 in 70ms
+ GET /api/calendar 200 in 66ms
+ GET /api/assets 200 in 76ms
+ GET /api/assets 200 in 61ms
