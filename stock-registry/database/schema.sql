@@ -103,8 +103,12 @@ CREATE TABLE IF NOT EXISTS asset_maintenance_schedules (
   updated_by VARCHAR(64) NOT NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  -- asset_id while SCHEDULED, NULL otherwise: enforces one active schedule per asset
+  -- while allowing any number of CANCELLED rows (MySQL has no partial unique index)
+  active_asset_id VARCHAR(36) GENERATED ALWAYS AS (CASE WHEN status = 'SCHEDULED' THEN asset_id ELSE NULL END) STORED,
   CONSTRAINT fk_maintenance_schedule_asset FOREIGN KEY (asset_id) REFERENCES assets(id) ON DELETE RESTRICT,
-  UNIQUE KEY uq_active_asset_schedule (asset_id, status),
+  UNIQUE KEY uq_one_scheduled_per_asset (active_asset_id),
+  INDEX idx_schedule_asset (asset_id),
   INDEX idx_maintenance_schedule_due (status, next_maintenance_date)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

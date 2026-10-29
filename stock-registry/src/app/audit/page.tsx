@@ -35,11 +35,18 @@ const ACTION_COLORS: Record<string, string> = {
   CALENDAR_EVENT_CREATED: 'bg-cyan-50 text-cyan-700 border-cyan-200',
   CALENDAR_EVENT_COMPLETED: 'bg-emerald-50 text-emerald-700 border-emerald-200',
   CALENDAR_EVENT_REOPENED: 'bg-amber-50 text-amber-700 border-amber-200',
+  CALENDAR_EVENT_UPDATED: 'bg-cyan-50 text-cyan-700 border-cyan-200',
+  CALENDAR_EVENT_RECYCLED: 'bg-orange-50 text-orange-700 border-orange-200',
+  CALENDAR_EVENT_RESTORED: 'bg-green-50 text-green-700 border-green-200',
+  CALENDAR_EVENT_PERMANENTLY_DELETED: 'bg-rose-50 text-rose-800 border-rose-300',
   ASSET_CREATED: 'bg-emerald-50 text-emerald-700 border-emerald-200',
   ASSET_UPDATED: 'bg-sky-50 text-sky-700 border-sky-200',
   ASSET_STATUS_CHANGED: 'bg-amber-50 text-amber-700 border-amber-200',
   ASSET_DELETED: 'bg-rose-50 text-rose-800 border-rose-300',
   ASSET_MAINTENANCE_LOGGED: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+  ASSET_SERVICE_SCHEDULED: 'bg-cyan-50 text-cyan-700 border-cyan-200',
+  ASSET_SERVICE_RESCHEDULED: 'bg-cyan-50 text-cyan-700 border-cyan-200',
+  ASSET_SERVICE_CANCELLED: 'bg-orange-50 text-orange-700 border-orange-200',
 };
 
 const MOVEMENT_ACTIONS = ['STOCK_RESTOCK', 'STOCK_ISSUE', 'STOCK_ADJUST', 'STOCK_SCRAP'];

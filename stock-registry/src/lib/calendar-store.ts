@@ -23,6 +23,8 @@ export interface CalendarEventRecord {
   createdAt: string;
   completedAt?: string | null;
   completedBy?: string | null;
+  /** Set while the event is in the Recycle Bin */
+  deletedAt?: string | null;
 }
 
 declare global {
@@ -30,7 +32,13 @@ declare global {
   var __memoryCalendarEvents: CalendarEventRecord[] | undefined;
 }
 
+/** Every stored event, including ones in the Recycle Bin. */
 export function calendarEvents(): CalendarEventRecord[] {
   if (!global.__memoryCalendarEvents) global.__memoryCalendarEvents = [];
   return global.__memoryCalendarEvents;
+}
+
+/** Events that are not in the Recycle Bin. */
+export function activeCalendarEvents(): CalendarEventRecord[] {
+  return calendarEvents().filter((e) => !e.deletedAt);
 }

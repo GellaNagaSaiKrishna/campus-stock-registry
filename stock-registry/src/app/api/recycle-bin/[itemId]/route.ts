@@ -6,23 +6,26 @@ import {
   permanentlyDeleteEntityNote,
   restoreTransaction,
   permanentlyDeleteTransaction,
+  restoreCalendarEvent,
+  permanentlyDeleteCalendarEvent,
 } from '@/lib/recycle-bin';
 
 interface RouteContext {
   params: { itemId: string };
 }
 
-type BinEntryType = 'item' | 'note' | 'transaction';
+type BinEntryType = 'item' | 'note' | 'transaction' | 'event';
 
 /** Explicit ?type= (or body.type) wins; otherwise infer from the id prefix. */
 function resolveType(itemId: string, explicit: unknown): BinEntryType {
-  if (explicit === 'note' || explicit === 'transaction' || explicit === 'item') return explicit;
+  if (explicit === 'note' || explicit === 'transaction' || explicit === 'item' || explicit === 'event') return explicit;
   if (itemId.startsWith('note-')) return 'note';
+  if (itemId.startsWith('cal-evt-')) return 'event';
   if (itemId.startsWith('txn-')) return 'transaction';
   return 'item';
 }
 
-// POST: Restore an item, note, or ledger entry from the recycle bin back to active use
+// POST: Restore an item, note, ledger entry, or calendar event from the recycle bin back to active use
 export async function POST(request: NextRequest, { params }: RouteContext) {
   try {
     const { itemId } = params;
@@ -37,6 +40,14 @@ export async function POST(request: NextRequest, { params }: RouteContext) {
         return NextResponse.json({ error: 'Note is not in the Recycle Bin' }, { status: 404 });
       }
       return NextResponse.json({ message: 'Note restored to its item' }, { status: 200 });
+    }
+
+    if (type === 'event') {
+      const restored = await restoreCalendarEvent(itemId, performedBy);
+      if (!restored) {
+        return NextResponse.json({ error: 'Calendar event is not in the Recycle Bin' }, { status: 404 });
+      }
+      return NextResponse.json({ message: 'Calendar event restored' }, { status: 200 });
     }
 
     if (type === 'transaction') {
@@ -58,7 +69,7 @@ export async function POST(request: NextRequest, { params }: RouteContext) {
   }
 }
 
-// DELETE: Permanently delete an item, note, or ledger entry from the recycle bin immediately
+// DELETE: Permanently delete an item, note, ledger entry, or calendar event from the recycle bin immediately
 export async function DELETE(request: NextRequest, { params }: RouteContext) {
   try {
     const { itemId } = params;
@@ -70,6 +81,14 @@ export async function DELETE(request: NextRequest, { params }: RouteContext) {
       const deleted = await permanentlyDeleteEntityNote(itemId, performedBy);
       if (!deleted) {
         return NextResponse.json({ error: 'Note not found' }, { status: 404 });
+      }
+      return new NextResponse(null, { status: 204 });
+    }
+
+    if (type === 'event') {
+      const deleted = await permanentlyDeleteCalendarEvent(itemId, performedBy);
+      if (!deleted) {
+        return NextResponse.json({ error: 'Calendar event not found' }, { status: 404 });
       }
       return new NextResponse(null, { status: 204 });
     }

@@ -5,8 +5,9 @@ import Link from 'next/link';
 import { useSession } from '@/lib/session-context';
 import { userDisplayName } from '@/lib/users';
 import type { RecycledItem, RecycledNote, RecycledTransaction } from '@/lib/types';
+import type { RecycledCalendarEvent } from '@/lib/calendar-bin';
 
-type BinTab = 'items' | 'transactions' | 'notes';
+type BinTab = 'items' | 'transactions' | 'notes' | 'events';
 
 const TX_SIGN: Record<string, string> = { RESTOCK: '+', ISSUE: '-', SCRAP: '-', ADJUST: '=' };
 
@@ -16,6 +17,7 @@ export default function RecycleBinPage() {
   const [items, setItems] = useState<RecycledItem[]>([]);
   const [transactions, setTransactions] = useState<RecycledTransaction[]>([]);
   const [notes, setNotes] = useState<RecycledNote[]>([]);
+  const [events, setEvents] = useState<RecycledCalendarEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const [actionInProgress, setActionInProgress] = useState<string | null>(null);
   const [toast, setToast] = useState<{ kind: 'success' | 'error'; message: string } | null>(null);
@@ -23,15 +25,17 @@ export default function RecycleBinPage() {
   const fetchRecycledData = useCallback(async () => {
     setLoading(true);
     try {
-      const [itemsRes, txRes, notesRes] = await Promise.all([
+      const [itemsRes, txRes, notesRes, eventsRes] = await Promise.all([
         fetch('/api/recycle-bin'),
         fetch('/api/recycle-bin?type=transactions'),
         fetch('/api/recycle-bin?type=notes'),
+        fetch('/api/recycle-bin?type=events'),
       ]);
 
       if (itemsRes.ok) setItems(await itemsRes.json());
       if (txRes.ok) setTransactions(await txRes.json());
       if (notesRes.ok) setNotes(await notesRes.json());
+      if (eventsRes.ok) setEvents(await eventsRes.json());
     } catch (e) {
       console.error('Failed to load recycle bin data:', e);
     } finally {
@@ -50,7 +54,7 @@ export default function RecycleBinPage() {
     }
   }, [toast]);
 
-  const restore = async (id: string, type: 'item' | 'transaction' | 'note', successMessage: string) => {
+  const restore = async (id: string, type: 'item' | 'transaction' | 'note' | 'event', successMessage: string) => {
     setActionInProgress(id);
     try {
       const res = await fetch(`/api/recycle-bin/${id}?type=${type}`, {
@@ -96,6 +100,7 @@ export default function RecycleBinPage() {
     { id: 'items', label: 'Stock Items', count: items.length },
     { id: 'transactions', label: 'Ledger Entries', count: transactions.length },
     { id: 'notes', label: 'Item Notes', count: notes.length },
+    { id: 'events', label: 'Calendar Events', count: events.length },
   ];
 
   const emptyState = (title: string, description: string) => (
@@ -153,7 +158,7 @@ export default function RecycleBinPage() {
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
         </svg>
         <p className="text-amber-800 font-medium">
-          Deleted stock items, ledger entries, and notes can be restored within 30 days of deletion.
+          Deleted stock items, ledger entries, notes, and calendar events can be restored within 30 days of deletion.
         </p>
       </div>
 
@@ -391,6 +396,63 @@ export default function RecycleBinPage() {
                           className="px-2.5 py-1 text-xs font-semibold rounded bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition-colors disabled:opacity-50"
                         >
                           {actionInProgress === note.id ? 'Restoring…' : 'Restore'}
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      )}
+      {/* Calendar Events Tab */}
+      {activeTab === 'events' && (
+        <section className="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
+          {sectionHeader('Binned Calendar Events', 'Deleted custom calendar events, eligible for restore', events.length, 'events')}
+
+          {loading ? (
+            <div className="p-12 text-center text-xs text-gray-500">Loading recycle bin…</div>
+          ) : events.length === 0 ? (
+            emptyState(
+              'No calendar events in Recycle Bin',
+              'When a custom event is deleted from the calendar, it is held here for 30 days.'
+            )
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-gray-50 text-gray-600 border-b border-gray-200">
+                  <tr>
+                    <th className="py-3 px-4 font-semibold">Event</th>
+                    <th className="py-3 px-4 font-semibold">Due Date</th>
+                    <th className="py-3 px-4 font-semibold">Created By</th>
+                    <th className="py-3 px-4 font-semibold">Deleted Date</th>
+                    <th className="py-3 px-4 font-semibold text-center">Auto-Purge Countdown</th>
+                    <th className="py-3 px-4 font-semibold text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100 text-gray-700">
+                  {events.map((ev) => (
+                    <tr key={ev.id} className="hover:bg-gray-50/70">
+                      <td className="py-3 px-4">
+                        <span className="font-semibold text-gray-900 block">{ev.title}</span>
+                        <span className="text-[11px] text-gray-500">
+                          {ev.status === 'COMPLETED' ? 'Completed' : 'Scheduled'}
+                          {ev.recurrence !== 'NONE' ? ` · repeats ${ev.recurrence.toLowerCase()}` : ''}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4 whitespace-nowrap text-gray-500">{formatDate(ev.targetDate)}</td>
+                      <td className="py-3 px-4 whitespace-nowrap text-gray-800 font-medium">{userDisplayName(ev.createdBy)}</td>
+                      <td className="py-3 px-4 whitespace-nowrap text-gray-500">{formatDate(ev.deletedAt)}</td>
+                      <td className="py-3 px-4 text-center whitespace-nowrap">{getCountdownBadge(ev.daysRemaining)}</td>
+                      <td className="py-3 px-4 text-right whitespace-nowrap">
+                        <button
+                          type="button"
+                          onClick={() => restore(ev.id, 'event', `Restored "${ev.title}" to the calendar.`)}
+                          disabled={actionInProgress === ev.id}
+                          className="px-2.5 py-1 text-xs font-semibold rounded bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition-colors disabled:opacity-50"
+                        >
+                          {actionInProgress === ev.id ? 'Restoring…' : 'Restore'}
                         </button>
                       </td>
                     </tr>

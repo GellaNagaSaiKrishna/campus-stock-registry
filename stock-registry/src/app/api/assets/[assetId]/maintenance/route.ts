@@ -3,6 +3,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { RowDataPacket } from 'mysql2';
 import pool from '@/lib/db';
 import { recordAuditLog } from '@/lib/audit';
+import { getActorId } from '@/lib/identity';
+import { userDisplayName } from '@/lib/users';
 
 interface RouteContext {
   params: { assetId: string };
@@ -72,7 +74,7 @@ export async function POST(request: NextRequest, { params }: RouteContext) {
     return NextResponse.json({ error: 'notes must be a string' }, { status: 400 });
   }
 
-  const createdBy = request.headers.get('x-user-id') || 'usr-local-development';
+  const createdBy = getActorId(request);
   const id = randomUUID();
   const connection = await pool.getConnection();
   try {
@@ -121,7 +123,7 @@ export async function POST(request: NextRequest, { params }: RouteContext) {
 
     const [assetRows] = await pool.query<RowDataPacket[]>('SELECT name FROM assets WHERE id = ? LIMIT 1', [params.assetId]);
     const assetName = assetRows[0]?.name || params.assetId;
-    const performedBy = (body.performedBy as string) || createdBy || 'Campus Staff';
+    const performedBy = (body.performedBy as string) || userDisplayName(createdBy);
 
     await recordAuditLog({
       action: 'ASSET_MAINTENANCE_LOGGED',

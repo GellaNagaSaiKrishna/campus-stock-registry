@@ -391,7 +391,7 @@ Creates a new department or sub-unit in the hierarchy tree.
 Retrieves quarantined stock items, ledger entries, or item notes currently soft-deleted in the Recycle Bin. Automatically purges records older than 30 calendar days.
 
 * **Query Parameters:**
-  * `type` (*string, optional, default: "items"*): `items` (stock items), `transactions` (ledger entries), `notes` (item notes), or `all` (`{ items: [...], transactions: [...], notes: [...] }`).
+  * `type` (*string, optional, default: "items"*): `items` (stock items), `transactions` (ledger entries), `notes` (item notes), `events` (custom calendar events), or `all` (`{ items, transactions, notes, events }`).
 * **Response `200 OK` (when `type=items` or omitted):**
   ```json
   [
@@ -447,7 +447,7 @@ Permanently empties quarantined records currently in the Recycle Bin without wai
 
 * **Query Parameters:**
   * `performedBy` (*string, optional*): Operator identity.
-  * `type` (*string, optional, default: "items"*): `items`, `transactions`, `notes`, or `all`.
+  * `type` (*string, optional, default: "items"*): `items`, `transactions`, `notes`, `events`, or `all`.
 * **Response `200 OK`:**
   ```json
   {
@@ -461,7 +461,7 @@ Restores a quarantined stock item, ledger entry, or item note back to active use
 
 * **URL Parameter:** `itemId` (*string, required*): The ID of the stock item, ledger entry, or note.
 * **Query Parameters:**
-  * `type` (*string, optional*): `item`, `transaction`, or `note`. Inferred from a `txn-` / `note-` id prefix when omitted.
+  * `type` (*string, optional*): `item`, `transaction`, `note`, or `event`. Inferred from a `txn-` / `note-` / `cal-evt-` id prefix when omitted.
 * **Request Body:**
   ```json
   {
@@ -484,7 +484,7 @@ Permanently deletes a specific stock item, ledger entry, or item note immediatel
 * **URL Parameter:** `itemId` (*string, required*)
 * **Query Parameters:**
   * `performedBy` (*string, optional*): Operator identity.
-  * `type` (*string, optional*): `item`, `transaction`, or `note`.
+  * `type` (*string, optional*): `item`, `transaction`, `note`, or `event`.
 * **Response `204 No Content`**
 
 ---
@@ -499,6 +499,7 @@ Queries the module audit ledger with filtering and pagination.
 * **Query Parameters:**
   * `action` (*string, optional*): Filter by action code (e.g. `STOCK_RESTOCK`, `TRANSACTION_UPDATED`, `TRANSACTION_RECYCLED`, `ITEM_NOTE_POSTED`, `CALENDAR_EVENT_COMPLETED`).
   * `entityType` (*string, optional*): Filter by entity (`STOCK_ITEM`, `TRANSACTION`, `ASSET`, `NOTE`, `CALENDAR_EVENT`, `SYSTEM`; historical entries may use `HANDOVER_NOTE`).
+  * `entityId` (*string, optional*): Only entries about one entity (used for an asset's activity ledger).
   * `search` (*string, optional*): Case-insensitive search across entity name/id, details, actor, or action code.
   * `user` (*string, optional*): Actor display name or user id. Matches entries recorded under either form (e.g. `Divyansh Sharma` also matches `usr-divyansh`).
   * `from` (*ISO 8601 date-time, optional*): Only entries at or after this instant.
@@ -726,6 +727,12 @@ Updates or cancels a future maintenance schedule associated with a maintenance r
   * Supported statuses are `COMPLETED`, `SCHEDULED`, and `CANCELLED`.
 * **Response `200 OK`:** Returns the updated maintenance record.
 
+#### `PUT /api/assets/{assetId}/schedule`
+Schedules the asset's next service, or reschedules the active one in place (at most one scheduled service per asset; enforced by migration 004). Body: `{ "nextMaintenanceDate": "YYYY-MM-DD" }`. The service appears on the calendar. Audit: `ASSET_SERVICE_SCHEDULED` / `ASSET_SERVICE_RESCHEDULED`.
+
+#### `DELETE /api/assets/{assetId}/schedule`
+Cancels the scheduled service (`404` if none). Audit: `ASSET_SERVICE_CANCELLED`.
+
 #### `GET /api/maintenance?from=YYYY-MM-DD&to=YYYY-MM-DD`
 Completed maintenance records across all assets (newest first, max 500), with `assetName` and `departmentName`. Used by the calendar to show completed service events.
 
@@ -742,7 +749,12 @@ Lists custom events created from this module, ordered by `targetDate`.
 Creates an event. `title` and `targetDate` (`YYYY-MM-DD`) are required; `recurrence` is one of `NONE`, `DAILY`, `WEEKLY`, `MONTHLY`, `QUARTERLY`. Audit: `CALENDAR_EVENT_CREATED`.
 
 #### `PATCH /api/calendar/{eventId}`
-Marks a custom event completed or reopens it. Body: `{ "status": "COMPLETED" | "SCHEDULED", "performedBy"?: string }`. Audit: `CALENDAR_EVENT_COMPLETED` / `CALENDAR_EVENT_REOPENED`.
+Edits a custom event and/or marks it completed or reopens it. Body (at least one): `{ "title"?, "targetDate"?, "recurrence"?, "status"?: "COMPLETED" | "SCHEDULED", "performedBy"? }`. Audit: `CALENDAR_EVENT_UPDATED`, `CALENDAR_EVENT_COMPLETED` / `CALENDAR_EVENT_REOPENED`.
+
+#### `DELETE /api/calendar/{eventId}`
+Moves a custom event to the 30-Day Recycle Bin (restore via `POST /api/recycle-bin/{eventId}?type=event`). Audit: `CALENDAR_EVENT_RECYCLED`.
+
+Scheduled asset services shown on the calendar are rescheduled or cancelled through `PUT` / `DELETE /api/assets/{assetId}/schedule`.
 
 Other calendar events are completed through their source record, so completion is reflected everywhere and audited:
 * **Asset maintenance:** `POST /api/assets/{assetId}/maintenance` (optionally with a `nextMaintenanceDate` to reschedule).

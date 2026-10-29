@@ -16,6 +16,13 @@ const KIND_LABELS: Record<CalendarEventItem['kind'], string> = {
   custom: 'Event',
 };
 
+/** Where an upcoming event row links to: its asset, its item, or the calendar day. */
+function eventHref(ev: CalendarEventItem): string {
+  if (ev.kind === 'maintenance' && ev.assetId) return `/stock/assets/${ev.assetId}`;
+  if (ev.kind === 'replenishment' && ev.itemId) return `/stock/${ev.itemId}`;
+  return `/calendar?date=${ev.date}`;
+}
+
 function dayHeading(key: string, today: string): string {
   if (key === today) return 'Today';
   if (key === addDays(today, 1)) return 'Tomorrow';
@@ -174,10 +181,11 @@ export default function DashboardPage() {
                   </h3>
                   <ul className="space-y-1.5">
                     {dayEvents.map((ev) => (
-                      <li
-                        key={ev.id}
-                        className="flex items-center justify-between gap-3 p-2.5 rounded-lg border border-gray-100 bg-gray-50/60"
-                      >
+                      <li key={ev.id}>
+                        <Link
+                          href={eventHref(ev)}
+                          className="flex items-center justify-between gap-3 p-2.5 rounded-lg border border-gray-100 bg-gray-50/60 hover:bg-gray-100 hover:border-gray-200 transition-colors"
+                        >
                         <div className="min-w-0">
                           <p className="text-xs font-semibold text-gray-900 truncate">{ev.title}</p>
                           <p className="text-[11px] text-gray-500 truncate">
@@ -185,6 +193,7 @@ export default function DashboardPage() {
                           </p>
                         </div>
                         <StatusBadge status={ev.status} />
+                        </Link>
                       </li>
                     ))}
                   </ul>

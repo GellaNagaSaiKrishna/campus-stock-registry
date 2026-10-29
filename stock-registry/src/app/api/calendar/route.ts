@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { recordAuditLog } from '@/lib/audit';
 import { getActorId } from '@/lib/identity';
 import { userDisplayName } from '@/lib/users';
-import { calendarEvents } from '@/lib/calendar-store';
+import { activeCalendarEvents, calendarEvents } from '@/lib/calendar-store';
 import type { CalendarEventRecord } from '@/lib/calendar-store';
 
 export const dynamic = 'force-dynamic';
@@ -20,13 +20,14 @@ export interface CalendarEventInput {
 
 /**
  * GET /api/calendar
- * Returns custom events created from this module, ordered by target date.
+ * Returns custom events created from this module (excluding the Recycle Bin),
+ * ordered by target date.
  *
  * TODO: Central Calendar API Integration: fetch events tagged
  * X-Origin-Module: stock-registry from the central campus calendar instead.
  */
 export async function GET() {
-  const events = [...calendarEvents()].sort((a, b) => a.targetDate.localeCompare(b.targetDate));
+  const events = [...activeCalendarEvents()].sort((a, b) => a.targetDate.localeCompare(b.targetDate));
   return NextResponse.json(events, { status: 200 });
 }
 

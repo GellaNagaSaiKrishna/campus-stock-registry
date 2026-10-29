@@ -6,6 +6,7 @@ import { useParams, useRouter } from 'next/navigation';
 import StatusBadge from '@/components/ui/StatusBadge';
 import MetricCard from '@/components/ui/MetricCard';
 import NotesButton from '@/components/notes/NotesButton';
+import { PencilIcon, TrashIcon } from '@/components/ui/Icons';
 import NotesDrawer from '@/components/notes/NotesDrawer';
 import { useSession } from '@/lib/session-context';
 import type { ConsumableItem, StockTransaction, TransactionType } from '@/lib/types';
@@ -427,13 +428,11 @@ export default function ItemDetailPage() {
                       <button
                         type="button"
                         onClick={() => openEditTransaction(tx)}
-                        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-semibold text-blue-600 hover:text-blue-800 hover:bg-blue-50 transition-colors mr-1"
+                        className="inline-flex items-center p-1.5 rounded text-gray-500 hover:text-gray-900 hover:bg-gray-100 transition-colors mr-1"
                         title="Edit ledger entry"
+                        aria-label="Edit ledger entry"
                       >
-                        <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-                        </svg>
-                        Edit
+                        <PencilIcon />
                       </button>
                       <button
                         type="button"
@@ -441,13 +440,11 @@ export default function ItemDetailPage() {
                           setDeletingTx(tx);
                           setTxDeleteError(null);
                         }}
-                        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-semibold text-red-600 hover:text-red-800 hover:bg-red-50 transition-colors"
+                        className="inline-flex items-center p-1.5 rounded text-red-600 hover:text-red-800 hover:bg-red-50 transition-colors"
                         title="Move ledger entry to Recycle Bin"
+                        aria-label="Move ledger entry to Recycle Bin"
                       >
-                        <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                        </svg>
-                        Delete
+                        <TrashIcon />
                       </button>
                     </td>
                   </tr>

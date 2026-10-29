@@ -6,12 +6,14 @@ import {
   emptyRecycledEntityNotes,
   getRecycledTransactions,
   emptyRecycledTransactions,
+  getRecycledCalendarEvents,
+  emptyRecycledCalendarEvents,
 } from '@/lib/recycle-bin';
 
 export const dynamic = 'force-dynamic';
 
 /**
- * GET /api/recycle-bin?type=items|notes|transactions|all
+ * GET /api/recycle-bin?type=items|notes|transactions|events|all
  * Defaults to stock items for backward compatibility.
  */
 export async function GET(request: NextRequest) {
@@ -27,13 +29,18 @@ export async function GET(request: NextRequest) {
       return NextResponse.json(await getRecycledTransactions(), { status: 200 });
     }
 
+    if (type === 'events') {
+      return NextResponse.json(getRecycledCalendarEvents(), { status: 200 });
+    }
+
     if (type === 'all') {
       const [items, notes, transactions] = await Promise.all([
         getRecycledItems(),
         getRecycledEntityNotes(),
         getRecycledTransactions(),
       ]);
-      return NextResponse.json({ items, notes, transactions }, { status: 200 });
+      const events = getRecycledCalendarEvents();
+      return NextResponse.json({ items, notes, transactions, events }, { status: 200 });
     }
 
     return NextResponse.json(await getRecycledItems(), { status: 200 });
@@ -44,7 +51,7 @@ export async function GET(request: NextRequest) {
 }
 
 /**
- * DELETE /api/recycle-bin?type=items|notes|transactions|all&performedBy=...
+ * DELETE /api/recycle-bin?type=items|notes|transactions|events|all&performedBy=...
  * Permanently empties the selected section of the Recycle Bin.
  */
 export async function DELETE(request: NextRequest) {
@@ -63,7 +70,13 @@ export async function DELETE(request: NextRequest) {
       return NextResponse.json({ message: 'Recycled ledger entries emptied', count }, { status: 200 });
     }
 
+    if (type === 'events') {
+      const count = await emptyRecycledCalendarEvents(performedBy);
+      return NextResponse.json({ message: 'Recycled calendar events emptied', count }, { status: 200 });
+    }
+
     if (type === 'all') {
+      const eventCount = await emptyRecycledCalendarEvents(performedBy);
       // Ledger entries first: emptying items also removes their (recycled) entries.
       const transactionCount = await emptyRecycledTransactions(performedBy);
       const [itemCount, noteCount] = await Promise.all([
@@ -71,7 +84,7 @@ export async function DELETE(request: NextRequest) {
         emptyRecycledEntityNotes(performedBy),
       ]);
       return NextResponse.json(
-        { message: 'Recycle bin completely emptied', count: itemCount + noteCount + transactionCount },
+        { message: 'Recycle bin completely emptied', count: itemCount + noteCount + transactionCount + eventCount },
         { status: 200 }
       );
     }

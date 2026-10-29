@@ -6,7 +6,7 @@ info:
     Consumables and durable assets are separate resources. In accordance with POC
     review (October 16, 2026), module-level RBAC is removed in favor of unrestricted
     operational access with tamper-evident audit logging and 30-day recycle bin retention.
-  version: 1.2.0
+  version: 1.3.0
   contact:
     name: Stock Registry Team
 
@@ -339,10 +339,10 @@ paths:
       parameters:
         - name: type
           in: query
-          description: Quarantined entity type. 'all' returns { items, notes, transactions }.
+          description: Quarantined entity type. 'all' returns { items, notes, transactions, events }.
           schema:
             type: string
-            enum: [items, transactions, notes, all]
+            enum: [items, transactions, notes, events, all]
             default: items
       responses:
         '200':
@@ -374,7 +374,7 @@ paths:
           in: query
           schema:
             type: string
-            enum: [items, transactions, notes, all]
+            enum: [items, transactions, notes, events, all]
             default: items
       responses:
         '200':
@@ -403,10 +403,10 @@ paths:
       parameters:
         - name: type
           in: query
-          description: Explicit entity type. Inferred from the 'txn-' / 'note-' id prefix when omitted.
+          description: Explicit entity type. Inferred from the 'txn-' / 'note-' / 'cal-evt-' id prefix when omitted.
           schema:
             type: string
-            enum: [item, transaction, note]
+            enum: [item, transaction, note, event]
       requestBody:
         content:
           application/json:
@@ -417,7 +417,7 @@ paths:
                   type: string
                 type:
                   type: string
-                  enum: [item, transaction, note]
+                  enum: [item, transaction, note, event]
       responses:
         '200':
           description: Record restored
@@ -452,7 +452,7 @@ paths:
           in: query
           schema:
             type: string
-            enum: [item, transaction, note]
+            enum: [item, transaction, note, event]
       responses:
         '204':
           description: Record permanently deleted
@@ -475,6 +475,11 @@ paths:
             type: string
         - name: entityType
           in: query
+          schema:
+            type: string
+        - name: entityId
+          in: query
+          description: Only entries about this entity (e.g. one asset's activity ledger)
           schema:
             type: string
         - name: search
@@ -713,16 +718,24 @@ paths:
           type: string
     patch:
       tags: [Calendar]
-      summary: Mark a custom event completed, or reopen it
-      description: Audit actions CALENDAR_EVENT_COMPLETED / CALENDAR_EVENT_REOPENED. Maintenance and restock events are completed through POST /api/assets/{assetId}/maintenance and POST /api/stock/{itemId}/transactions respectively.
+      summary: Edit a custom event and/or mark it completed or reopen it
+      description: |
+        Audit actions CALENDAR_EVENT_UPDATED (field edits) and CALENDAR_EVENT_COMPLETED / CALENDAR_EVENT_REOPENED.
+        Maintenance events are rescheduled or cancelled via /api/assets/{assetId}/schedule and completed via
+        POST /api/assets/{assetId}/maintenance; restock events are completed via POST /api/stock/{itemId}/transactions.
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required: [status]
+              minProperties: 1
               properties:
+                title: { type: string, minLength: 1 }
+                targetDate: { type: string, format: date }
+                recurrence:
+                  type: string
+                  enum: [NONE, DAILY, WEEKLY, MONTHLY, QUARTERLY]
                 status:
                   type: string
                   enum: [COMPLETED, SCHEDULED]
@@ -738,6 +751,66 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Calendar]
+      summary: Move a custom event to the 30-day Recycle Bin (audit action CALENDAR_EVENT_RECYCLED)
+      parameters:
+        - name: performedBy
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: Event moved to Recycle Bin
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/assets/{assetId}/schedule:
+    parameters:
+      - $ref: '#/components/parameters/AssetId'
+    put:
+      tags: [Maintenance]
+      summary: Schedule the asset's next service, or reschedule the active one
+      description: At most one service is scheduled per asset. Shown on the calendar. Audit actions ASSET_SERVICE_SCHEDULED / ASSET_SERVICE_RESCHEDULED.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nextMaintenanceDate]
+              properties:
+                nextMaintenanceDate: { type: string, format: date }
+                performedBy: { type: string }
+      responses:
+        '200':
+          description: Schedule saved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  assetId: { type: string }
+                  nextMaintenanceDate: { type: string, format: date }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/DatabaseError'
+    delete:
+      tags: [Maintenance]
+      summary: Cancel the asset's scheduled service (audit action ASSET_SERVICE_CANCELLED)
+      parameters:
+        - name: performedBy
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: Scheduled service cancelled
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/DatabaseError'
 
   /api/maintenance:
     get:

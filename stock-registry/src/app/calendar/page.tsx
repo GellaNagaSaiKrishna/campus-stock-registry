@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import StatusBadge from '@/components/ui/StatusBadge';
+import { PencilIcon, TrashIcon } from '@/components/ui/Icons';
 import { useSession } from '@/lib/session-context';
 import {
   fetchCalendarEvents,
@@ -80,6 +81,13 @@ export default function CalendarPage() {
   const [completeError, setCompleteError] = useState<string | null>(null);
   const [reopeningId, setReopeningId] = useState<string | null>(null);
 
+  // Edit / delete
+  const [editing, setEditing] = useState<CalendarEventItem | null>(null);
+  const [editForm, setEditForm] = useState({ title: '', date: '', recurrence: 'NONE' });
+  const [deleting, setDeleting] = useState<CalendarEventItem | null>(null);
+  const [changeSubmitting, setChangeSubmitting] = useState(false);
+  const [changeError, setChangeError] = useState<string | null>(null);
+
   const loadCalendarData = useCallback(async () => {
     try {
       setEvents(await fetchCalendarEvents());
@@ -93,6 +101,16 @@ export default function CalendarPage() {
   useEffect(() => {
     loadCalendarData();
   }, [loadCalendarData]);
+
+  useEffect(() => {
+    const date = new URLSearchParams(window.location.search).get('date');
+    if (date && /^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      const [y, m] = date.split('-').map(Number);
+      setViewYear(y);
+      setViewMonth(m - 1);
+      setSelectedDay(date);
+    }
+  }, []);
 
   useEffect(() => {
     if (toastMessage) {
@@ -265,6 +283,86 @@ export default function CalendarPage() {
     }
   };
 
+  /** Custom events can always be edited; asset services only while still scheduled. */
+  const isEditable = (ev: CalendarEventItem) =>
+    ev.kind === 'custom' || (ev.kind === 'maintenance' && ev.status !== 'completed');
+
+  const openEdit = (ev: CalendarEventItem) => {
+    setEditing(ev);
+    // An overdue service can only be moved forward, so start the picker at today
+    const date = ev.kind === 'maintenance' && ev.date < today ? today : ev.date;
+    setEditForm({ title: ev.title, date, recurrence: ev.recurrence || 'NONE' });
+    setChangeError(null);
+  };
+
+  const openDelete = (ev: CalendarEventItem) => {
+    setDeleting(ev);
+    setChangeError(null);
+  };
+
+  const handleSaveEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editing) return;
+    setChangeSubmitting(true);
+    setChangeError(null);
+    try {
+      const res =
+        editing.kind === 'maintenance'
+          ? await fetch(`/api/assets/${editing.assetId}/schedule`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ nextMaintenanceDate: editForm.date, performedBy: user.name }),
+            })
+          : await fetch(`/api/calendar/${editing.customEventId}`, {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                title: editForm.title.trim(),
+                targetDate: editForm.date,
+                recurrence: editForm.recurrence,
+                performedBy: user.name,
+              }),
+            });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Failed to update event');
+      setToastMessage(
+        editing.kind === 'maintenance' ? `Service rescheduled to ${formatDay(editForm.date)}.` : 'Event updated.'
+      );
+      setEditing(null);
+      await loadCalendarData();
+    } catch (err) {
+      setChangeError(err instanceof Error ? err.message : 'Failed to update event');
+    } finally {
+      setChangeSubmitting(false);
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deleting) return;
+    setChangeSubmitting(true);
+    setChangeError(null);
+    try {
+      const performed = encodeURIComponent(user.name);
+      const res =
+        deleting.kind === 'maintenance'
+          ? await fetch(`/api/assets/${deleting.assetId}/schedule?performedBy=${performed}`, { method: 'DELETE' })
+          : await fetch(`/api/calendar/${deleting.customEventId}?performedBy=${performed}`, { method: 'DELETE' });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Failed to delete event');
+      setToastMessage(
+        deleting.kind === 'maintenance'
+          ? 'Scheduled service cancelled.'
+          : `"${deleting.title}" moved to the Recycle Bin.`
+      );
+      setDeleting(null);
+      await loadCalendarData();
+    } catch (err) {
+      setChangeError(err instanceof Error ? err.message : 'Failed to delete event');
+    } finally {
+      setChangeSubmitting(false);
+    }
+  };
+
   const renderEventCard = (ev: CalendarEventItem) => (
     <div
       key={ev.id}
@@ -295,6 +393,33 @@ export default function CalendarPage() {
           <Link href={`/stock/${ev.itemId}`} className="text-[11px] font-semibold text-blue-600 hover:underline">
             View item
           </Link>
+        )}
+        {ev.kind === 'maintenance' && ev.assetId && (
+          <Link href={`/stock/assets/${ev.assetId}`} className="text-[11px] font-semibold text-blue-600 hover:underline">
+            View asset
+          </Link>
+        )}
+        {isEditable(ev) && (
+          <>
+            <button
+              type="button"
+              onClick={() => openEdit(ev)}
+              className="p-1 rounded text-gray-500 hover:text-gray-900 hover:bg-gray-100 transition-colors"
+              title={ev.kind === 'maintenance' ? 'Reschedule service' : 'Edit event'}
+              aria-label={ev.kind === 'maintenance' ? 'Reschedule service' : 'Edit event'}
+            >
+              <PencilIcon />
+            </button>
+            <button
+              type="button"
+              onClick={() => openDelete(ev)}
+              className="p-1 rounded text-red-600 hover:text-red-800 hover:bg-red-50 transition-colors"
+              title={ev.kind === 'maintenance' ? 'Cancel scheduled service' : 'Delete event'}
+              aria-label={ev.kind === 'maintenance' ? 'Cancel scheduled service' : 'Delete event'}
+            >
+              <TrashIcon />
+            </button>
+          </>
         )}
         {ev.status !== 'completed' ? (
           <button
@@ -783,6 +908,145 @@ export default function CalendarPage() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+      {/* Modal: Edit Event / Reschedule Service */}
+      {editing && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="w-full max-w-md rounded-xl shadow-2xl border bg-white p-6 space-y-4">
+            <div className="flex items-center justify-between border-b pb-3">
+              <div>
+                <h3 className="text-base font-bold text-gray-900">
+                  {editing.kind === 'maintenance' ? 'Reschedule Service' : 'Edit Event'}
+                </h3>
+                <p className="text-xs text-gray-500">{editing.title}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditing(null)}
+                className="p-1 rounded text-gray-400 hover:text-gray-600 hover:bg-gray-100"
+                aria-label="Close"
+              >
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveEdit} className="space-y-4 text-xs">
+              {changeError && (
+                <div className="p-3 rounded-md bg-red-50 text-red-700 border border-red-200">{changeError}</div>
+              )}
+
+              {editing.kind === 'custom' && (
+                <div>
+                  <label className="block font-semibold text-gray-700 mb-1">Event Title</label>
+                  <input
+                    type="text"
+                    required
+                    value={editForm.title}
+                    onChange={(e) => setEditForm({ ...editForm, title: e.target.value })}
+                    className="w-full px-3 py-2 rounded-md border border-gray-300 focus:ring-2 focus:ring-blue-500 text-sm"
+                  />
+                </div>
+              )}
+
+              <div className={editing.kind === 'custom' ? 'grid grid-cols-2 gap-3' : ''}>
+                <div>
+                  <label className="block font-semibold text-gray-700 mb-1">
+                    {editing.kind === 'maintenance' ? 'Service Date' : 'Target Date'}
+                  </label>
+                  <input
+                    type="date"
+                    required
+                    min={editing.kind === 'maintenance' ? today : undefined}
+                    value={editForm.date}
+                    onChange={(e) => setEditForm({ ...editForm, date: e.target.value })}
+                    className="w-full px-3 py-2 rounded-md border border-gray-300 focus:ring-2 focus:ring-blue-500 text-sm"
+                  />
+                </div>
+                {editing.kind === 'custom' && (
+                  <div>
+                    <label className="block font-semibold text-gray-700 mb-1">Recurrence Rule</label>
+                    <select
+                      value={editForm.recurrence}
+                      onChange={(e) => setEditForm({ ...editForm, recurrence: e.target.value })}
+                      className="w-full px-3 py-2 rounded-md border border-gray-300 bg-white focus:ring-2 focus:ring-blue-500 text-sm"
+                    >
+                      <option value="NONE">None (One-time)</option>
+                      <option value="WEEKLY">Weekly</option>
+                      <option value="MONTHLY">Monthly</option>
+                      <option value="QUARTERLY">Quarterly</option>
+                    </select>
+                  </div>
+                )}
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-3 border-t">
+                <button
+                  type="button"
+                  onClick={() => setEditing(null)}
+                  className="px-4 py-2 rounded-md border border-gray-300 text-gray-700 hover:bg-gray-50 font-medium"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={changeSubmitting}
+                  className="px-4 py-2 rounded-md bg-blue-600 text-white font-semibold hover:bg-blue-700 disabled:opacity-50"
+                >
+                  {changeSubmitting ? 'Saving…' : editing.kind === 'maintenance' ? 'Reschedule' : 'Save Changes'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal: Delete Event / Cancel Service */}
+      {deleting && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="w-full max-w-md rounded-xl shadow-2xl border bg-white p-6 space-y-4">
+            <h3 className="text-base font-bold text-gray-900">
+              {deleting.kind === 'maintenance' ? 'Cancel Scheduled Service?' : 'Delete Event?'}
+            </h3>
+            <p className="text-xs text-gray-600 leading-relaxed">
+              <span className="font-semibold text-gray-900">{deleting.title}</span> · due {formatDay(deleting.date)}
+            </p>
+            <div className="p-3 rounded-lg bg-amber-50 text-amber-900 border border-amber-200 text-xs leading-relaxed">
+              {deleting.kind === 'maintenance'
+                ? "The service is removed from the calendar and the asset's schedule. You can schedule a new one from the asset page."
+                : 'The event is held in the Recycle Bin for 30 days and can be restored at any time.'}
+            </div>
+            {changeError && (
+              <div className="p-3 rounded-md bg-red-50 text-red-700 border border-red-200 text-xs">{changeError}</div>
+            )}
+            <div className="flex justify-end gap-2 pt-3 border-t">
+              <button
+                type="button"
+                onClick={() => setDeleting(null)}
+                className="px-4 py-2 border rounded-md text-xs font-semibold text-gray-700 hover:bg-gray-50"
+              >
+                {deleting.kind === 'maintenance' ? 'Keep Scheduled' : 'Cancel'}
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmDelete}
+                disabled={changeSubmitting}
+                className="px-4 py-2 bg-red-600 text-white rounded-md text-xs font-semibold hover:bg-red-700 disabled:opacity-50"
+              >
+                {changeSubmitting ? 'Working…' : deleting.kind === 'maintenance' ? 'Cancel Service' : 'Move to Recycle Bin'}
+              </button>
+            </div>
           </div>
         </div>
       )}

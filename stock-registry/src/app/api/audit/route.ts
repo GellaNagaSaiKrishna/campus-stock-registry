@@ -24,6 +24,7 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const action = searchParams.get('action') || undefined;
     const entityType = searchParams.get('entityType') || undefined;
+    const entityId = searchParams.get('entityId') || undefined;
     const search = searchParams.get('search')?.trim() || undefined;
     const user = searchParams.get('user')?.trim() || undefined;
     const limit = searchParams.get('limit') ? parseInt(searchParams.get('limit')!, 10) : 100;
@@ -40,6 +41,7 @@ export async function GET(request: NextRequest) {
     const logs = await getAuditLogs({
       action,
       entityType,
+      entityId,
       search,
       performedBy: user ? actorAliases(user) : undefined,
       from,

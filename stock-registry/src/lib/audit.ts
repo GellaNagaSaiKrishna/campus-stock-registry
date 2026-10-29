@@ -129,6 +129,8 @@ export async function recordAuditLog(params: RecordAuditParams): Promise<AuditLo
 export interface AuditLogQuery {
   action?: string;
   entityType?: string;
+  /** Only entries about this entity (e.g. one asset) */
+  entityId?: string;
   search?: string;
   /** Only entries performed by one of these actor strings (names and/or user ids) */
   performedBy?: string[];
@@ -144,6 +146,7 @@ function hasNarrowingFilters(options?: AuditLogQuery): boolean {
     options &&
       ((options.action && options.action !== 'all') ||
         (options.entityType && options.entityType !== 'all') ||
+        options.entityId ||
         options.search ||
         options.performedBy?.length ||
         options.from ||
@@ -172,6 +175,11 @@ export async function getAuditLogs(options?: AuditLogQuery): Promise<AuditLogEnt
     if (options?.entityType && options.entityType !== 'all') {
       sql += ' AND entity_type = ?';
       params.push(options.entityType);
+    }
+
+    if (options?.entityId) {
+      sql += ' AND entity_id = ?';
+      params.push(options.entityId);
     }
 
     if (options?.search) {
@@ -225,6 +233,9 @@ export async function getAuditLogs(options?: AuditLogQuery): Promise<AuditLogEnt
   }
   if (options?.entityType && options.entityType !== 'all') {
     logs = logs.filter((l) => l.entityType === options.entityType);
+  }
+  if (options?.entityId) {
+    logs = logs.filter((l) => l.entityId === options.entityId);
   }
   if (options?.search) {
     const q = options.search.toLowerCase();

@@ -239,6 +239,14 @@ export {
   emptyRecycledEntityNotes,
 } from './entity-notes';
 
+// Re-export Calendar Event Recycle Bin operations
+export {
+  getRecycledCalendarEvents,
+  restoreCalendarEvent,
+  permanentlyDeleteCalendarEvent,
+  emptyRecycledCalendarEvents,
+} from './calendar-bin';
+
 // Re-export Ledger Entry Recycle Bin operations
 export {
   getRecycledTransactions,
