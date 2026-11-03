@@ -3,7 +3,7 @@
  *
  * Date helpers are tested at month/year/leap-year boundaries. The event feed is
  * tested in isolation by replacing global fetch with a stub (a test double for
- * the four API endpoints it aggregates).
+ * the five API endpoints it aggregates).
  */
 import { describe, it, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
@@ -47,16 +47,60 @@ describe('fetchCalendarEvents — aggregates module data into calendar items', (
     const calls: string[] = [];
     globalThis.fetch = (async (url: string) => {
       calls.push(url);
-      if (failing.includes(url)) return new Response('boom', { status: 500 });
-      return new Response(JSON.stringify(routes[url] ?? []), { status: 200 });
+      const path = url.split('?')[0];
+      if (failing.includes(path)) return new Response('boom', { status: 500 });
+      return new Response(JSON.stringify(routes[path] ?? []), { status: 200 });
     }) as typeof fetch;
     return calls;
   }
 
-  it('queries the four source endpoints', async () => {
+  it('queries the five source endpoints', async () => {
     const calls = stubApi({});
     await fetchCalendarEvents();
-    assert.deepEqual(calls.sort(), ['/api/alerts', '/api/assets', '/api/calendar', '/api/maintenance']);
+    assert.deepEqual(calls.map((c) => c.split('?')[0]).sort(), [
+      '/api/alerts',
+      '/api/assets',
+      '/api/calendar',
+      '/api/calendar/campus',
+      '/api/maintenance',
+    ]);
+  });
+
+  it('asks for campus events in a window around today', async () => {
+    const calls = stubApi({});
+    await fetchCalendarEvents();
+    const campus = new URL(calls.find((c) => c.startsWith('/api/calendar/campus'))!, 'http://x');
+    const today = todayKey();
+    assert.ok(campus.searchParams.get('from')! < today);
+    assert.ok(campus.searchParams.get('to')! > today);
+  });
+
+  it('maps SuperApp campus events as read-only "campus" items', async () => {
+    const today = todayKey();
+    stubApi({
+      '/api/calendar/campus': {
+        configured: true,
+        events: [
+          { centralId: 'c1', title: 'Convocation', date: addDays(today, 3), startTime: '09:00', endTime: '12:00', allDay: false, location: 'Auditorium', description: null, sourceModule: 'events' },
+          { centralId: 'c2', title: 'Holiday', date: addDays(today, -3), startTime: null, endTime: null, allDay: true, location: null, description: null, sourceModule: null },
+        ],
+      },
+    });
+    const byId = Object.fromEntries((await fetchCalendarEvents()).map((e) => [e.id, e]));
+    assert.equal(byId['campus-c1'].kind, 'campus');
+    assert.equal(byId['campus-c1'].status, 'pending');
+    assert.equal(byId['campus-c1'].department, 'Campus · events');
+    assert.equal(byId['campus-c1'].startTime, '09:00');
+    assert.equal(byId['campus-c1'].location, 'Auditorium');
+    assert.equal(byId['campus-c2'].status, 'completed', 'past campus events read as done');
+    assert.equal(byId['campus-c2'].department, 'Campus');
+  });
+
+  it('an unconfigured or failing campus feed adds nothing', async () => {
+    stubApi({ '/api/calendar/campus': { configured: false, events: [] } });
+    assert.deepEqual(await fetchCalendarEvents(), []);
+    stubApi({}, ['/api/calendar/campus']);
+    assert.deepEqual(await fetchCalendarEvents(), []);
   });
 
   it('maps scheduled service, completed service, restock reminders and custom events', async () => {

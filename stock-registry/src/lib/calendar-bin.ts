@@ -1,12 +1,15 @@
 import { recordAuditLog } from './audit';
 import { calendarEvents } from './calendar-store';
 import type { CalendarEventRecord } from './calendar-store';
+import { publishCalendarEvent, withdrawCalendarEvent } from './calendar-sync';
 
 /**
  * Recycle Bin operations for custom calendar events.
  *
- * TODO: Central Calendar API Integration — like the event store itself, this is
- * interim and in-process; deletions should be forwarded to the central calendar.
+ * SuperApp Global Calendar sync: recycling cancels the central copy (SuperApp
+ * soft delete) and restoring publishes a fresh one, since cancelled SuperApp
+ * events cannot be reactivated. These calls throw CentralCalendarError on
+ * failure, before any local change is made.
  */
 
 const RETENTION_DAYS = 30;
@@ -31,6 +34,10 @@ function purgeExpired() {
 export async function recycleCalendarEvent(eventId: string, performedBy: string): Promise<boolean> {
   const event = calendarEvents().find((e) => e.id === eventId && !e.deletedAt);
   if (!event) return false;
+  if (event.centralEventId) {
+    await withdrawCalendarEvent(event);
+    event.centralEventId = null;
+  }
   event.deletedAt = new Date().toISOString();
 
   await recordAuditLog({
@@ -55,6 +62,9 @@ export function getRecycledCalendarEvents(): RecycledCalendarEvent[] {
 export async function restoreCalendarEvent(eventId: string, performedBy: string): Promise<boolean> {
   const event = calendarEvents().find((e) => e.id === eventId && e.deletedAt);
   if (!event) return false;
+  if (!event.centralEventId) {
+    event.centralEventId = await publishCalendarEvent(event);
+  }
   event.deletedAt = null;
 
   await recordAuditLog({

@@ -4,6 +4,8 @@ import { getActorId } from '@/lib/identity';
 import { userDisplayName } from '@/lib/users';
 import { activeCalendarEvents, calendarEvents } from '@/lib/calendar-store';
 import type { CalendarEventRecord } from '@/lib/calendar-store';
+import { publishCalendarEvent } from '@/lib/calendar-sync';
+import { centralFailure } from '@/lib/central-errors';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,8 +25,8 @@ export interface CalendarEventInput {
  * Returns custom events created from this module (excluding the Recycle Bin),
  * ordered by target date.
  *
- * TODO: Central Calendar API Integration: fetch events tagged
- * X-Origin-Module: stock-registry from the central campus calendar instead.
+ * Events from other modules on the SuperApp Global Calendar are served by
+ * GET /api/calendar/campus.
  */
 export async function GET() {
   const events = [...activeCalendarEvents()].sort((a, b) => a.targetDate.localeCompare(b.targetDate));
@@ -35,6 +37,8 @@ export async function GET() {
  * POST /api/calendar
  * Reads body: { title, targetDate, recurrence, moduleId, assignedTo }
  * Validates title and targetDate are present (return 400 if missing).
+ * Publishes the event to the SuperApp Global Calendar when configured
+ * (502/504 if SuperApp rejects it or is unreachable).
  * Returns 201 with the created event.
  */
 export async function POST(request: NextRequest) {
@@ -72,49 +76,34 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  // TODO: Central Calendar API Integration:
-  // 1. Prepare outbound REST payload for Central Campus Calendar service:
-  //    const centralCalendarUrl = process.env.CENTRAL_CALENDAR_API_URL;
-  //    const apiKey = process.env.CENTRAL_CALENDAR_API_KEY;
-  //
-  // 2. Dispatch outbound POST request to Central Calendar:
-  //    const response = await fetch(`${centralCalendarUrl}/events`, {
-  //      method: 'POST',
-  //      headers: {
-  //        'Content-Type': 'application/json',
-  //        'Authorization': `Bearer ${apiKey}`,
-  //        'X-Origin-Module': 'stock-registry',
-  //      },
-  //      body: JSON.stringify({
-  //        title: title.trim(),
-  //        date: targetDate,
-  //        recurrenceRule: recurrence || 'NONE',
-  //        category: 'MAINTENANCE_REORDER',
-  //        metadata: {
-  //          moduleId,
-  //          assignedTo,
-  //          source: 'stock-registry-alert',
-  //        },
-  //      }),
-  //    });
-  //    const { eventId: centralEventId } = await response.json();
-  //
-  // 3. Real DB Integration (MySQL 8.0 + InnoDB):
-  //    Persist local task schedule record in MySQL:
-  //    INSERT INTO calendar_tasks
-  //      (id, title, target_date, recurrence, module_id, assigned_to, central_event_id, status, created_at)
-  //    VALUES (UUID(), ?, ?, ?, ?, ?, ?, 'SCHEDULED', NOW());
-
   const performedBy = body.performedBy || userDisplayName(getActorId(request));
+  const id = `cal-evt-${Date.now()}`;
+  const normalisedRecurrence = recurrence || 'NONE';
+
+  // Publish to the SuperApp Global Calendar first; if that fails, nothing is
+  // created locally so the two never drift apart.
+  let centralEventId: string | null;
+  try {
+    centralEventId = await publishCalendarEvent({
+      id,
+      title: title.trim(),
+      targetDate: targetDate.trim(),
+      recurrence: normalisedRecurrence,
+      status: 'SCHEDULED',
+    });
+  } catch (err) {
+    return centralFailure(err);
+  }
+
   const event: CalendarEventRecord = {
-    id: `cal-evt-${Date.now()}`,
+    id,
     title: title.trim(),
     targetDate: targetDate.trim(),
-    recurrence: recurrence || 'NONE',
+    recurrence: normalisedRecurrence,
     moduleId: moduleId || null,
     assignedTo: assignedTo || null,
     status: 'SCHEDULED',
-    centralEventId: `central-${Date.now()}`,
+    centralEventId,
     createdBy: performedBy,
     createdAt: new Date().toISOString(),
     completedAt: null,

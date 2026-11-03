@@ -2,15 +2,16 @@
  * Calendar event feed shared by the Campus Calendar page and the Dashboard.
  *
  * Events are derived from module data (asset maintenance schedules, completed
- * maintenance records, low-stock alerts) plus custom events created from this
- * module. When the central campus calendar (built by a separate team) is
- * available, this is the single place to switch the feed over.
+ * maintenance records, low-stock alerts), custom events created from this
+ * module (mirrored to the SuperApp Global Calendar), and read-only campus
+ * events other modules published to the SuperApp Global Calendar.
  */
 
 import type { Asset, StockAlert } from './types';
 import type { CalendarEventRecord } from './calendar-store';
+import type { CampusCalendarResponse } from '../app/api/calendar/campus/route';
 
-export type CalendarEventKind = 'maintenance' | 'replenishment' | 'custom';
+export type CalendarEventKind = 'maintenance' | 'replenishment' | 'custom' | 'campus';
 export type CalendarEventStatus = 'pending' | 'overdue' | 'completed';
 
 export interface CalendarEventItem {
@@ -29,6 +30,11 @@ export interface CalendarEventItem {
   reorderQty?: number;
   recurrence?: string;
   completedBy?: string | null;
+  /** Campus (SuperApp) events only */
+  centralId?: string;
+  startTime?: string | null;
+  endTime?: string | null;
+  location?: string | null;
 }
 
 interface MaintenanceRecordRow {
@@ -82,13 +88,22 @@ async function getJson<T>(url: string): Promise<T | null> {
   }
 }
 
+/** Window of SuperApp campus events loaded around today. */
+const CAMPUS_DAYS_BEFORE = 90;
+const CAMPUS_DAYS_AFTER = 365;
+
 export async function fetchCalendarEvents(): Promise<CalendarEventItem[]> {
   const today = todayKey();
-  const [assets, alerts, maintenance, custom] = await Promise.all([
+  const campusUrl = `/api/calendar/campus?from=${addDays(today, -CAMPUS_DAYS_BEFORE)}&to=${addDays(
+    today,
+    CAMPUS_DAYS_AFTER
+  )}`;
+  const [assets, alerts, maintenance, custom, campus] = await Promise.all([
     getJson<Asset[]>('/api/assets'),
     getJson<StockAlert[]>('/api/alerts'),
     getJson<MaintenanceRecordRow[]>('/api/maintenance'),
     getJson<CalendarEventRecord[]>('/api/calendar'),
+    getJson<CampusCalendarResponse>(campusUrl),
   ]);
 
   const items: CalendarEventItem[] = [];
@@ -152,6 +167,24 @@ export async function fetchCalendarEvents(): Promise<CalendarEventItem[]> {
       customEventId: e.id,
       recurrence: e.recurrence,
       completedBy: e.completedBy ?? null,
+    });
+  });
+
+  // Read-only events from other modules on the SuperApp Global Calendar.
+  // Past ones are shown as completed since they have already happened.
+  const campusEvents = campus && Array.isArray(campus.events) ? campus.events : [];
+  campusEvents.forEach((e) => {
+    items.push({
+      id: `campus-${e.centralId}`,
+      title: e.title,
+      date: e.date,
+      kind: 'campus',
+      department: e.sourceModule ? `Campus · ${e.sourceModule}` : 'Campus',
+      status: e.date < today ? 'completed' : 'pending',
+      centralId: e.centralId,
+      startTime: e.startTime,
+      endTime: e.endTime,
+      location: e.location,
     });
   });
 
