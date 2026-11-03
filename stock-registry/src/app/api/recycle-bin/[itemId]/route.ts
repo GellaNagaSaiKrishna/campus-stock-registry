@@ -9,6 +9,8 @@ import {
   restoreCalendarEvent,
   permanentlyDeleteCalendarEvent,
 } from '@/lib/recycle-bin';
+import { CentralCalendarError } from '@/lib/superapp-calendar';
+import { centralFailure } from '@/lib/central-errors';
 
 interface RouteContext {
   params: { itemId: string };
@@ -43,7 +45,13 @@ export async function POST(request: NextRequest, { params }: RouteContext) {
     }
 
     if (type === 'event') {
-      const restored = await restoreCalendarEvent(itemId, performedBy);
+      let restored: boolean;
+      try {
+        restored = await restoreCalendarEvent(itemId, performedBy);
+      } catch (err) {
+        if (err instanceof CentralCalendarError) return centralFailure(err);
+        throw err;
+      }
       if (!restored) {
         return NextResponse.json({ error: 'Calendar event is not in the Recycle Bin' }, { status: 404 });
       }

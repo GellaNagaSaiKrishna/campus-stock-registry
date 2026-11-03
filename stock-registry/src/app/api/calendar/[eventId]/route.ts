@@ -3,7 +3,10 @@ import { recordAuditLog } from '@/lib/audit';
 import { getActorId } from '@/lib/identity';
 import { userDisplayName } from '@/lib/users';
 import { activeCalendarEvents } from '@/lib/calendar-store';
+import type { CalendarEventRecord } from '@/lib/calendar-store';
 import { recycleCalendarEvent } from '@/lib/calendar-bin';
+import { syncCalendarEventUpdate } from '@/lib/calendar-sync';
+import { centralFailure } from '@/lib/central-errors';
 
 interface RouteContext {
   params: { eventId: string };
@@ -16,8 +19,8 @@ const RECURRENCES = ['NONE', 'DAILY', 'WEEKLY', 'MONTHLY', 'QUARTERLY'];
  * Body (at least one): { title?, targetDate?, recurrence?, status?: 'COMPLETED' | 'SCHEDULED', performedBy? }
  * Edits a custom calendar event and/or marks it completed or reopens it.
  *
- * TODO: Central Calendar API Integration: forward the change to
- * PATCH ${CENTRAL_CALENDAR_API_URL}/events/{centralEventId}.
+ * Changes are forwarded to the SuperApp Global Calendar first (when configured);
+ * if SuperApp rejects them the local event is left unchanged.
  */
 export async function PATCH(request: NextRequest, { params }: RouteContext) {
   let body: Record<string, unknown>;
@@ -54,6 +57,19 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
   }
 
   const performedBy = (body.performedBy as string) || userDisplayName(getActorId(request));
+
+  // Mirror to the SuperApp Global Calendar before touching local state
+  try {
+    event.centralEventId = await syncCalendarEventUpdate(event, {
+      id: event.id,
+      title: typeof title === 'string' ? title.trim() : event.title,
+      targetDate: typeof targetDate === 'string' ? targetDate : event.targetDate,
+      recurrence: typeof recurrence === 'string' ? recurrence : event.recurrence,
+      status: (status as CalendarEventRecord['status'] | undefined) ?? event.status,
+    });
+  } catch (err) {
+    return centralFailure(err);
+  }
 
   // Field edits
   const changes: string[] = [];
@@ -104,13 +120,19 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
 
 /**
  * DELETE /api/calendar/[eventId]?performedBy=...
- * Moves a custom calendar event to the 30-day Recycle Bin.
+ * Moves a custom calendar event to the 30-day Recycle Bin and cancels its
+ * SuperApp Global Calendar copy.
  */
 export async function DELETE(request: NextRequest, { params }: RouteContext) {
   const { searchParams } = new URL(request.url);
   const performedBy = searchParams.get('performedBy') || userDisplayName(getActorId(request));
 
-  const recycled = await recycleCalendarEvent(params.eventId, performedBy);
+  let recycled: boolean;
+  try {
+    recycled = await recycleCalendarEvent(params.eventId, performedBy);
+  } catch (err) {
+    return centralFailure(err);
+  }
   if (!recycled) {
     return NextResponse.json({ error: 'Calendar event not found' }, { status: 404 });
   }

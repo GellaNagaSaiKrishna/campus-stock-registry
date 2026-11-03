@@ -1,11 +1,10 @@
 /**
  * Local store for custom calendar events created from the Stock Registry.
  *
- * TODO: Central Calendar API Integration — the campus-wide calendar service is
- * being built by a separate team. Once it is available, replace this
- * in-process store with calls to CENTRAL_CALENDAR_API_URL (see
- * src/app/api/calendar/route.ts) and/or a calendar_tasks table. Until then,
- * events live for the lifetime of the server process.
+ * Each event is mirrored to the SuperApp Global Calendar (see calendar-sync.ts)
+ * when SUPERAPP_* credentials are configured; centralEventId links the two.
+ * This store keeps module-only data (recurrence, completion, recycle bin) and
+ * lives for the lifetime of the server process.
  */
 
 export type CalendarEventStatus = 'SCHEDULED' | 'COMPLETED';
@@ -18,7 +17,8 @@ export interface CalendarEventRecord {
   moduleId: string | null;
   assignedTo: string | null;
   status: CalendarEventStatus;
-  centralEventId?: string;
+  /** SuperApp Global Calendar event id; null when not (or no longer) published */
+  centralEventId?: string | null;
   createdBy: string;
   createdAt: string;
   completedAt?: string | null;

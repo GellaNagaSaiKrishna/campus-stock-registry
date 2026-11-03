@@ -22,7 +22,20 @@ const KIND_LABELS: Record<CalendarEventItem['kind'], string> = {
   maintenance: 'Asset maintenance',
   replenishment: 'Stock replenishment',
   custom: 'Custom event',
+  campus: 'Campus calendar',
 };
+
+const CAMPUS_CHIP_CLASS = 'bg-sky-100 text-sky-900';
+
+function chipClass(ev: CalendarEventItem): string {
+  return ev.kind === 'campus' ? CAMPUS_CHIP_CLASS : CHIP_CLASSES[ev.status];
+}
+
+/** "09:00–10:30" for timed campus events, "All day" otherwise. */
+function campusTimeLabel(ev: CalendarEventItem): string {
+  if (!ev.startTime) return 'All day';
+  return ev.endTime ? `${ev.startTime}–${ev.endTime}` : ev.startTime;
+}
 
 const CHIP_CLASSES: Record<CalendarEventItem['status'], string> = {
   pending: 'bg-purple-100/80 text-purple-900',
@@ -378,16 +391,25 @@ export default function CalendarPage() {
         >
           {ev.title}
         </h3>
-        <StatusBadge status={ev.status} />
+        {ev.kind === 'campus' ? (
+          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-50 text-sky-700 whitespace-nowrap">Campus</span>
+        ) : (
+          <StatusBadge status={ev.status} />
+        )}
       </div>
       <div className="mt-2 flex items-center justify-between text-[11px] text-gray-500">
         <span>
           {KIND_LABELS[ev.kind]} · {ev.department}
         </span>
         <span className="font-medium text-gray-700 whitespace-nowrap">
-          {ev.status === 'completed' && ev.kind === 'maintenance' ? 'Done' : 'Due'}: {formatDay(ev.date)}
+          {ev.kind === 'campus'
+            ? `${formatDay(ev.date)} · ${campusTimeLabel(ev)}`
+            : `${ev.status === 'completed' && ev.kind === 'maintenance' ? 'Done' : 'Due'}: ${formatDay(ev.date)}`}
         </span>
       </div>
+      {ev.kind === 'campus' && ev.location && (
+        <p className="mt-1 text-[11px] text-gray-500 truncate">Location: {ev.location}</p>
+      )}
       <div className="mt-2 flex items-center justify-end gap-2">
         {ev.kind === 'replenishment' && ev.itemId && (
           <Link href={`/stock/${ev.itemId}`} className="text-[11px] font-semibold text-blue-600 hover:underline">
@@ -421,7 +443,7 @@ export default function CalendarPage() {
             </button>
           </>
         )}
-        {ev.status !== 'completed' ? (
+        {ev.kind === 'campus' ? null : ev.status !== 'completed' ? (
           <button
             type="button"
             onClick={() => openCompleteModal(ev)}
@@ -470,7 +492,7 @@ export default function CalendarPage() {
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Centralized Campus Calendar</h1>
           <p className="text-sm text-gray-500 mt-1">
-            Scheduled equipment maintenance, periodic audits, and stock replenishment dates
+            Scheduled equipment maintenance, periodic audits, stock replenishment dates, and campus events from the SuperApp calendar
           </p>
         </div>
         <button
@@ -592,7 +614,7 @@ export default function CalendarPage() {
                   {dayEvents.slice(0, 2).map((ev) => (
                     <span
                       key={ev.id}
-                      className={`block truncate text-[9px] font-semibold px-1 py-0.5 rounded leading-none ${CHIP_CLASSES[ev.status]}`}
+                      className={`block truncate text-[9px] font-semibold px-1 py-0.5 rounded leading-none ${chipClass(ev)}`}
                     >
                       {ev.title}
                     </span>

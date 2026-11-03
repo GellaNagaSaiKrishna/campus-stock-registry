@@ -14,6 +14,7 @@ const KIND_LABELS: Record<CalendarEventItem['kind'], string> = {
   maintenance: 'Maintenance',
   replenishment: 'Restock',
   custom: 'Event',
+  campus: 'Campus',
 };
 
 /** Where an upcoming event row links to: its asset, its item, or the calendar day. */
@@ -192,7 +193,11 @@ export default function DashboardPage() {
                             {KIND_LABELS[ev.kind]} · {ev.department}
                           </p>
                         </div>
-                        <StatusBadge status={ev.status} />
+                        {ev.kind === 'campus' ? (
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-50 text-sky-700 whitespace-nowrap">Campus</span>
+                        ) : (
+                          <StatusBadge status={ev.status} />
+                        )}
                         </Link>
                       </li>
                     ))}
