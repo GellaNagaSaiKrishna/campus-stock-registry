@@ -1,0 +1,43 @@
+{
+  "version": 3,
+  "cmakeMinimumRequired": { "major": 3, "minor": 21, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "default",
+      "displayName": "Default",
+      "description": "Configure into build/ with the platform's default generator",
+      "binaryDir": "${sourceDir}/build"
+    },
+    {
+      "name": "ninja",
+      "displayName": "Ninja",
+      "description": "Configure into build/ with Ninja",
+      "inherits": "default",
+      "generator": "Ninja"
+    }
+  ],
+  "buildPresets": [
+    { "name": "default", "configurePreset": "default" },
+    { "name": "ninja", "configurePreset": "ninja" }
+  ],
+  "testPresets": [
+    {
+      "name": "all",
+      "displayName": "All suites",
+      "configurePreset": "default",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "unit",
+      "displayName": "Unit tests (no database)",
+      "inherits": "all",
+      "filter": { "include": { "label": "unit|setup" } }
+    },
+    {
+      "name": "db",
+      "displayName": "Suites that need MySQL",
+      "inherits": "all",
+      "filter": { "include": { "label": "db|setup" } }
+    }
+  ]
+}
