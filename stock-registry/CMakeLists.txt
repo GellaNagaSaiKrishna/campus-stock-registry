@@ -154,3 +154,36 @@ set_tests_properties(stock_registry.deps PROPERTIES
   FIXTURES_SETUP stock_registry_deps
   LABELS "setup"
   TIMEOUT 900)
+
+# ---------------------------------------------------------------------------
+# Docker targets (only when the docker CLI is installed). These wrap
+# ../docker-compose.yml, which runs the app together with MySQL 8.0.
+# ---------------------------------------------------------------------------
+find_program(DOCKER_EXECUTABLE NAMES docker)
+if(DOCKER_EXECUTABLE)
+  set(COMPOSE_FILE "${CMAKE_SOURCE_DIR}/docker-compose.yml")
+  message(STATUS "docker: ${DOCKER_EXECUTABLE} (targets docker_build, docker_up, docker_down)")
+
+  add_custom_target(docker_build
+    COMMAND "${DOCKER_EXECUTABLE}" compose -f "${COMPOSE_FILE}" build
+    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+    COMMENT "Building the stock-registry Docker image"
+    USES_TERMINAL
+    VERBATIM)
+
+  add_custom_target(docker_up
+    COMMAND "${DOCKER_EXECUTABLE}" compose -f "${COMPOSE_FILE}" up --build -d
+    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+    COMMENT "Starting the app and MySQL with Docker Compose (http://localhost:3000)"
+    USES_TERMINAL
+    VERBATIM)
+
+  add_custom_target(docker_down
+    COMMAND "${DOCKER_EXECUTABLE}" compose -f "${COMPOSE_FILE}" down
+    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+    COMMENT "Stopping the Docker Compose stack"
+    USES_TERMINAL
+    VERBATIM)
+else()
+  message(STATUS "docker: not found (Docker targets disabled)")
+endif()

@@ -2,3 +2,6 @@
 /build/
 /out/
 CMakeUserPresets.json
+
+# Local Docker Compose settings (see .env.example)
+.env
