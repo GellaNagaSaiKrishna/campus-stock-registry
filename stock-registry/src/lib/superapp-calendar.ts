@@ -254,6 +254,23 @@ function nextDateKey(dateKey: string): string {
   return next.toISOString().slice(0, 10);
 }
 
+/**
+ * Validates that a string is a real calendar date in YYYY-MM-DD format.
+ * Strictly rejects non-strings, malformed formats, and impossible dates
+ * such as 2026-02-31, 2026-04-31, or 2027-41-01.
+ */
+export function isValidDateKey(value: unknown): value is string {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [y, m, d] = value.split('-').map(Number);
+  if (m < 1 || m > 12 || d < 1 || d > 31) return false;
+  const date = new Date(Date.UTC(y, m - 1, d));
+  return (
+    date.getUTCFullYear() === y &&
+    date.getUTCMonth() === m - 1 &&
+    date.getUTCDate() === d
+  );
+}
+
 /** All-day window for a YYYY-MM-DD date in campus time. */
 export function allDayWindow(dateKey: string): Pick<CentralEventInput, 'startAt' | 'endAt' | 'allDay' | 'timeZone'> {
   return {

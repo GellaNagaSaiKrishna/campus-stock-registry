@@ -16,6 +16,7 @@ import {
   createCentralEvent,
   describeTask,
   isCentralCalendarConfigured,
+  isValidDateKey,
   listAllCentralEvents,
   listCentralEvents,
   toCampusDateKey,
@@ -136,6 +137,31 @@ describe('date helpers', () => {
   it('describeTask is short and non-confidential', () => {
     assert.equal(describeTask('NONE', 'SCHEDULED'), 'Stock Registry task');
     assert.equal(describeTask('WEEKLY', 'COMPLETED'), 'Stock Registry task · repeats weekly · completed');
+  });
+
+  it('isValidDateKey strictly validates real calendar dates and rejects impossible dates', () => {
+    // Valid dates
+    assert.equal(isValidDateKey('2026-11-05'), true);
+    assert.equal(isValidDateKey('2026-02-28'), true);
+    assert.equal(isValidDateKey('2028-02-29'), true, 'leap year leap day');
+    assert.equal(isValidDateKey('2026-12-31'), true);
+
+    // Impossible calendar dates that regex would naively accept
+    assert.equal(isValidDateKey('2026-02-29'), false, 'non-leap year Feb 29');
+    assert.equal(isValidDateKey('2026-02-31'), false, 'Feb 31 does not exist');
+    assert.equal(isValidDateKey('2026-04-31'), false, 'April has only 30 days');
+    assert.equal(isValidDateKey('2027-41-01'), false, 'month 41 does not exist');
+    assert.equal(isValidDateKey('2026-00-10'), false, 'month 0 does not exist');
+    assert.equal(isValidDateKey('2026-05-00'), false, 'day 0 does not exist');
+    assert.equal(isValidDateKey('2026-05-32'), false, 'day 32 does not exist');
+
+    // Malformed types or formats
+    assert.equal(isValidDateKey(''), false);
+    assert.equal(isValidDateKey('not-a-date'), false);
+    assert.equal(isValidDateKey('2026/11/05'), false);
+    assert.equal(isValidDateKey(null), false);
+    assert.equal(isValidDateKey(undefined), false);
+    assert.equal(isValidDateKey(12345), false);
   });
 });
 

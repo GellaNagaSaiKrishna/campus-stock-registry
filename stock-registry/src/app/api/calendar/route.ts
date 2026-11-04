@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { recordAuditLog } from '@/lib/audit';
 import { getActorId } from '@/lib/identity';
 import { userDisplayName } from '@/lib/users';
-import { activeCalendarEvents, calendarEvents } from '@/lib/calendar-store';
+import { getActiveCalendarEvents, saveCalendarEvent } from '@/lib/calendar-store';
 import type { CalendarEventRecord } from '@/lib/calendar-store';
 import { publishCalendarEvent } from '@/lib/calendar-sync';
 import { centralFailure } from '@/lib/central-errors';
@@ -29,7 +29,7 @@ export interface CalendarEventInput {
  * GET /api/calendar/campus.
  */
 export async function GET() {
-  const events = [...activeCalendarEvents()].sort((a, b) => a.targetDate.localeCompare(b.targetDate));
+  const events = await getActiveCalendarEvents();
   return NextResponse.json(events, { status: 200 });
 }
 
@@ -109,7 +109,7 @@ export async function POST(request: NextRequest) {
     completedAt: null,
     completedBy: null,
   };
-  calendarEvents().push(event);
+  await saveCalendarEvent(event);
 
   await recordAuditLog({
     action: 'CALENDAR_EVENT_CREATED',
