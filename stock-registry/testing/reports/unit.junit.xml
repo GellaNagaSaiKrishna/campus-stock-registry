@@ -1,280 +1,280 @@
 <?xml version="1.0" encoding="utf-8"?>
 <testsuites>
-	<testsuite name="getAlertSeverity — boundary values (threshold = 10)" time="0.005175" disabled="0" errors="0" tests="9" failures="0" skipped="0" timestamp="2026-11-05T13:33:06.599Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="stock -1 -> CRITICAL" time="0.001510" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
-		<testcase name="stock 0 -> CRITICAL" time="0.000208" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
+	<testsuite name="getAlertSeverity — boundary values (threshold = 10)" time="0.004145" disabled="0" errors="0" tests="9" failures="0" skipped="0" timestamp="2026-11-05T13:47:08.000Z" hostname="LAPTOP-8S3BGJB9">
+		<testcase name="stock -1 -> CRITICAL" time="0.001405" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
+		<testcase name="stock 0 -> CRITICAL" time="0.000231" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
 		<testcase name="stock 1 -> WARNING" time="0.000120" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
-		<testcase name="stock 5 -> WARNING" time="0.000181" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
-		<testcase name="stock 9 -> WARNING" time="0.000118" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
-		<testcase name="stock 10 -> WARNING" time="0.000083" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
-		<testcase name="stock 11 -> null" time="0.000080" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
-		<testcase name="stock 10000 -> null" time="0.000087" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
-		<testcase name="threshold 0: only an empty shelf alerts" time="0.000150" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
+		<testcase name="stock 5 -> WARNING" time="0.000100" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
+		<testcase name="stock 9 -> WARNING" time="0.000109" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
+		<testcase name="stock 10 -> WARNING" time="0.000082" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
+		<testcase name="stock 11 -> null" time="0.000082" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
+		<testcase name="stock 10000 -> null" time="0.000089" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
+		<testcase name="threshold 0: only an empty shelf alerts" time="0.000146" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
 	</testsuite>
-	<testsuite name="computeStockStatus — boundary values (threshold = 10)" time="0.000888" disabled="0" errors="0" tests="4" failures="0" skipped="0" timestamp="2026-11-05T13:33:06.607Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="stock 0 -> critical" time="0.000308" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
-		<testcase name="stock 1 -> low-stock" time="0.000093" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
-		<testcase name="stock 10 -> low-stock" time="0.000171" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
-		<testcase name="stock 11 -> in-stock" time="0.000068" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
+	<testsuite name="computeStockStatus — boundary values (threshold = 10)" time="0.000814" disabled="0" errors="0" tests="4" failures="0" skipped="0" timestamp="2026-11-05T13:47:08.007Z" hostname="LAPTOP-8S3BGJB9">
+		<testcase name="stock 0 -> critical" time="0.000306" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
+		<testcase name="stock 1 -> low-stock" time="0.000082" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
+		<testcase name="stock 10 -> low-stock" time="0.000118" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
+		<testcase name="stock 11 -> in-stock" time="0.000079" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
 	</testsuite>
-	<testsuite name="pairwise consistency of the two classifiers" time="0.000757" disabled="0" errors="0" tests="1" failures="0" skipped="0" timestamp="2026-11-05T13:33:06.607Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="status and severity agree for every stock 0..30 x threshold 0..20" time="0.000623" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
+	<testsuite name="pairwise consistency of the two classifiers" time="0.002716" disabled="0" errors="0" tests="1" failures="0" skipped="0" timestamp="2026-11-05T13:47:08.005Z" hostname="LAPTOP-8S3BGJB9">
+		<testcase name="status and severity agree for every stock 0..30 x threshold 0..20" time="0.002571" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
 	</testsuite>
-	<testsuite name="computeAlerts" time="0.006415" disabled="0" errors="0" tests="7" failures="0" skipped="0" timestamp="2026-11-05T13:33:06.609Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="returns only items at or below threshold" time="0.000620" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
-		<testcase name="orders CRITICAL before WARNING, then by ascending stock" time="0.001418" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
-		<testcase name="filters by module when moduleId is given" time="0.000182" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
-		<testcase name="unknown module yields no alerts" time="0.000187" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
-		<testcase name="copies the fields the dashboard needs" time="0.000238" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
-		<testcase name="does not mutate the input list" time="0.003070" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
-		<testcase name="empty inventory yields no alerts" time="0.000229" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
+	<testsuite name="computeAlerts" time="0.003055" disabled="0" errors="0" tests="7" failures="0" skipped="0" timestamp="2026-11-05T13:47:08.006Z" hostname="LAPTOP-8S3BGJB9">
+		<testcase name="returns only items at or below threshold" time="0.000579" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
+		<testcase name="orders CRITICAL before WARNING, then by ascending stock" time="0.001200" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
+		<testcase name="filters by module when moduleId is given" time="0.000170" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
+		<testcase name="unknown module yields no alerts" time="0.000201" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
+		<testcase name="copies the fields the dashboard needs" time="0.000209" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
+		<testcase name="does not mutate the input list" time="0.000249" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
+		<testcase name="empty inventory yields no alerts" time="0.000121" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
 	</testsuite>
-	<testsuite name="evaluateAlerts" time="0.001847" disabled="0" errors="0" tests="3" failures="0" skipped="0" timestamp="2026-11-05T13:33:06.617Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="defaults to the development dataset" time="0.001235" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
-		<testcase name="uses the dataset it is given" time="0.000190" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
-		<testcase name="supports module filtering" time="0.000239" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
+	<testsuite name="evaluateAlerts" time="0.001563" disabled="0" errors="0" tests="3" failures="0" skipped="0" timestamp="2026-11-05T13:47:08.011Z" hostname="LAPTOP-8S3BGJB9">
+		<testcase name="defaults to the development dataset" time="0.001026" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
+		<testcase name="uses the dataset it is given" time="0.000176" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
+		<testcase name="supports module filtering" time="0.000188" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
 	</testsuite>
-	<testsuite name="date key helpers" time="0.013359" disabled="0" errors="0" tests="11" failures="0" skipped="0" timestamp="2026-11-05T13:33:06.742Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="toDateKey zero-pads month and day" time="0.004500" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\calendar-events.test.ts"/>
-		<testcase name="parseDateKey returns local midnight" time="0.003143" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\calendar-events.test.ts"/>
-		<testcase name="parse/format round-trips" time="0.000313" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\calendar-events.test.ts"/>
-		<testcase name="addDays(2026-10-29, 0) = 2026-10-29" time="0.000655" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\calendar-events.test.ts"/>
-		<testcase name="addDays(2026-10-31, 1) = 2026-11-01" time="0.000212" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\calendar-events.test.ts"/>
-		<testcase name="addDays(2026-12-31, 1) = 2027-01-01" time="0.000150" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\calendar-events.test.ts"/>
-		<testcase name="addDays(2028-02-28, 1) = 2028-02-29" time="0.000349" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\calendar-events.test.ts"/>
-		<testcase name="addDays(2027-02-28, 1) = 2027-03-01" time="0.000202" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\calendar-events.test.ts"/>
-		<testcase name="addDays(2026-03-01, -1) = 2026-02-28" time="0.000211" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\calendar-events.test.ts"/>
-		<testcase name="addDays(2026-01-01, 365) = 2027-01-01" time="0.000210" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\calendar-events.test.ts"/>
-		<testcase name="todayKey matches the local date" time="0.000346" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\calendar-events.test.ts"/>
+	<testsuite name="date key helpers" time="0.010386" disabled="0" errors="0" tests="11" failures="0" skipped="0" timestamp="2026-11-05T13:47:08.312Z" hostname="LAPTOP-8S3BGJB9">
+		<testcase name="toDateKey zero-pads month and day" time="0.002198" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\calendar-events.test.ts"/>
+		<testcase name="parseDateKey returns local midnight" time="0.001211" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\calendar-events.test.ts"/>
+		<testcase name="parse/format round-trips" time="0.000202" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\calendar-events.test.ts"/>
+		<testcase name="addDays(2026-10-29, 0) = 2026-10-29" time="0.003247" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\calendar-events.test.ts"/>
+		<testcase name="addDays(2026-10-31, 1) = 2026-11-01" time="0.000156" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\calendar-events.test.ts"/>
+		<testcase name="addDays(2026-12-31, 1) = 2027-01-01" time="0.000087" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\calendar-events.test.ts"/>
+		<testcase name="addDays(2028-02-28, 1) = 2028-02-29" time="0.000137" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\calendar-events.test.ts"/>
+		<testcase name="addDays(2027-02-28, 1) = 2027-03-01" time="0.000124" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\calendar-events.test.ts"/>
+		<testcase name="addDays(2026-03-01, -1) = 2026-02-28" time="0.000102" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\calendar-events.test.ts"/>
+		<testcase name="addDays(2026-01-01, 365) = 2027-01-01" time="0.000077" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\calendar-events.test.ts"/>
+		<testcase name="todayKey matches the local date" time="0.000150" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\calendar-events.test.ts"/>
 	</testsuite>
-	<testsuite name="fetchCalendarEvents — aggregates module data into calendar items" time="0.116444" disabled="0" errors="0" tests="10" failures="0" skipped="0" timestamp="2026-11-05T13:33:06.639Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="queries the five source endpoints" time="0.092643" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\calendar-events.test.ts"/>
-		<testcase name="asks for campus events in a window around today" time="0.002544" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\calendar-events.test.ts"/>
-		<testcase name="maps SuperApp campus events as read-only &amp;quot;campus&amp;quot; items" time="0.014282" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\calendar-events.test.ts"/>
-		<testcase name="an unconfigured or failing campus feed adds nothing" time="0.001108" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\calendar-events.test.ts"/>
-		<testcase name="maps scheduled service, completed service, restock reminders and custom events" time="0.001547" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\calendar-events.test.ts"/>
-		<testcase name="overdue boundary: due yesterday is overdue, due today and tomorrow are pending" time="0.000823" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\calendar-events.test.ts"/>
-		<testcase name="sorts by date, then title" time="0.000655" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\calendar-events.test.ts"/>
-		<testcase name="normalises ISO timestamps to local date keys" time="0.001016" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\calendar-events.test.ts"/>
-		<testcase name="a failing endpoint is skipped, not fatal" time="0.000627" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\calendar-events.test.ts"/>
-		<testcase name="a network error yields an empty feed" time="0.000576" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\calendar-events.test.ts"/>
+	<testsuite name="fetchCalendarEvents — aggregates module data into calendar items" time="0.132618" disabled="0" errors="0" tests="10" failures="0" skipped="0" timestamp="2026-11-05T13:47:08.191Z" hostname="LAPTOP-8S3BGJB9">
+		<testcase name="queries the five source endpoints" time="0.103354" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\calendar-events.test.ts"/>
+		<testcase name="asks for campus events in a window around today" time="0.003009" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\calendar-events.test.ts"/>
+		<testcase name="maps SuperApp campus events as read-only &amp;quot;campus&amp;quot; items" time="0.014535" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\calendar-events.test.ts"/>
+		<testcase name="an unconfigured or failing campus feed adds nothing" time="0.002429" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\calendar-events.test.ts"/>
+		<testcase name="maps scheduled service, completed service, restock reminders and custom events" time="0.001977" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\calendar-events.test.ts"/>
+		<testcase name="overdue boundary: due yesterday is overdue, due today and tomorrow are pending" time="0.002026" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\calendar-events.test.ts"/>
+		<testcase name="sorts by date, then title" time="0.001284" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\calendar-events.test.ts"/>
+		<testcase name="normalises ISO timestamps to local date keys" time="0.001496" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\calendar-events.test.ts"/>
+		<testcase name="a failing endpoint is skipped, not fatal" time="0.000967" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\calendar-events.test.ts"/>
+		<testcase name="a network error yields an empty feed" time="0.000657" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\calendar-events.test.ts"/>
 	</testsuite>
-	<testsuite name="StatusBadge" time="0.011486" disabled="0" errors="0" tests="9" failures="0" skipped="0" timestamp="2026-11-05T13:33:06.927Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="critical renders &amp;quot;Critical&amp;quot; in the danger palette" time="0.007506" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
-		<testcase name="overdue renders &amp;quot;Overdue&amp;quot; in the danger palette" time="0.000473" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
-		<testcase name="low-stock renders &amp;quot;Low Stock&amp;quot; in the warning palette" time="0.000242" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
-		<testcase name="pending renders &amp;quot;Pending&amp;quot; in the warning palette" time="0.000184" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
-		<testcase name="in-stock renders &amp;quot;In Stock&amp;quot; in the success palette" time="0.000223" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
-		<testcase name="completed renders &amp;quot;Completed&amp;quot; in the success palette" time="0.000168" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
-		<testcase name="active renders &amp;quot;Active&amp;quot; in the success palette" time="0.000159" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
-		<testcase name="children override the default label" time="0.000284" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
-		<testcase name="unknown status falls back to a neutral badge showing the raw value" time="0.000333" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
+	<testsuite name="StatusBadge" time="0.013767" disabled="0" errors="0" tests="9" failures="0" skipped="0" timestamp="2026-11-05T13:47:08.324Z" hostname="LAPTOP-8S3BGJB9">
+		<testcase name="critical renders &amp;quot;Critical&amp;quot; in the danger palette" time="0.009423" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
+		<testcase name="overdue renders &amp;quot;Overdue&amp;quot; in the danger palette" time="0.000416" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
+		<testcase name="low-stock renders &amp;quot;Low Stock&amp;quot; in the warning palette" time="0.000240" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
+		<testcase name="pending renders &amp;quot;Pending&amp;quot; in the warning palette" time="0.000177" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
+		<testcase name="in-stock renders &amp;quot;In Stock&amp;quot; in the success palette" time="0.000207" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
+		<testcase name="completed renders &amp;quot;Completed&amp;quot; in the success palette" time="0.000156" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
+		<testcase name="active renders &amp;quot;Active&amp;quot; in the success palette" time="0.000178" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
+		<testcase name="children override the default label" time="0.000282" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
+		<testcase name="unknown status falls back to a neutral badge showing the raw value" time="0.000470" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
 	</testsuite>
-	<testsuite name="MetricCard" time="0.004177" disabled="0" errors="0" tests="5" failures="0" skipped="0" timestamp="2026-11-05T13:33:06.934Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="shows title, value and subtitle" time="0.001075" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
-		<testcase name="renders no trend pill or subtitle when omitted" time="0.000449" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
-		<testcase name="trend &amp;quot;up&amp;quot; uses the success colour and an icon" time="0.001228" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
-		<testcase name="trend &amp;quot;down&amp;quot; uses the danger colour and an icon" time="0.000765" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
-		<testcase name="trend &amp;quot;neutral&amp;quot; uses the gray colour and an icon" time="0.000360" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
+	<testsuite name="MetricCard" time="0.004324" disabled="0" errors="0" tests="5" failures="0" skipped="0" timestamp="2026-11-05T13:47:08.333Z" hostname="LAPTOP-8S3BGJB9">
+		<testcase name="shows title, value and subtitle" time="0.001091" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
+		<testcase name="renders no trend pill or subtitle when omitted" time="0.000496" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
+		<testcase name="trend &amp;quot;up&amp;quot; uses the success colour and an icon" time="0.001366" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
+		<testcase name="trend &amp;quot;down&amp;quot; uses the danger colour and an icon" time="0.000651" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
+		<testcase name="trend &amp;quot;neutral&amp;quot; uses the gray colour and an icon" time="0.000390" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
 	</testsuite>
-	<testsuite name="EmptyState" time="0.004816" disabled="0" errors="0" tests="2" failures="0" skipped="0" timestamp="2026-11-05T13:33:06.935Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="renders title and description" time="0.000521" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
-		<testcase name="renders a call-to-action link only when both label and href are given" time="0.004127" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
+	<testsuite name="EmptyState" time="0.005250" disabled="0" errors="0" tests="2" failures="0" skipped="0" timestamp="2026-11-05T13:47:08.332Z" hostname="LAPTOP-8S3BGJB9">
+		<testcase name="renders title and description" time="0.000615" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
+		<testcase name="renders a call-to-action link only when both label and href are given" time="0.004423" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
 	</testsuite>
-	<testsuite name="DataTable" time="0.004991" disabled="0" errors="0" tests="5" failures="0" skipped="0" timestamp="2026-11-05T13:33:06.935Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="renders a header cell per column" time="0.001143" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
-		<testcase name="shows the empty message spanning all columns" time="0.000422" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
-		<testcase name="renders rows, using an em dash for missing values" time="0.001141" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
-		<testcase name="column render functions receive value, row and index" time="0.001128" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
-		<testcase name="renderCell overrides cells and falls back when it returns undefined" time="0.000732" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
+	<testsuite name="DataTable" time="0.004328" disabled="0" errors="0" tests="5" failures="0" skipped="0" timestamp="2026-11-05T13:47:08.334Z" hostname="LAPTOP-8S3BGJB9">
+		<testcase name="renders a header cell per column" time="0.001240" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
+		<testcase name="shows the empty message spanning all columns" time="0.000545" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
+		<testcase name="renders rows, using an em dash for missing values" time="0.001047" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
+		<testcase name="column render functions receive value, row and index" time="0.000682" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
+		<testcase name="renderCell overrides cells and falls back when it returns undefined" time="0.000478" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
 	</testsuite>
-	<testsuite name="StockHealthDonut" time="0.026705" disabled="0" errors="0" tests="6" failures="0" skipped="0" timestamp="2026-11-05T13:33:06.914Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="summarises counts in an accessible label and the centre readout" time="0.004519" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
-		<testcase name="each arc has a hover tooltip with count and share" time="0.002380" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
-		<testcase name="draws one arc per non-empty segment" time="0.006769" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
-		<testcase name="percentages: whole numbers, one decimal below 10%, 0% for an empty registry" time="0.008601" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
-		<testcase name="legend links filter the stock page by status" time="0.002223" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
-		<testcase name="loading state hides arcs and numbers" time="0.001548" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
+	<testsuite name="StockHealthDonut" time="0.021950" disabled="0" errors="0" tests="6" failures="0" skipped="0" timestamp="2026-11-05T13:47:08.317Z" hostname="LAPTOP-8S3BGJB9">
+		<testcase name="summarises counts in an accessible label and the centre readout" time="0.006193" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
+		<testcase name="each arc has a hover tooltip with count and share" time="0.002349" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
+		<testcase name="draws one arc per non-empty segment" time="0.005517" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
+		<testcase name="percentages: whole numbers, one decimal below 10%, 0% for an empty registry" time="0.004513" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
+		<testcase name="legend links filter the stock page by status" time="0.001509" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
+		<testcase name="loading state hides arcs and numbers" time="0.001333" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
 	</testsuite>
-	<testsuite name="buildDepartmentTree" time="0.005995" disabled="0" errors="0" tests="5" failures="0" skipped="0" timestamp="2026-11-05T13:33:06.935Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="roots are departments without a parent" time="0.002321" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\departments.test.ts"/>
-		<testcase name="nests children under their parents, preserving input order" time="0.000419" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\departments.test.ts"/>
-		<testcase name="treats a department whose parent is missing as a root (orphan)" time="0.000192" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\departments.test.ts"/>
-		<testcase name="does not mutate the input objects" time="0.000516" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\departments.test.ts"/>
-		<testcase name="empty input gives an empty forest" time="0.000384" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\departments.test.ts"/>
+	<testsuite name="buildDepartmentTree" time="0.023868" disabled="0" errors="0" tests="5" failures="0" skipped="0" timestamp="2026-11-05T13:47:08.315Z" hostname="LAPTOP-8S3BGJB9">
+		<testcase name="roots are departments without a parent" time="0.012191" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\departments.test.ts"/>
+		<testcase name="nests children under their parents, preserving input order" time="0.000273" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\departments.test.ts"/>
+		<testcase name="treats a department whose parent is missing as a root (orphan)" time="0.000164" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\departments.test.ts"/>
+		<testcase name="does not mutate the input objects" time="0.007529" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\departments.test.ts"/>
+		<testcase name="empty input gives an empty forest" time="0.000210" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\departments.test.ts"/>
 	</testsuite>
-	<testsuite name="flattenDepartmentTree" time="0.002386" disabled="0" errors="0" tests="1" failures="0" skipped="0" timestamp="2026-11-05T13:33:06.939Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="produces depth-first order with indentation depth" time="0.001912" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\departments.test.ts"/>
+	<testsuite name="flattenDepartmentTree" time="0.000457" disabled="0" errors="0" tests="1" failures="0" skipped="0" timestamp="2026-11-05T13:47:08.338Z" hostname="LAPTOP-8S3BGJB9">
+		<testcase name="produces depth-first order with indentation depth" time="0.000337" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\departments.test.ts"/>
 	</testsuite>
-	<testsuite name="ancestors and descendants" time="0.001964" disabled="0" errors="0" tests="5" failures="0" skipped="0" timestamp="2026-11-05T13:33:06.940Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="buildParentMap maps every id to its parent or null" time="0.000595" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\departments.test.ts"/>
-		<testcase name="getAncestorIds walks from immediate parent up to the root" time="0.000303" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\departments.test.ts"/>
-		<testcase name="getAncestorIds terminates on a corrupt cyclic hierarchy" time="0.000165" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\departments.test.ts"/>
-		<testcase name="getDescendantIds includes the department itself and every level below it" time="0.000311" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\departments.test.ts"/>
-		<testcase name="getDescendantIds terminates on a cycle" time="0.000169" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\departments.test.ts"/>
+	<testsuite name="ancestors and descendants" time="0.001608" disabled="0" errors="0" tests="5" failures="0" skipped="0" timestamp="2026-11-05T13:47:08.338Z" hostname="LAPTOP-8S3BGJB9">
+		<testcase name="buildParentMap maps every id to its parent or null" time="0.000206" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\departments.test.ts"/>
+		<testcase name="getAncestorIds walks from immediate parent up to the root" time="0.000192" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\departments.test.ts"/>
+		<testcase name="getAncestorIds terminates on a corrupt cyclic hierarchy" time="0.000152" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\departments.test.ts"/>
+		<testcase name="getDescendantIds includes the department itself and every level below it" time="0.000579" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\departments.test.ts"/>
+		<testcase name="getDescendantIds terminates on a cycle" time="0.000225" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\departments.test.ts"/>
 	</testsuite>
-	<testsuite name="departmentPath" time="0.001150" disabled="0" errors="0" tests="4" failures="0" skipped="0" timestamp="2026-11-05T13:33:06.941Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="formats a readable breadcrumb from an array" time="0.000422" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\departments.test.ts"/>
-		<testcase name="accepts a Map of departments" time="0.000216" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\departments.test.ts"/>
-		<testcase name="accepts a parent map (ids are used as names)" time="0.000159" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\departments.test.ts"/>
-		<testcase name="falls back to the raw id for an unknown department" time="0.000148" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\departments.test.ts"/>
+	<testsuite name="departmentPath" time="0.001192" disabled="0" errors="0" tests="4" failures="0" skipped="0" timestamp="2026-11-05T13:47:08.338Z" hostname="LAPTOP-8S3BGJB9">
+		<testcase name="formats a readable breadcrumb from an array" time="0.000464" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\departments.test.ts"/>
+		<testcase name="accepts a Map of departments" time="0.000210" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\departments.test.ts"/>
+		<testcase name="accepts a parent map (ids are used as names)" time="0.000118" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\departments.test.ts"/>
+		<testcase name="falls back to the raw id for an unknown department" time="0.000160" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\departments.test.ts"/>
 	</testsuite>
-	<testsuite name="users directory" time="0.005646" disabled="0" errors="0" tests="6" failures="0" skipped="0" timestamp="2026-11-05T13:33:07.161Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="user ids and emails are unique and institutional" time="0.001655" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
-		<testcase name="the default actor exists in the directory" time="0.000304" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
-		<testcase name="findUser is exact-match only" time="0.000242" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
-		<testcase name="userDisplayName maps ids to names and passes unknown values through" time="0.000478" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
-		<testcase name="userInitials uses first and last name" time="0.000648" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
-		<testcase name="userInitials of a single word uses its first two letters" time="0.000370" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
+	<testsuite name="users directory" time="0.010196" disabled="0" errors="0" tests="6" failures="0" skipped="0" timestamp="2026-11-05T13:47:08.495Z" hostname="LAPTOP-8S3BGJB9">
+		<testcase name="user ids and emails are unique and institutional" time="0.003312" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
+		<testcase name="the default actor exists in the directory" time="0.000516" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
+		<testcase name="findUser is exact-match only" time="0.000419" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
+		<testcase name="userDisplayName maps ids to names and passes unknown values through" time="0.000840" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
+		<testcase name="userInitials uses first and last name" time="0.000901" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
+		<testcase name="userInitials of a single word uses its first two letters" time="0.000620" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
 	</testsuite>
-	<testsuite name="getActorId — precedence: header, then cookie, then default" time="0.016144" disabled="0" errors="0" tests="9" failures="0" skipped="0" timestamp="2026-11-05T13:33:07.154Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="no request -> default actor" time="0.000959" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
-		<testcase name="no identity at all -> default actor" time="0.007529" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
-		<testcase name="known x-user-id header wins" time="0.001500" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
-		<testcase name="header value is trimmed" time="0.000941" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
-		<testcase name="unknown header falls through to the cookie" time="0.001184" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
-		<testcase name="header beats cookie when both are valid" time="0.000811" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
-		<testcase name="reads the cookie among other cookies" time="0.000659" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
-		<testcase name="plain Request (no cookies API) parses the raw cookie header, URL-decoded" time="0.000754" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
-		<testcase name="unknown cookie value -> default actor (stale session)" time="0.000698" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
+	<testsuite name="getActorId — precedence: header, then cookie, then default" time="0.010535" disabled="0" errors="0" tests="9" failures="0" skipped="0" timestamp="2026-11-05T13:47:08.497Z" hostname="LAPTOP-8S3BGJB9">
+		<testcase name="no request -> default actor" time="0.000794" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
+		<testcase name="no identity at all -> default actor" time="0.006001" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
+		<testcase name="known x-user-id header wins" time="0.000892" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
+		<testcase name="header value is trimmed" time="0.000333" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
+		<testcase name="unknown header falls through to the cookie" time="0.000526" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
+		<testcase name="header beats cookie when both are valid" time="0.000328" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
+		<testcase name="reads the cookie among other cookies" time="0.000322" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
+		<testcase name="plain Request (no cookies API) parses the raw cookie header, URL-decoded" time="0.000311" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
+		<testcase name="unknown cookie value -> default actor (stale session)" time="0.000343" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
 	</testsuite>
-	<testsuite name="extractUserFromHeaders — SuperApp gateway identity" time="0.008391" disabled="0" errors="0" tests="9" failures="0" skipped="0" timestamp="2026-11-05T13:33:07.165Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="reads all identity headers from a Headers object" time="0.005122" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
-		<testcase name="defaults name to the email local part and role to viewer" time="0.000350" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
-		<testcase name="id without email is not an identity" time="0.000129" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
-		<testcase name="decodes the payload segment of a JWT-shaped bearer token" time="0.000369" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
-		<testcase name="accepts a raw JSON bearer token in development" time="0.000184" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
-		<testcase name="rejects a malformed token" time="0.001151" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
-		<testcase name="rejects claims without any id" time="0.000253" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
-		<testcase name="ignores non-Bearer schemes" time="0.000104" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
-		<testcase name="getCurrentUser returns the development session" time="0.000151" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
+	<testsuite name="extractUserFromHeaders — SuperApp gateway identity" time="0.007012" disabled="0" errors="0" tests="9" failures="0" skipped="0" timestamp="2026-11-05T13:47:08.503Z" hostname="LAPTOP-8S3BGJB9">
+		<testcase name="reads all identity headers from a Headers object" time="0.001790" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
+		<testcase name="defaults name to the email local part and role to viewer" time="0.000441" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
+		<testcase name="id without email is not an identity" time="0.000219" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
+		<testcase name="decodes the payload segment of a JWT-shaped bearer token" time="0.000965" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
+		<testcase name="accepts a raw JSON bearer token in development" time="0.000342" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
+		<testcase name="rejects a malformed token" time="0.001455" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
+		<testcase name="rejects claims without any id" time="0.000244" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
+		<testcase name="ignores non-Bearer schemes" time="0.000259" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
+		<testcase name="getCurrentUser returns the development session" time="0.000173" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
 	</testsuite>
-	<testsuite name="audit log (in-memory fallback)" time="0.009963" disabled="0" errors="0" tests="9" failures="0" skipped="0" timestamp="2026-11-05T13:33:07.326Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="records an entry with an id, timestamp and defaults" time="0.001789" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
-		<testcase name="newest entry comes first" time="0.000938" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
-		<testcase name="filters by action, entity type and entity id" time="0.002225" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
-		<testcase name="&amp;quot;all&amp;quot; means no filter" time="0.000641" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
-		<testcase name="search is case-insensitive across name, actor, details, id and action" time="0.001076" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
-		<testcase name="filters by actor list" time="0.000285" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
-		<testcase name="filters by time window (inclusive)" time="0.000404" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
-		<testcase name="honours the limit" time="0.000312" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
-		<testcase name="lists distinct actors alphabetically" time="0.000414" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
+	<testsuite name="audit log (in-memory fallback)" time="0.012513" disabled="0" errors="0" tests="9" failures="0" skipped="0" timestamp="2026-11-05T13:47:08.678Z" hostname="LAPTOP-8S3BGJB9">
+		<testcase name="records an entry with an id, timestamp and defaults" time="0.003028" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
+		<testcase name="newest entry comes first" time="0.001130" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
+		<testcase name="filters by action, entity type and entity id" time="0.002196" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
+		<testcase name="&amp;quot;all&amp;quot; means no filter" time="0.000311" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
+		<testcase name="search is case-insensitive across name, actor, details, id and action" time="0.000857" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
+		<testcase name="filters by actor list" time="0.000789" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
+		<testcase name="filters by time window (inclusive)" time="0.000690" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
+		<testcase name="honours the limit" time="0.000210" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
+		<testcase name="lists distinct actors alphabetically" time="0.000357" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
 	</testsuite>
-	<testsuite name="item notes (in-memory fallback)" time="0.012210" disabled="0" errors="0" tests="13" failures="0" skipped="0" timestamp="2026-11-05T13:33:07.331Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="isNoteEntityType accepts exactly STOCK_ITEM and ASSET" time="0.000406" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
-		<testcase name="creates a trimmed, unpinned note and audits it" time="0.000775" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
-		<testcase name="threads are per entity and oldest first" time="0.000706" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
-		<testcase name="counts active notes per entity" time="0.000392" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
-		<testcase name="long note text is shortened to 100 characters in the audit trail" time="0.000407" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
-		<testcase name="pin and edit are audited separately" time="0.000962" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
-		<testcase name="an update that changes nothing is a no-op (no audit entry)" time="0.000353" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
-		<testcase name="recycle -> hidden from thread, listed in bin with 30 days left -> restore" time="0.001389" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
-		<testcase name="notes past the 30-day retention disappear from the bin" time="0.003093" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
-		<testcase name="permanent delete removes the note entirely" time="0.000713" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
-		<testcase name="emptying the notes bin returns how many were purged" time="0.000963" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
-		<testcase name="purgeNotesForEntity removes every note on that entity only" time="0.000642" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
-		<testcase name="resolveEntityName falls back to the id when the DB is down" time="0.000310" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
+	<testsuite name="item notes (in-memory fallback)" time="0.011690" disabled="0" errors="0" tests="13" failures="0" skipped="0" timestamp="2026-11-05T13:47:08.683Z" hostname="LAPTOP-8S3BGJB9">
+		<testcase name="isNoteEntityType accepts exactly STOCK_ITEM and ASSET" time="0.000494" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
+		<testcase name="creates a trimmed, unpinned note and audits it" time="0.000815" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
+		<testcase name="threads are per entity and oldest first" time="0.000644" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
+		<testcase name="counts active notes per entity" time="0.000340" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
+		<testcase name="long note text is shortened to 100 characters in the audit trail" time="0.000737" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
+		<testcase name="pin and edit are audited separately" time="0.001013" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
+		<testcase name="an update that changes nothing is a no-op (no audit entry)" time="0.000383" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
+		<testcase name="recycle -> hidden from thread, listed in bin with 30 days left -> restore" time="0.004263" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
+		<testcase name="notes past the 30-day retention disappear from the bin" time="0.000428" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
+		<testcase name="permanent delete removes the note entirely" time="0.000507" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
+		<testcase name="emptying the notes bin returns how many were purged" time="0.000687" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
+		<testcase name="purgeNotesForEntity removes every note on that entity only" time="0.000511" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
+		<testcase name="resolveEntityName falls back to the id when the DB is down" time="0.000124" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
 	</testsuite>
-	<testsuite name="stock recycle bin (in-memory fallback)" time="0.002566" disabled="0" errors="0" tests="4" failures="0" skipped="0" timestamp="2026-11-05T13:33:07.342Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="starts with the demo item, 4 days into its 30-day retention" time="0.000519" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
-		<testcase name="recycle -> listed; restore -> gone; both audited" time="0.000872" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
-		<testcase name="permanent delete removes the item and records the purge" time="0.000497" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
-		<testcase name="emptying the bin purges everything and reports the count" time="0.000440" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
+	<testsuite name="stock recycle bin (in-memory fallback)" time="0.001903" disabled="0" errors="0" tests="4" failures="0" skipped="0" timestamp="2026-11-05T13:47:08.694Z" hostname="LAPTOP-8S3BGJB9">
+		<testcase name="starts with the demo item, 4 days into its 30-day retention" time="0.000475" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
+		<testcase name="recycle -> listed; restore -> gone; both audited" time="0.000586" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
+		<testcase name="permanent delete removes the item and records the purge" time="0.000354" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
+		<testcase name="emptying the bin purges everything and reports the count" time="0.000311" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
 	</testsuite>
-	<testsuite name="calendar event recycle bin" time="0.017829" disabled="0" errors="0" tests="5" failures="0" skipped="0" timestamp="2026-11-05T13:33:07.328Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="recycling hides the event from the active list" time="0.001195" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
-		<testcase name="recycling an unknown or already-binned event returns false" time="0.003019" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
-		<testcase name="restore brings it back; restoring an active event fails" time="0.000732" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
-		<testcase name="bin is newest-deletion-first and expired events are purged" time="0.011881" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
-		<testcase name="permanent delete and empty-bin" time="0.000617" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
+	<testsuite name="calendar event recycle bin" time="0.013315" disabled="0" errors="0" tests="5" failures="0" skipped="0" timestamp="2026-11-05T13:47:08.684Z" hostname="LAPTOP-8S3BGJB9">
+		<testcase name="recycling hides the event from the active list" time="0.000772" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
+		<testcase name="recycling an unknown or already-binned event returns false" time="0.000296" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
+		<testcase name="restore brings it back; restoring an active event fails" time="0.000500" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
+		<testcase name="bin is newest-deletion-first and expired events are purged" time="0.010790" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
+		<testcase name="permanent delete and empty-bin" time="0.000662" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
 	</testsuite>
-	<testsuite name="configuration" time="0.006605" disabled="0" errors="0" tests="2" failures="0" skipped="0" timestamp="2026-11-05T13:33:07.608Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="is disabled unless base URL, key and token are all set" time="0.002341" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\superapp-calendar.test.ts"/>
-		<testcase name="sync functions are no-ops without configuration (no network calls)" time="0.002161" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\superapp-calendar.test.ts"/>
+	<testsuite name="configuration" time="0.009870" disabled="0" errors="0" tests="2" failures="0" skipped="0" timestamp="2026-11-05T13:47:08.980Z" hostname="LAPTOP-8S3BGJB9">
+		<testcase name="is disabled unless base URL, key and token are all set" time="0.004836" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\superapp-calendar.test.ts"/>
+		<testcase name="sync functions are no-ops without configuration (no network calls)" time="0.001093" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\superapp-calendar.test.ts"/>
 	</testsuite>
-	<testsuite name="date helpers" time="0.123781" disabled="0" errors="0" tests="4" failures="0" skipped="0" timestamp="2026-11-05T13:33:07.492Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="allDayWindow spans one IST day with seconds and an explicit offset" time="0.004666" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\superapp-calendar.test.ts"/>
-		<testcase name="allDayWindow crosses month, year and leap-day boundaries" time="0.000820" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\superapp-calendar.test.ts"/>
-		<testcase name="UTC responses map back to the IST calendar date and time" time="0.117275" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\superapp-calendar.test.ts"/>
-		<testcase name="describeTask is short and non-confidential" time="0.000485" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\superapp-calendar.test.ts"/>
+	<testsuite name="date helpers" time="0.095311" disabled="0" errors="0" tests="4" failures="0" skipped="0" timestamp="2026-11-05T13:47:08.894Z" hostname="LAPTOP-8S3BGJB9">
+		<testcase name="allDayWindow spans one IST day with seconds and an explicit offset" time="0.003077" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\superapp-calendar.test.ts"/>
+		<testcase name="allDayWindow crosses month, year and leap-day boundaries" time="0.000397" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\superapp-calendar.test.ts"/>
+		<testcase name="UTC responses map back to the IST calendar date and time" time="0.091050" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\superapp-calendar.test.ts"/>
+		<testcase name="describeTask is short and non-confidential" time="0.000414" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\superapp-calendar.test.ts"/>
 	</testsuite>
-	<testsuite name="HTTP client" time="0.053637" disabled="0" errors="0" tests="8" failures="0" skipped="0" timestamp="2026-11-05T13:33:07.562Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="sends module credentials and never an ownership field" time="0.041075" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\superapp-calendar.test.ts"/>
-		<testcase name="unwraps { data } / { event } envelopes" time="0.001184" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\superapp-calendar.test.ts"/>
-		<testcase name="builds list queries and clamps limit to 1..100" time="0.001970" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\superapp-calendar.test.ts"/>
-		<testcase name="listAllCentralEvents pages until a short page" time="0.001570" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\superapp-calendar.test.ts"/>
-		<testcase name="turns { error } bodies into CentralCalendarError with the request id" time="0.004221" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\superapp-calendar.test.ts"/>
-		<testcase name="falls back to the X-Request-Id header when the body has none" time="0.001276" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\superapp-calendar.test.ts"/>
-		<testcase name="a network failure becomes a 502 UNREACHABLE error" time="0.000685" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\superapp-calendar.test.ts"/>
-		<testcase name="cancel treats 404 as already cancelled but surfaces other errors" time="0.001072" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\superapp-calendar.test.ts"/>
+	<testsuite name="HTTP client" time="0.044821" disabled="0" errors="0" tests="8" failures="0" skipped="0" timestamp="2026-11-05T13:47:08.946Z" hostname="LAPTOP-8S3BGJB9">
+		<testcase name="sends module credentials and never an ownership field" time="0.035139" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\superapp-calendar.test.ts"/>
+		<testcase name="unwraps { data } / { event } envelopes" time="0.001122" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\superapp-calendar.test.ts"/>
+		<testcase name="builds list queries and clamps limit to 1..100" time="0.001827" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\superapp-calendar.test.ts"/>
+		<testcase name="listAllCentralEvents pages until a short page" time="0.001814" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\superapp-calendar.test.ts"/>
+		<testcase name="turns { error } bodies into CentralCalendarError with the request id" time="0.001768" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\superapp-calendar.test.ts"/>
+		<testcase name="falls back to the X-Request-Id header when the body has none" time="0.001062" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\superapp-calendar.test.ts"/>
+		<testcase name="a network failure becomes a 502 UNREACHABLE error" time="0.000594" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\superapp-calendar.test.ts"/>
+		<testcase name="cancel treats 404 as already cancelled but surfaces other errors" time="0.000975" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\superapp-calendar.test.ts"/>
 	</testsuite>
-	<testsuite name="calendar sync" time="0.003418" disabled="0" errors="0" tests="4" failures="0" skipped="0" timestamp="2026-11-05T13:33:07.612Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="publishes a local event as an all-day IST event linked back to its local id" time="0.000752" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\superapp-calendar.test.ts"/>
-		<testcase name="PATCHes only what changed" time="0.001230" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\superapp-calendar.test.ts"/>
-		<testcase name="publishes on update when the event was never mirrored" time="0.000718" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\superapp-calendar.test.ts"/>
-		<testcase name="withdraw cancels the central copy, and skips events that were never mirrored" time="0.000472" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\superapp-calendar.test.ts"/>
+	<testsuite name="calendar sync" time="0.003552" disabled="0" errors="0" tests="4" failures="0" skipped="0" timestamp="2026-11-05T13:47:08.987Z" hostname="LAPTOP-8S3BGJB9">
+		<testcase name="publishes a local event as an all-day IST event linked back to its local id" time="0.000768" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\superapp-calendar.test.ts"/>
+		<testcase name="PATCHes only what changed" time="0.001203" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\superapp-calendar.test.ts"/>
+		<testcase name="publishes on update when the event was never mirrored" time="0.000737" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\superapp-calendar.test.ts"/>
+		<testcase name="withdraw cancels the central copy, and skips events that were never mirrored" time="0.000536" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\superapp-calendar.test.ts"/>
 	</testsuite>
-	<testsuite name="validateTransaction — equivalence classes of each field" time="0.008461" disabled="0" errors="0" tests="16" failures="0" skipped="0" timestamp="2026-11-05T13:33:07.608Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="valid RESTOCK" time="0.002736" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="valid ISSUE within stock" time="0.000218" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="valid SCRAP within stock" time="0.000092" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="valid ADJUST (physical count)" time="0.000082" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="empty itemId" time="0.000237" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="whitespace-only itemId" time="0.000079" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="non-string itemId" time="0.000104" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="unknown type" time="0.000099" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="lower-case type" time="0.000085" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="quantity as numeric string" time="0.000065" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="quantity NaN" time="0.000080" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="quantity Infinity" time="0.000063" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="fractional quantity" time="0.000074" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="missing performedBy" time="0.000056" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="whitespace performedBy" time="0.000059" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="checks fields in a fixed order (itemId before type before quantity)" time="0.001530" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
+	<testsuite name="validateTransaction — equivalence classes of each field" time="0.007547" disabled="0" errors="0" tests="16" failures="0" skipped="0" timestamp="2026-11-05T13:47:08.984Z" hostname="LAPTOP-8S3BGJB9">
+		<testcase name="valid RESTOCK" time="0.001948" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
+		<testcase name="valid ISSUE within stock" time="0.000327" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
+		<testcase name="valid SCRAP within stock" time="0.000167" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
+		<testcase name="valid ADJUST (physical count)" time="0.000079" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
+		<testcase name="empty itemId" time="0.000245" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
+		<testcase name="whitespace-only itemId" time="0.000082" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
+		<testcase name="non-string itemId" time="0.000097" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
+		<testcase name="unknown type" time="0.000098" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
+		<testcase name="lower-case type" time="0.000090" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
+		<testcase name="quantity as numeric string" time="0.000068" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
+		<testcase name="quantity NaN" time="0.000081" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
+		<testcase name="quantity Infinity" time="0.000062" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
+		<testcase name="fractional quantity" time="0.000098" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
+		<testcase name="missing performedBy" time="0.000062" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
+		<testcase name="whitespace performedBy" time="0.001436" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
+		<testcase name="checks fields in a fixed order (itemId before type before quantity)" time="0.000208" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
 	</testsuite>
-	<testsuite name="validateTransaction — boundary values for quantity vs. stock on hand (stock = 20)" time="0.001964" disabled="0" errors="0" tests="22" failures="0" skipped="0" timestamp="2026-11-05T13:33:07.617Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="ISSUE quantity -1 is rejected" time="0.000353" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="ISSUE quantity 0 is rejected" time="0.000061" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
+	<testsuite name="validateTransaction — boundary values for quantity vs. stock on hand (stock = 20)" time="0.001833" disabled="0" errors="0" tests="22" failures="0" skipped="0" timestamp="2026-11-05T13:47:08.990Z" hostname="LAPTOP-8S3BGJB9">
+		<testcase name="ISSUE quantity -1 is rejected" time="0.000297" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
+		<testcase name="ISSUE quantity 0 is rejected" time="0.000055" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
 		<testcase name="ISSUE quantity 1 is accepted" time="0.000046" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="ISSUE quantity 10 is accepted" time="0.000037" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="ISSUE quantity 19 is accepted" time="0.000036" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="ISSUE quantity 20 is accepted" time="0.000036" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="ISSUE quantity 21 is rejected" time="0.000036" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="SCRAP quantity -1 is rejected" time="0.000033" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="SCRAP quantity 0 is rejected" time="0.000033" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="SCRAP quantity 1 is accepted" time="0.000032" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="SCRAP quantity 10 is accepted" time="0.000032" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="SCRAP quantity 19 is accepted" time="0.000033" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="SCRAP quantity 20 is accepted" time="0.000032" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="SCRAP quantity 21 is rejected" time="0.000032" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="ISSUE beyond stock reports requested and available amounts" time="0.000079" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="ISSUE of 1 from zero stock is rejected" time="0.000071" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="RESTOCK has no upper bound relative to stock on hand" time="0.000067" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="ADJUST to -1 is rejected (zero is a valid count)" time="0.000072" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="ADJUST to 0 is accepted (zero is a valid count)" time="0.000051" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="ADJUST to 1 is accepted (zero is a valid count)" time="0.000054" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="ADJUST error message mentions non-negative" time="0.000158" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="RESTOCK of 0 is rejected as not positive" time="0.000077" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
+		<testcase name="ISSUE quantity 10 is accepted" time="0.000036" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
+		<testcase name="ISSUE quantity 19 is accepted" time="0.000033" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
+		<testcase name="ISSUE quantity 20 is accepted" time="0.000042" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
+		<testcase name="ISSUE quantity 21 is rejected" time="0.000034" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
+		<testcase name="SCRAP quantity -1 is rejected" time="0.000031" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
+		<testcase name="SCRAP quantity 0 is rejected" time="0.000031" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
+		<testcase name="SCRAP quantity 1 is accepted" time="0.000031" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
+		<testcase name="SCRAP quantity 10 is accepted" time="0.000033" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
+		<testcase name="SCRAP quantity 19 is accepted" time="0.000032" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
+		<testcase name="SCRAP quantity 20 is accepted" time="0.000030" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
+		<testcase name="SCRAP quantity 21 is rejected" time="0.000033" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
+		<testcase name="ISSUE beyond stock reports requested and available amounts" time="0.000071" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
+		<testcase name="ISSUE of 1 from zero stock is rejected" time="0.000070" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
+		<testcase name="RESTOCK has no upper bound relative to stock on hand" time="0.000063" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
+		<testcase name="ADJUST to -1 is rejected (zero is a valid count)" time="0.000058" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
+		<testcase name="ADJUST to 0 is accepted (zero is a valid count)" time="0.000043" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
+		<testcase name="ADJUST to 1 is accepted (zero is a valid count)" time="0.000060" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
+		<testcase name="ADJUST error message mentions non-negative" time="0.000145" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
+		<testcase name="RESTOCK of 0 is rejected as not positive" time="0.000069" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
 	</testsuite>
-	<testsuite name="applyTransaction — balance arithmetic" time="0.000611" disabled="0" errors="0" tests="7" failures="0" skipped="0" timestamp="2026-11-05T13:33:07.618Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="RESTOCK 25 on 0 -> 25" time="0.000201" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="RESTOCK 1 on 100 -> 101" time="0.000041" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="ISSUE 1 on 100 -> 99" time="0.000034" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="ISSUE 7 on 7 -> 0" time="0.000043" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="SCRAP 3 on 12 -> 9" time="0.000046" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="ADJUST 0 on 50 -> 0" time="0.000036" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="ADJUST 80 on 0 -> 80" time="0.000033" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
+	<testsuite name="applyTransaction — balance arithmetic" time="0.000564" disabled="0" errors="0" tests="7" failures="0" skipped="0" timestamp="2026-11-05T13:47:08.992Z" hostname="LAPTOP-8S3BGJB9">
+		<testcase name="RESTOCK 25 on 0 -> 25" time="0.000144" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
+		<testcase name="RESTOCK 1 on 100 -> 101" time="0.000051" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
+		<testcase name="ISSUE 1 on 100 -> 99" time="0.000036" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
+		<testcase name="ISSUE 7 on 7 -> 0" time="0.000033" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
+		<testcase name="SCRAP 3 on 12 -> 9" time="0.000033" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
+		<testcase name="ADJUST 0 on 50 -> 0" time="0.000047" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
+		<testcase name="ADJUST 80 on 0 -> 80" time="0.000037" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
 	</testsuite>
-	<testsuite name="buildTransactionRecord" time="0.003590" disabled="0" errors="0" tests="3" failures="0" skipped="0" timestamp="2026-11-05T13:33:07.615Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="copies the request and the computed balances" time="0.002405" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="generates txn- prefixed ids that fit the VARCHAR(36) column and are unique" time="0.000844" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="stamps createdAt with the current time in ISO-8601" time="0.000209" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
+	<testsuite name="buildTransactionRecord" time="0.004184" disabled="0" errors="0" tests="3" failures="0" skipped="0" timestamp="2026-11-05T13:47:08.988Z" hostname="LAPTOP-8S3BGJB9">
+		<testcase name="copies the request and the computed balances" time="0.002298" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
+		<testcase name="generates txn- prefixed ids that fit the VARCHAR(36) column and are unique" time="0.001472" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
+		<testcase name="stamps createdAt with the current time in ISO-8601" time="0.000249" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
 	</testsuite>
-	<testsuite name="replayLedger — recomputing the balance chain" time="0.000920" disabled="0" errors="0" tests="4" failures="0" skipped="0" timestamp="2026-11-05T13:33:07.618Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="chains each entry from the previous balance" time="0.000387" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="stops at the first entry that would go negative and names it" time="0.000145" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="an empty chain keeps the opening balance" time="0.000111" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="ADJUST is not blocked by a low running balance" time="0.000073" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
+	<testsuite name="replayLedger — recomputing the balance chain" time="0.000893" disabled="0" errors="0" tests="4" failures="0" skipped="0" timestamp="2026-11-05T13:47:08.992Z" hostname="LAPTOP-8S3BGJB9">
+		<testcase name="chains each entry from the previous balance" time="0.000401" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
+		<testcase name="stops at the first entry that would go negative and names it" time="0.000140" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
+		<testcase name="an empty chain keeps the opening balance" time="0.000109" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
+		<testcase name="ADJUST is not blocked by a low running balance" time="0.000070" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
 	</testsuite>
 	<!-- tests 212 -->
 	<!-- suites 32 -->
@@ -283,5 +283,5 @@
 	<!-- cancelled 0 -->
 	<!-- skipped 0 -->
 	<!-- todo 0 -->
-	<!-- duration_ms 1264.5491 -->
+	<!-- duration_ms 1259.8474 -->
 </testsuites>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <testsuites>
-	<testsuite name="fuzz: API handlers reject malformed input with 4xx, never crash" time="5.849296" disabled="0" errors="0" tests="14" failures="11" skipped="0" timestamp="2026-11-05T13:34:12.349Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="POST /api/stock (120 mutated requests)" time="0.629595" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\fuzz\api.fuzz.test.ts" failure="1 distinct crash/5xx kinds found:&#10;  - reorderQty = 4294967296  ->  HTTP 500 {&amp;quot;error&amp;quot;:&amp;quot;Failed to create item&amp;quot;}&#10;&#10;1 !== 0&#10;">
+	<testsuite name="fuzz: API handlers reject malformed input with 4xx, never crash" time="6.774923" disabled="0" errors="0" tests="14" failures="11" skipped="0" timestamp="2026-11-05T13:48:12.324Z" hostname="LAPTOP-8S3BGJB9">
+		<testcase name="POST /api/stock (120 mutated requests)" time="0.818377" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\fuzz\api.fuzz.test.ts" failure="1 distinct crash/5xx kinds found:&#10;  - reorderQty = 4294967296  ->  HTTP 500 {&amp;quot;error&amp;quot;:&amp;quot;Failed to create item&amp;quot;}&#10;&#10;1 !== 0&#10;">
 			<failure type="testCodeFailure" message="1 distinct crash/5xx kinds found:&#10;  - reorderQty = 4294967296  ->  HTTP 500 {&amp;quot;error&amp;quot;:&amp;quot;Failed to create item&amp;quot;}&#10;&#10;1 !== 0">
 Error [ERR_TEST_FAILURE]: 1 distinct crash/5xx kinds found:
   - reorderQty = 4294967296  ->  HTTP 500 {"error":"Failed to create item"}
@@ -32,7 +32,7 @@ Error [ERR_TEST_FAILURE]: 1 distinct crash/5xx kinds found:
 }
 			</failure>
 		</testcase>
-		<testcase name="PATCH /api/stock/[itemId] (120 mutated requests)" time="0.432504" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\fuzz\api.fuzz.test.ts" failure="1 distinct crash/5xx kinds found:&#10;  - reorderQty = 9007199254740991  ->  HTTP 500 {&amp;quot;error&amp;quot;:&amp;quot;Database error during update&amp;quot;}&#10;&#10;1 !== 0&#10;">
+		<testcase name="PATCH /api/stock/[itemId] (120 mutated requests)" time="0.542983" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\fuzz\api.fuzz.test.ts" failure="1 distinct crash/5xx kinds found:&#10;  - reorderQty = 9007199254740991  ->  HTTP 500 {&amp;quot;error&amp;quot;:&amp;quot;Database error during update&amp;quot;}&#10;&#10;1 !== 0&#10;">
 			<failure type="testCodeFailure" message="1 distinct crash/5xx kinds found:&#10;  - reorderQty = 9007199254740991  ->  HTTP 500 {&amp;quot;error&amp;quot;:&amp;quot;Database error during update&amp;quot;}&#10;&#10;1 !== 0">
 [Error [ERR_TEST_FAILURE]: 1 distinct crash/5xx kinds found:
   - reorderQty = 9007199254740991  ->  HTTP 500 {"error":"Database error during update"}
@@ -60,7 +60,7 @@ Error [ERR_TEST_FAILURE]: 1 distinct crash/5xx kinds found:
 }
 			</failure>
 		</testcase>
-		<testcase name="POST /api/stock/[itemId]/transactions (120 mutated requests)" time="0.589348" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\fuzz\api.fuzz.test.ts" failure="2 distinct crash/5xx kinds found:&#10;  - whole body = null  ->  unhandled TypeError: Cannot read properties of null (reading 'type')&#10;  - quantity = 9007199254740991  ->  HTTP 500 {&amp;quot;error&amp;quot;:&amp;quot;Database error&amp;quot;}&#10;&#10;2 !== 0&#10;">
+		<testcase name="POST /api/stock/[itemId]/transactions (120 mutated requests)" time="0.705051" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\fuzz\api.fuzz.test.ts" failure="2 distinct crash/5xx kinds found:&#10;  - whole body = null  ->  unhandled TypeError: Cannot read properties of null (reading 'type')&#10;  - quantity = 9007199254740991  ->  HTTP 500 {&amp;quot;error&amp;quot;:&amp;quot;Database error&amp;quot;}&#10;&#10;2 !== 0&#10;">
 			<failure type="testCodeFailure" message="2 distinct crash/5xx kinds found:&#10;  - whole body = null  ->  unhandled TypeError: Cannot read properties of null (reading 'type')&#10;  - quantity = 9007199254740991  ->  HTTP 500 {&amp;quot;error&amp;quot;:&amp;quot;Database error&amp;quot;}&#10;&#10;2 !== 0">
 [Error [ERR_TEST_FAILURE]: 2 distinct crash/5xx kinds found:
   - whole body = null  ->  unhandled TypeError: Cannot read properties of null (reading 'type')
@@ -90,7 +90,7 @@ Error [ERR_TEST_FAILURE]: 1 distinct crash/5xx kinds found:
 }
 			</failure>
 		</testcase>
-		<testcase name="PATCH /api/transactions/[id] (120 mutated requests)" time="0.650730" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\fuzz\api.fuzz.test.ts" failure="1 distinct crash/5xx kinds found:&#10;  - whole body = null  ->  unhandled TypeError: Cannot read properties of null (reading 'quantity')&#10;&#10;1 !== 0&#10;">
+		<testcase name="PATCH /api/transactions/[id] (120 mutated requests)" time="0.801830" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\fuzz\api.fuzz.test.ts" failure="1 distinct crash/5xx kinds found:&#10;  - whole body = null  ->  unhandled TypeError: Cannot read properties of null (reading 'quantity')&#10;&#10;1 !== 0&#10;">
 			<failure type="testCodeFailure" message="1 distinct crash/5xx kinds found:&#10;  - whole body = null  ->  unhandled TypeError: Cannot read properties of null (reading 'quantity')&#10;&#10;1 !== 0">
 [Error [ERR_TEST_FAILURE]: 1 distinct crash/5xx kinds found:
   - whole body = null  ->  unhandled TypeError: Cannot read properties of null (reading 'quantity')
@@ -118,7 +118,7 @@ Error [ERR_TEST_FAILURE]: 1 distinct crash/5xx kinds found:
 }
 			</failure>
 		</testcase>
-		<testcase name="POST /api/assets (120 mutated requests)" time="0.559491" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\fuzz\api.fuzz.test.ts" failure="2 distinct crash/5xx kinds found:&#10;  - department = 9007199254740991  ->  unhandled TypeError: Cannot read properties of undefined (reading 'call')&#10;  - whole body = null  ->  unhandled TypeError: Cannot destructure property 'name' of 'body' as it is null.&#10;&#10;2 !== 0&#10;">
+		<testcase name="POST /api/assets (120 mutated requests)" time="0.622269" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\fuzz\api.fuzz.test.ts" failure="2 distinct crash/5xx kinds found:&#10;  - department = 9007199254740991  ->  unhandled TypeError: Cannot read properties of undefined (reading 'call')&#10;  - whole body = null  ->  unhandled TypeError: Cannot destructure property 'name' of 'body' as it is null.&#10;&#10;2 !== 0&#10;">
 			<failure type="testCodeFailure" message="2 distinct crash/5xx kinds found:&#10;  - department = 9007199254740991  ->  unhandled TypeError: Cannot read properties of undefined (reading 'call')&#10;  - whole body = null  ->  unhandled TypeError: Cannot destructure property 'name' of 'body' as it is null.&#10;&#10;2 !== 0">
 [Error [ERR_TEST_FAILURE]: 2 distinct crash/5xx kinds found:
   - department = 9007199254740991  ->  unhandled TypeError: Cannot read properties of undefined (reading 'call')
@@ -148,7 +148,7 @@ Error [ERR_TEST_FAILURE]: 1 distinct crash/5xx kinds found:
 }
 			</failure>
 		</testcase>
-		<testcase name="PUT /api/assets/[id]/schedule (120 mutated requests)" time="0.139278" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\fuzz\api.fuzz.test.ts" failure="2 distinct crash/5xx kinds found:&#10;  - whole body = null  ->  unhandled TypeError: Cannot read properties of null (reading 'nextMaintenanceDate')&#10;  - byte flip @29: {&amp;quot;nextMaintenanceDate&amp;quot;:&amp;quot;2027-41-01&amp;quot;}  ->  HTTP 500 {&amp;quot;error&amp;quot;:&amp;quot;Database error&amp;quot;}&#10;&#10;2 !== 0&#10;">
+		<testcase name="PUT /api/assets/[id]/schedule (120 mutated requests)" time="0.152742" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\fuzz\api.fuzz.test.ts" failure="2 distinct crash/5xx kinds found:&#10;  - whole body = null  ->  unhandled TypeError: Cannot read properties of null (reading 'nextMaintenanceDate')&#10;  - byte flip @29: {&amp;quot;nextMaintenanceDate&amp;quot;:&amp;quot;2027-41-01&amp;quot;}  ->  HTTP 500 {&amp;quot;error&amp;quot;:&amp;quot;Database error&amp;quot;}&#10;&#10;2 !== 0&#10;">
 			<failure type="testCodeFailure" message="2 distinct crash/5xx kinds found:&#10;  - whole body = null  ->  unhandled TypeError: Cannot read properties of null (reading 'nextMaintenanceDate')&#10;  - byte flip @29: {&amp;quot;nextMaintenanceDate&amp;quot;:&amp;quot;2027-41-01&amp;quot;}  ->  HTTP 500 {&amp;quot;error&amp;quot;:&amp;quot;Database error&amp;quot;}&#10;&#10;2 !== 0">
 [Error [ERR_TEST_FAILURE]: 2 distinct crash/5xx kinds found:
   - whole body = null  ->  unhandled TypeError: Cannot read properties of null (reading 'nextMaintenanceDate')
@@ -178,7 +178,7 @@ Error [ERR_TEST_FAILURE]: 1 distinct crash/5xx kinds found:
 }
 			</failure>
 		</testcase>
-		<testcase name="POST /api/assets/[id]/maintenance (120 mutated requests)" time="0.826839" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\fuzz\api.fuzz.test.ts" failure="1 distinct crash/5xx kinds found:&#10;  - whole body = null  ->  unhandled TypeError: Cannot destructure property 'completedAt' of 'body' as it is null.&#10;&#10;1 !== 0&#10;">
+		<testcase name="POST /api/assets/[id]/maintenance (120 mutated requests)" time="0.877337" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\fuzz\api.fuzz.test.ts" failure="1 distinct crash/5xx kinds found:&#10;  - whole body = null  ->  unhandled TypeError: Cannot destructure property 'completedAt' of 'body' as it is null.&#10;&#10;1 !== 0&#10;">
 			<failure type="testCodeFailure" message="1 distinct crash/5xx kinds found:&#10;  - whole body = null  ->  unhandled TypeError: Cannot destructure property 'completedAt' of 'body' as it is null.&#10;&#10;1 !== 0">
 [Error [ERR_TEST_FAILURE]: 1 distinct crash/5xx kinds found:
   - whole body = null  ->  unhandled TypeError: Cannot destructure property 'completedAt' of 'body' as it is null.
@@ -206,7 +206,7 @@ Error [ERR_TEST_FAILURE]: 1 distinct crash/5xx kinds found:
 }
 			</failure>
 		</testcase>
-		<testcase name="POST /api/notes (120 mutated requests)" time="0.397399" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\fuzz\api.fuzz.test.ts" failure="1 distinct crash/5xx kinds found:&#10;  - whole body = null  ->  HTTP 500 {&amp;quot;error&amp;quot;:&amp;quot;Failed to post note&amp;quot;}&#10;&#10;1 !== 0&#10;">
+		<testcase name="POST /api/notes (120 mutated requests)" time="0.434060" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\fuzz\api.fuzz.test.ts" failure="1 distinct crash/5xx kinds found:&#10;  - whole body = null  ->  HTTP 500 {&amp;quot;error&amp;quot;:&amp;quot;Failed to post note&amp;quot;}&#10;&#10;1 !== 0&#10;">
 			<failure type="testCodeFailure" message="1 distinct crash/5xx kinds found:&#10;  - whole body = null  ->  HTTP 500 {&amp;quot;error&amp;quot;:&amp;quot;Failed to post note&amp;quot;}&#10;&#10;1 !== 0">
 [Error [ERR_TEST_FAILURE]: 1 distinct crash/5xx kinds found:
   - whole body = null  ->  HTTP 500 {"error":"Failed to post note"}
@@ -234,8 +234,8 @@ Error [ERR_TEST_FAILURE]: 1 distinct crash/5xx kinds found:
 }
 			</failure>
 		</testcase>
-		<testcase name="POST /api/modules (120 mutated requests)" time="0.367793" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\fuzz\api.fuzz.test.ts"/>
-		<testcase name="POST /api/audit (120 mutated requests)" time="0.283285" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\fuzz\api.fuzz.test.ts" failure="1 distinct crash/5xx kinds found:&#10;  - whole body = null  ->  HTTP 500 {&amp;quot;error&amp;quot;:&amp;quot;Failed to record audit log entry&amp;quot;}&#10;&#10;1 !== 0&#10;">
+		<testcase name="POST /api/modules (120 mutated requests)" time="0.490367" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\fuzz\api.fuzz.test.ts"/>
+		<testcase name="POST /api/audit (120 mutated requests)" time="0.336448" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\fuzz\api.fuzz.test.ts" failure="1 distinct crash/5xx kinds found:&#10;  - whole body = null  ->  HTTP 500 {&amp;quot;error&amp;quot;:&amp;quot;Failed to record audit log entry&amp;quot;}&#10;&#10;1 !== 0&#10;">
 			<failure type="testCodeFailure" message="1 distinct crash/5xx kinds found:&#10;  - whole body = null  ->  HTTP 500 {&amp;quot;error&amp;quot;:&amp;quot;Failed to record audit log entry&amp;quot;}&#10;&#10;1 !== 0">
 [Error [ERR_TEST_FAILURE]: 1 distinct crash/5xx kinds found:
   - whole body = null  ->  HTTP 500 {"error":"Failed to record audit log entry"}
@@ -263,7 +263,7 @@ Error [ERR_TEST_FAILURE]: 1 distinct crash/5xx kinds found:
 }
 			</failure>
 		</testcase>
-		<testcase name="POST /api/calendar (120 mutated requests)" time="0.265564" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\fuzz\api.fuzz.test.ts" failure="2 distinct crash/5xx kinds found:&#10;  - recurrence = 0.5  ->  unhandled TypeError: event.recurrence.toLowerCase is not a function&#10;  - whole body = null  ->  unhandled TypeError: Cannot destructure property 'title' of 'body' as it is null.&#10;&#10;2 !== 0&#10;">
+		<testcase name="POST /api/calendar (120 mutated requests)" time="0.244997" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\fuzz\api.fuzz.test.ts" failure="2 distinct crash/5xx kinds found:&#10;  - recurrence = 0.5  ->  unhandled TypeError: event.recurrence.toLowerCase is not a function&#10;  - whole body = null  ->  unhandled TypeError: Cannot destructure property 'title' of 'body' as it is null.&#10;&#10;2 !== 0&#10;">
 			<failure type="testCodeFailure" message="2 distinct crash/5xx kinds found:&#10;  - recurrence = 0.5  ->  unhandled TypeError: event.recurrence.toLowerCase is not a function&#10;  - whole body = null  ->  unhandled TypeError: Cannot destructure property 'title' of 'body' as it is null.&#10;&#10;2 !== 0">
 [Error [ERR_TEST_FAILURE]: 2 distinct crash/5xx kinds found:
   - recurrence = 0.5  ->  unhandled TypeError: event.recurrence.toLowerCase is not a function
@@ -293,7 +293,7 @@ Error [ERR_TEST_FAILURE]: 1 distinct crash/5xx kinds found:
 }
 			</failure>
 		</testcase>
-		<testcase name="PATCH /api/calendar/[id] (120 mutated requests)" time="0.065585" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\fuzz\api.fuzz.test.ts" failure="1 distinct crash/5xx kinds found:&#10;  - whole body = null  ->  unhandled TypeError: Cannot destructure property 'title' of 'body' as it is null.&#10;&#10;1 !== 0&#10;">
+		<testcase name="PATCH /api/calendar/[id] (120 mutated requests)" time="0.059179" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\fuzz\api.fuzz.test.ts" failure="1 distinct crash/5xx kinds found:&#10;  - whole body = null  ->  unhandled TypeError: Cannot destructure property 'title' of 'body' as it is null.&#10;&#10;1 !== 0&#10;">
 			<failure type="testCodeFailure" message="1 distinct crash/5xx kinds found:&#10;  - whole body = null  ->  unhandled TypeError: Cannot destructure property 'title' of 'body' as it is null.&#10;&#10;1 !== 0">
 [Error [ERR_TEST_FAILURE]: 1 distinct crash/5xx kinds found:
   - whole body = null  ->  unhandled TypeError: Cannot destructure property 'title' of 'body' as it is null.
@@ -321,22 +321,22 @@ Error [ERR_TEST_FAILURE]: 1 distinct crash/5xx kinds found:
 }
 			</failure>
 		</testcase>
-		<testcase name="after fuzzing, every ledger entry is still arithmetically consistent" time="0.011837" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\fuzz\api.fuzz.test.ts"/>
-		<testcase name="after fuzzing, each item's stock on hand still equals its latest ledger balance" time="0.008182" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\fuzz\api.fuzz.test.ts"/>
+		<testcase name="after fuzzing, every ledger entry is still arithmetically consistent" time="0.021061" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\fuzz\api.fuzz.test.ts"/>
+		<testcase name="after fuzzing, each item's stock on hand still equals its latest ledger balance" time="0.008052" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\fuzz\api.fuzz.test.ts"/>
 	</testsuite>
-	<testsuite name="fuzz: transaction validation never permits negative or fractional stock" time="0.040496" disabled="0" errors="0" tests="1" failures="0" skipped="0" timestamp="2026-11-05T13:34:18.252Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="5000 random requests" time="0.039202" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\fuzz\logic.fuzz.test.ts"/>
+	<testsuite name="fuzz: transaction validation never permits negative or fractional stock" time="0.039212" disabled="0" errors="0" tests="1" failures="0" skipped="0" timestamp="2026-11-05T13:48:19.126Z" hostname="LAPTOP-8S3BGJB9">
+		<testcase name="5000 random requests" time="0.037613" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\fuzz\logic.fuzz.test.ts"/>
 	</testsuite>
-	<testsuite name="fuzz: ledger replay keeps the chain consistent" time="0.023174" disabled="0" errors="0" tests="1" failures="0" skipped="0" timestamp="2026-11-05T13:34:18.270Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="5000 random ledgers" time="0.022953" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\fuzz\logic.fuzz.test.ts"/>
+	<testsuite name="fuzz: ledger replay keeps the chain consistent" time="0.025764" disabled="0" errors="0" tests="1" failures="0" skipped="0" timestamp="2026-11-05T13:48:19.140Z" hostname="LAPTOP-8S3BGJB9">
+		<testcase name="5000 random ledgers" time="0.025201" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\fuzz\logic.fuzz.test.ts"/>
 	</testsuite>
-	<testsuite name="fuzz: alert computation" time="0.023668" disabled="0" errors="0" tests="2" failures="0" skipped="0" timestamp="2026-11-05T13:34:18.270Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="500 random inventories" time="0.022146" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\fuzz\logic.fuzz.test.ts"/>
-		<testcase name="status and severity agree on random (including negative) pairs" time="0.001233" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\fuzz\logic.fuzz.test.ts"/>
+	<testsuite name="fuzz: alert computation" time="0.021653" disabled="0" errors="0" tests="2" failures="0" skipped="0" timestamp="2026-11-05T13:48:19.145Z" hostname="LAPTOP-8S3BGJB9">
+		<testcase name="500 random inventories" time="0.020234" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\fuzz\logic.fuzz.test.ts"/>
+		<testcase name="status and severity agree on random (including negative) pairs" time="0.001076" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\fuzz\logic.fuzz.test.ts"/>
 	</testsuite>
-	<testsuite name="fuzz: identity parsing never crashes on hostile input" time="0.147357" disabled="0" errors="0" tests="2" failures="1" skipped="0" timestamp="2026-11-05T13:34:18.147Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="extractUserFromHeaders on 5000 random header sets and bearer tokens" time="0.139883" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\fuzz\logic.fuzz.test.ts"/>
-		<testcase name="getActorId always resolves to a real team member (1000 random requests)" time="0.006750" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\fuzz\logic.fuzz.test.ts" failure="Got unwanted exception: {&amp;quot;cookie&amp;quot;:&amp;quot; _Y; sr-acting-user=%E0%A4&amp;quot;}&#10;Actual message: &amp;quot;URI malformed&amp;quot;">
+	<testsuite name="fuzz: identity parsing never crashes on hostile input" time="0.133973" disabled="0" errors="0" tests="2" failures="1" skipped="0" timestamp="2026-11-05T13:48:19.033Z" hostname="LAPTOP-8S3BGJB9">
+		<testcase name="extractUserFromHeaders on 5000 random header sets and bearer tokens" time="0.124730" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\fuzz\logic.fuzz.test.ts"/>
+		<testcase name="getActorId always resolves to a real team member (1000 random requests)" time="0.008809" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\fuzz\logic.fuzz.test.ts" failure="Got unwanted exception: {&amp;quot;cookie&amp;quot;:&amp;quot; _Y; sr-acting-user=%E0%A4&amp;quot;}&#10;Actual message: &amp;quot;URI malformed&amp;quot;">
 			<failure type="testCodeFailure" message="Got unwanted exception: {&amp;quot;cookie&amp;quot;:&amp;quot; _Y; sr-acting-user=%E0%A4&amp;quot;}&#10;Actual message: &amp;quot;URI malformed&amp;quot;">
 Error [ERR_TEST_FAILURE]: Got unwanted exception: {"cookie":" _Y; sr-acting-user=%E0%A4"}
 Actual message: "URI malformed"
@@ -376,11 +376,11 @@ Actual message: "URI malformed"
 			</failure>
 		</testcase>
 	</testsuite>
-	<testsuite name="fuzz: hierarchy helpers terminate on arbitrary (even cyclic) graphs" time="0.014765" disabled="0" errors="0" tests="1" failures="0" skipped="0" timestamp="2026-11-05T13:34:18.280Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="1000 random department graphs" time="0.014529" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\fuzz\logic.fuzz.test.ts"/>
+	<testsuite name="fuzz: hierarchy helpers terminate on arbitrary (even cyclic) graphs" time="0.014347" disabled="0" errors="0" tests="1" failures="0" skipped="0" timestamp="2026-11-05T13:48:19.153Z" hostname="LAPTOP-8S3BGJB9">
+		<testcase name="1000 random department graphs" time="0.014107" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\fuzz\logic.fuzz.test.ts"/>
 	</testsuite>
-	<testsuite name="fuzz: calendar date arithmetic" time="0.024053" disabled="0" errors="0" tests="1" failures="0" skipped="0" timestamp="2026-11-05T13:34:18.270Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="addDays(addDays(d, n), -n) == d for random dates and offsets" time="0.023869" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\fuzz\logic.fuzz.test.ts"/>
+	<testsuite name="fuzz: calendar date arithmetic" time="0.024795" disabled="0" errors="0" tests="1" failures="0" skipped="0" timestamp="2026-11-05T13:48:19.143Z" hostname="LAPTOP-8S3BGJB9">
+		<testcase name="addDays(addDays(d, n), -n) == d for random dates and offsets" time="0.024072" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\fuzz\logic.fuzz.test.ts"/>
 	</testsuite>
 	<!-- tests 22 -->
 	<!-- suites 7 -->
@@ -389,5 +389,5 @@ Actual message: "URI malformed"
 	<!-- cancelled 0 -->
 	<!-- skipped 0 -->
 	<!-- todo 0 -->
-	<!-- duration_ms 6449.0312 -->
+	<!-- duration_ms 7360.363 -->
 </testsuites>

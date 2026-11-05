@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-05T13:35:07.840Z",
+  "generatedAt": "2026-11-05T13:49:08.019Z",
   "node": "v24.20.0",
   "mysql": "8.0.46",
   "suites": {
@@ -12,7 +12,7 @@
       "failed": 0,
       "skipped": 0,
       "cancelled": 0,
-      "durationMs": 1264.5491,
+      "durationMs": 1259.8474,
       "coverage": {
         "lines": 82.55,
         "branches": 90.77,
@@ -28,7 +28,7 @@
       "failed": 3,
       "skipped": 0,
       "cancelled": 0,
-      "durationMs": 4612.7554,
+      "durationMs": 4354.8532,
       "coverage": {
         "lines": 87.16,
         "branches": 84.02,
@@ -44,7 +44,7 @@
       "failed": 0,
       "skipped": 0,
       "cancelled": 0,
-      "durationMs": 38970.3712
+      "durationMs": 40496.5441
     },
     "fuzz": {
       "label": "Fuzz tests",
@@ -55,7 +55,7 @@
       "failed": 12,
       "skipped": 0,
       "cancelled": 0,
-      "durationMs": 6449.0312
+      "durationMs": 7360.363
     },
     "mutation": {
       "label": "Mutation testing",
@@ -73,7 +73,7 @@
           "description": "ADJUST rejects a zero count",
           "status": "KILLED",
           "failingTests": 1,
-          "ms": 1247
+          "ms": 1916
         },
         {
           "file": "transactions.ts",
@@ -81,7 +81,7 @@
           "description": "zero quantity accepted for RESTOCK/ISSUE",
           "status": "KILLED",
           "failingTests": 3,
-          "ms": 1473
+          "ms": 1067
         },
         {
           "file": "transactions.ts",
@@ -89,7 +89,7 @@
           "description": "issuing the exact stock on hand is refused",
           "status": "KILLED",
           "failingTests": 2,
-          "ms": 1074
+          "ms": 958
         },
         {
           "file": "transactions.ts",
@@ -97,7 +97,7 @@
           "description": "SCRAP skips the negative-stock guard",
           "status": "KILLED",
           "failingTests": 1,
-          "ms": 952
+          "ms": 930
         },
         {
           "file": "transactions.ts",
@@ -105,7 +105,7 @@
           "description": "fractional quantities accepted",
           "status": "KILLED",
           "failingTests": 3,
-          "ms": 903
+          "ms": 995
         },
         {
           "file": "transactions.ts",
@@ -113,7 +113,7 @@
           "description": "blank performedBy accepted",
           "status": "KILLED",
           "failingTests": 1,
-          "ms": 975
+          "ms": 956
         },
         {
           "file": "transactions.ts",
@@ -121,7 +121,7 @@
           "description": "RESTOCK subtracts",
           "status": "KILLED",
           "failingTests": 3,
-          "ms": 971
+          "ms": 972
         },
         {
           "file": "transactions.ts",
@@ -129,7 +129,7 @@
           "description": "ISSUE/SCRAP adds",
           "status": "KILLED",
           "failingTests": 5,
-          "ms": 1059
+          "ms": 1138
         },
         {
           "file": "transactions.ts",
@@ -137,7 +137,7 @@
           "description": "ADJUST adds instead of setting",
           "status": "KILLED",
           "failingTests": 1,
-          "ms": 1006
+          "ms": 994
         },
         {
           "file": "transactions.ts",
@@ -145,7 +145,7 @@
           "description": "replay refuses an issue that empties stock",
           "status": "KILLED",
           "failingTests": 1,
-          "ms": 1035
+          "ms": 982
         },
         {
           "file": "alerts.ts",
@@ -153,7 +153,7 @@
           "description": "empty shelf not CRITICAL",
           "status": "KILLED",
           "failingTests": 4,
-          "ms": 1047
+          "ms": 1002
         },
         {
           "file": "alerts.ts",
@@ -161,7 +161,7 @@
           "description": "stock == threshold not WARNING",
           "status": "KILLED",
           "failingTests": 5,
-          "ms": 1155
+          "ms": 983
         },
         {
           "file": "alerts.ts",
@@ -169,7 +169,7 @@
           "description": "WARNING sorted before CRITICAL",
           "status": "KILLED",
           "failingTests": 4,
-          "ms": 1177
+          "ms": 966
         },
         {
           "file": "alerts.ts",
@@ -177,7 +177,7 @@
           "description": "alerts sorted by descending stock",
           "status": "KILLED",
           "failingTests": 3,
-          "ms": 1191
+          "ms": 1011
         },
         {
           "file": "alerts.ts",
@@ -185,7 +185,7 @@
           "description": "module filter inverted",
           "status": "KILLED",
           "failingTests": 3,
-          "ms": 1159
+          "ms": 1126
         },
         {
           "file": "types.ts",
@@ -193,7 +193,7 @@
           "description": "status: stock == threshold shown as in-stock",
           "status": "KILLED",
           "failingTests": 2,
-          "ms": 1547
+          "ms": 1062
         },
         {
           "file": "types.ts",
@@ -201,7 +201,7 @@
           "description": "status: zero stock shown as low-stock",
           "status": "KILLED",
           "failingTests": 2,
-          "ms": 951
+          "ms": 1068
         },
         {
           "file": "departments.ts",
@@ -209,7 +209,7 @@
           "description": "dangling parent id crashes tree build",
           "status": "KILLED",
           "failingTests": 1,
-          "ms": 1037
+          "ms": 1006
         },
         {
           "file": "departments.ts",
@@ -217,7 +217,7 @@
           "description": "flattened depth not incremented",
           "status": "KILLED",
           "failingTests": 1,
-          "ms": 1021
+          "ms": 992
         },
         {
           "file": "departments.ts",
@@ -225,7 +225,7 @@
           "description": "breadcrumb built in reverse",
           "status": "KILLED",
           "failingTests": 3,
-          "ms": 974
+          "ms": 1033
         },
         {
           "file": "departments.ts",
@@ -233,7 +233,7 @@
           "description": "ancestor walk loses cycle guard",
           "status": "KILLED",
           "failingTests": 1,
-          "ms": 10656
+          "ms": 11154
         },
         {
           "file": "users.ts",
@@ -241,7 +241,7 @@
           "description": "two-word names use first two letters",
           "status": "KILLED",
           "failingTests": 1,
-          "ms": 1167
+          "ms": 1037
         },
         {
           "file": "users.ts",
@@ -249,7 +249,7 @@
           "description": "single-word initials truncated to one letter",
           "status": "KILLED",
           "failingTests": 1,
-          "ms": 982
+          "ms": 952
         },
         {
           "file": "identity.ts",
@@ -257,7 +257,7 @@
           "description": "x-user-id header ignored",
           "status": "KILLED",
           "failingTests": 3,
-          "ms": 1023
+          "ms": 1476
         },
         {
           "file": "identity.ts",
@@ -265,7 +265,7 @@
           "description": "cookie value not URL-decoded",
           "status": "KILLED",
           "failingTests": 1,
-          "ms": 1013
+          "ms": 1078
         },
         {
           "file": "identity.ts",
@@ -273,7 +273,7 @@
           "description": "unknown header id trusted",
           "status": "KILLED",
           "failingTests": 1,
-          "ms": 1020
+          "ms": 1030
         },
         {
           "file": "calendar-events.ts",
@@ -281,7 +281,7 @@
           "description": "event due today shown as overdue",
           "status": "KILLED",
           "failingTests": 1,
-          "ms": 1144
+          "ms": 972
         },
         {
           "file": "calendar-events.ts",
@@ -289,7 +289,7 @@
           "description": "four restock reminders instead of three",
           "status": "KILLED",
           "failingTests": 1,
-          "ms": 1102
+          "ms": 1067
         },
         {
           "file": "calendar-events.ts",
@@ -297,7 +297,7 @@
           "description": "completed custom events shown as pending",
           "status": "KILLED",
           "failingTests": 1,
-          "ms": 1108
+          "ms": 975
         },
         {
           "file": "calendar-events.ts",
@@ -305,7 +305,7 @@
           "description": "month off by one in date keys",
           "status": "KILLED",
           "failingTests": 12,
-          "ms": 1072
+          "ms": 988
         },
         {
           "file": "calendar-bin.ts",
@@ -313,7 +313,7 @@
           "description": "expired events kept in the bin",
           "status": "KILLED",
           "failingTests": 1,
-          "ms": 1049
+          "ms": 939
         },
         {
           "file": "audit.ts",
@@ -321,7 +321,7 @@
           "description": "action filter inverted (offline)",
           "status": "KILLED",
           "failingTests": 1,
-          "ms": 1049
+          "ms": 990
         },
         {
           "file": "audit.ts",
@@ -329,7 +329,7 @@
           "description": "entries appended instead of newest-first",
           "status": "KILLED",
           "failingTests": 6,
-          "ms": 1138
+          "ms": 976
         },
         {
           "file": "entity-notes.ts",
@@ -337,7 +337,7 @@
           "description": "note content not trimmed",
           "status": "KILLED",
           "failingTests": 1,
-          "ms": 984
+          "ms": 922
         },
         {
           "file": "entity-notes.ts",
@@ -345,7 +345,7 @@
           "description": "audit excerpt never truncated",
           "status": "KILLED",
           "failingTests": 1,
-          "ms": 981
+          "ms": 885
         }
       ]
     }
