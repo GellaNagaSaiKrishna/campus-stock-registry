@@ -1,4 +1,4 @@
-# Test Phase 2 Report — Stock Registry with Low-Stock Alert System
+# Week 2 Test Report — Stock Registry with Low-Stock Alert System
 
 **Project 28 · Campus Infra Management System · Group 27**
 Run date: 5 Nov 2026 · Node.js v24.20.0 · MySQL 8.0.46 · Next.js 14.2.29 · Microsoft Edge (headless; version 156 installed on the test machine)
@@ -8,9 +8,9 @@ All test counts, coverage figures and durations in this report come from that ru
 
 ---
 
-## 1. Changes since the Phase 1 report
+## 1. Changes since the Week 1 report
 
-**Code under test.** Two integrations were added after Phase 1:
+**Code under test.** Two integrations were added after Week 1:
 - **SuperApp Global Calendar integration.** Custom calendar events are mirrored to the SuperApp calendar, and a new route, `GET /api/calendar/campus`, shows other modules' events.
 - **Persistent calendar events.** Calendar events now live in a MySQL table, `calendar_events` (migration `005_add_calendar_events.sql`, plus 2 seeded events). Before, they were kept only in the server's memory. A strict date check, `isValidDateKey`, was also added; at the moment only the campus route uses it.
 
@@ -32,12 +32,12 @@ Seven existing tests were updated for the new code (none of them was removed):
 
 One mutant ("expired events kept in the bin") was moved from `calendar-bin.ts` to `calendar-store.ts`, because that code moved there.
 
-**Corrections to the Phase 1 report.** Review feedback and a recount found these errors in Phase 1:
+**Corrections to the Week 1 report.** Review feedback and a recount found these errors in Week 1:
 
-| Phase 1 report said | Correct |
+| Week 1 report said | Correct |
 |---|---|
 | Mutation-based fuzzing of **11** write endpoints, **1,320** requests (11 × 120) | **12** write endpoints, **1,440** requests (12 × 120). The 12 endpoints are listed in Section 2. |
-| Integration tests cover "all **25** API route handlers" | At Phase 1 the app had **23** API route files, and the integration tests covered all 23. (It now has 24; see Section 2.) |
+| Integration tests cover "all **25** API route handlers" | At Week 1 the app had **23** API route files, and the integration tests covered all 23. (It now has 24; see Section 2.) |
 | Random fuzzing uses "5,000 inputs per property" | It uses **500 to 5,000** inputs depending on the property (see Section 2). |
 | Mutants are "relational, arithmetic, logical, constant and statement" | There are **8** operator classes (see Section 2). |
 | D3 is caused by the in-memory store keeping purged entries | The cause is more specific (see D3 in Section 4). |
@@ -81,7 +81,7 @@ Techniques used:
 
 All 19 failures were investigated. Each one is a real defect in the application, not a mistake in a test. The failing tests stay in the suite as regression tests and will pass once the defects are fixed.
 
-- **15 failures (D1–D8)** are the same ones as in Phase 1. These defects are **not fixed yet**.
+- **15 failures (D1–D8)** are the same ones as in Week 1. These defects are **not fixed yet**.
 - **4 failures (D9 and D10)** are **new**. They were found by the new calendar-persistence integration tests.
 
 | ID | Defect | Found by | Failing tests |
