@@ -30,16 +30,16 @@ export async function GET(request: NextRequest) {
     }
 
     if (type === 'events') {
-      return NextResponse.json(getRecycledCalendarEvents(), { status: 200 });
+      return NextResponse.json(await getRecycledCalendarEvents(), { status: 200 });
     }
 
     if (type === 'all') {
-      const [items, notes, transactions] = await Promise.all([
+      const [items, notes, transactions, events] = await Promise.all([
         getRecycledItems(),
         getRecycledEntityNotes(),
         getRecycledTransactions(),
+        getRecycledCalendarEvents(),
       ]);
-      const events = getRecycledCalendarEvents();
       return NextResponse.json({ items, notes, transactions, events }, { status: 200 });
     }
 

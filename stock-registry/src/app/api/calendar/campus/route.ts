@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { calendarEvents } from '@/lib/calendar-store';
+import { getStoredCalendarEvents } from '@/lib/calendar-store';
 import {
   CentralCalendarError,
   campusDayStart,
   isCentralCalendarConfigured,
+  isValidDateKey,
   listAllCentralEvents,
   toCampusDateKey,
   toCampusTime,
@@ -33,8 +34,6 @@ export interface CampusCalendarResponse {
   requestId?: string | null;
 }
 
-const DATE_KEY = /^\d{4}-\d{2}-\d{2}$/;
-
 /**
  * GET /api/calendar/campus?from=YYYY-MM-DD&to=YYYY-MM-DD
  * Server-side proxy to the SuperApp Global Calendar (module credentials never
@@ -53,8 +52,11 @@ export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const from = searchParams.get('from');
   const to = searchParams.get('to');
-  if ((from && !DATE_KEY.test(from)) || (to && !DATE_KEY.test(to))) {
+  if ((from && !isValidDateKey(from)) || (to && !isValidDateKey(to))) {
     return NextResponse.json({ error: 'from and to must be ISO dates (YYYY-MM-DD)' }, { status: 400 });
+  }
+  if (from && to && from > to) {
+    return NextResponse.json({ error: 'from must be on or before to' }, { status: 400 });
   }
 
   // `to` is inclusive for callers, so query up to the start of the next day
@@ -70,8 +72,9 @@ export async function GET(request: NextRequest) {
       to: toExclusive,
     });
 
+    const storedEvents = await getStoredCalendarEvents();
     const ownCentralIds = new Set(
-      calendarEvents()
+      storedEvents
         .map((e) => e.centralEventId)
         .filter((id): id is string => Boolean(id))
     );

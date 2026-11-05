@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { recordAuditLog } from '@/lib/audit';
 import { getActorId } from '@/lib/identity';
 import { userDisplayName } from '@/lib/users';
-import { activeCalendarEvents } from '@/lib/calendar-store';
+import { getCalendarEventById, updateCalendarEvent } from '@/lib/calendar-store';
 import type { CalendarEventRecord } from '@/lib/calendar-store';
 import { recycleCalendarEvent } from '@/lib/calendar-bin';
 import { syncCalendarEventUpdate } from '@/lib/calendar-sync';
@@ -51,8 +51,8 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
     return NextResponse.json({ error: 'status must be COMPLETED or SCHEDULED' }, { status: 400 });
   }
 
-  const event = activeCalendarEvents().find((e) => e.id === params.eventId);
-  if (!event) {
+  const event = await getCalendarEventById(params.eventId);
+  if (!event || event.deletedAt) {
     return NextResponse.json({ error: 'Calendar event not found' }, { status: 404 });
   }
 
@@ -114,6 +114,8 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
         : `Reopened "${event.title}" (due ${event.targetDate})`,
     });
   }
+
+  await updateCalendarEvent(event);
 
   return NextResponse.json(event, { status: 200 });
 }
