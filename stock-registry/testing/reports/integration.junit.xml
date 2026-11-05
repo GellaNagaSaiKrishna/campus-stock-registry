@@ -1,26 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <testsuites>
-	<testsuite name="assets &amp; maintenance API" time="0.637925" disabled="0" errors="0" tests="5" failures="1" skipped="0" timestamp="2026-10-29T14:15:50.590Z" hostname="LAPTOP-8S3BGJB9">
-		<testsuite name="/api/assets" time="0.051015" disabled="0" errors="0" tests="10" failures="0" skipped="0" timestamp="2026-10-29T14:15:50.815Z" hostname="LAPTOP-8S3BGJB9">
-			<testcase name="GET lists assets alphabetically with department and formatted purchase date" time="0.017124" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
-			<testcase name="GET filters by status and by module" time="0.003357" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
-			<testcase name="GET with an unknown status -> 400" time="0.000934" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
-			<testcase name="POST registers an asset (201) as ACTIVE by default and audits it" time="0.018706" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
-			<testcase name="POST duplicate tag or serial -> 409" time="0.007849" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
-			<testcase name="POST with missing name -> 400" time="0.000666" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
-			<testcase name="POST with blank tag -> 400" time="0.000492" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
-			<testcase name="POST with no department -> 400" time="0.000314" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
-			<testcase name="POST with unknown status -> 400" time="0.000272" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
-			<testcase name="POST with non-ISO purchase date -> 400" time="0.000283" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
+	<testsuite name="assets &amp; maintenance API" time="1.234596" disabled="0" errors="0" tests="5" failures="1" skipped="0" timestamp="2026-11-05T13:33:08.682Z" hostname="LAPTOP-8S3BGJB9">
+		<testsuite name="/api/assets" time="0.081402" disabled="0" errors="0" tests="10" failures="0" skipped="0" timestamp="2026-11-05T13:33:09.163Z" hostname="LAPTOP-8S3BGJB9">
+			<testcase name="GET lists assets alphabetically with department and formatted purchase date" time="0.031246" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
+			<testcase name="GET filters by status and by module" time="0.007212" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
+			<testcase name="GET with an unknown status -> 400" time="0.000940" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
+			<testcase name="POST registers an asset (201) as ACTIVE by default and audits it" time="0.025897" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
+			<testcase name="POST duplicate tag or serial -> 409" time="0.010298" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
+			<testcase name="POST with missing name -> 400" time="0.001367" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
+			<testcase name="POST with blank tag -> 400" time="0.000862" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
+			<testcase name="POST with no department -> 400" time="0.000663" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
+			<testcase name="POST with unknown status -> 400" time="0.000563" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
+			<testcase name="POST with non-ISO purchase date -> 400" time="0.000512" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
 		</testsuite>
-		<testsuite name="/api/assets/[assetId]" time="0.067022" disabled="0" errors="0" tests="7" failures="1" skipped="0" timestamp="2026-10-29T14:15:50.866Z" hostname="LAPTOP-8S3BGJB9">
-			<testcase name="GET one asset; unknown -> 404" time="0.003544" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
-			<testcase name="a status-only change is audited as ASSET_STATUS_CHANGED" time="0.012160" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
-			<testcase name="a rename plus department move is audited as ASSET_UPDATED with both changes" time="0.012638" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
-			<testcase name="invalid status / no fields / malformed JSON -> 400; unknown asset -> 404" time="0.006382" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
-			<testcase name="changing the tag to one already in use -> 409" time="0.003941" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
-			<testcase name="DELETE removes an asset without history, along with its notes" time="0.022296" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
-			<testcase name="DELETE of an asset that has service history does not fail with a server error" time="0.004995" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts" failure="got 500: {&amp;quot;error&amp;quot;:&amp;quot;Database error deleting asset&amp;quot;}">
+		<testsuite name="/api/assets/[assetId]" time="0.101305" disabled="0" errors="0" tests="7" failures="1" skipped="0" timestamp="2026-11-05T13:33:09.244Z" hostname="LAPTOP-8S3BGJB9">
+			<testcase name="GET one asset; unknown -> 404" time="0.005229" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
+			<testcase name="a status-only change is audited as ASSET_STATUS_CHANGED" time="0.018235" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
+			<testcase name="a rename plus department move is audited as ASSET_UPDATED with both changes" time="0.018274" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
+			<testcase name="invalid status / no fields / malformed JSON -> 400; unknown asset -> 404" time="0.008815" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
+			<testcase name="changing the tag to one already in use -> 409" time="0.004528" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
+			<testcase name="DELETE removes an asset without history, along with its notes" time="0.032525" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
+			<testcase name="DELETE of an asset that has service history does not fail with a server error" time="0.011364" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts" failure="got 500: {&amp;quot;error&amp;quot;:&amp;quot;Database error deleting asset&amp;quot;}">
 				<failure type="testCodeFailure" message="got 500: {&amp;quot;error&amp;quot;:&amp;quot;Database error deleting asset&amp;quot;}">
 [Error [ERR_TEST_FAILURE]: got 500: {"error":"Database error deleting asset"}] {
   code: 'ERR_TEST_FAILURE',
@@ -41,58 +41,58 @@
 				</failure>
 			</testcase>
 		</testsuite>
-		<testsuite name="service schedule — PUT/DELETE /api/assets/[assetId]/schedule" time="0.089813" disabled="0" errors="0" tests="6" failures="0" skipped="0" timestamp="2026-10-29T14:15:50.934Z" hostname="LAPTOP-8S3BGJB9">
-			<testcase name="schedules the next service and shows it on the asset" time="0.011977" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
-			<testcase name="re-sending the same date is a no-op" time="0.012394" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
-			<testcase name="a new date reschedules in place (still one active schedule)" time="0.020530" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
-			<testcase name="invalid date -> 400; unknown asset -> 404" time="0.002825" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
-			<testcase name="DELETE cancels the scheduled service; a second DELETE -> 404" time="0.014708" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
-			<testcase name="an asset can be scheduled again after cancellation (no duplicate-key error)" time="0.026635" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
+		<testsuite name="service schedule — PUT/DELETE /api/assets/[assetId]/schedule" time="0.115559" disabled="0" errors="0" tests="6" failures="0" skipped="0" timestamp="2026-11-05T13:33:09.345Z" hostname="LAPTOP-8S3BGJB9">
+			<testcase name="schedules the next service and shows it on the asset" time="0.019685" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
+			<testcase name="re-sending the same date is a no-op" time="0.016255" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
+			<testcase name="a new date reschedules in place (still one active schedule)" time="0.025371" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
+			<testcase name="invalid date -> 400; unknown asset -> 404" time="0.003594" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
+			<testcase name="DELETE cancels the scheduled service; a second DELETE -> 404" time="0.018953" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
+			<testcase name="an asset can be scheduled again after cancellation (no duplicate-key error)" time="0.030831" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
 		</testsuite>
-		<testsuite name="maintenance log — /api/assets/[assetId]/maintenance" time="0.078164" disabled="0" errors="0" tests="10" failures="0" skipped="0" timestamp="2026-10-29T14:15:51.023Z" hostname="LAPTOP-8S3BGJB9">
-			<testcase name="logging a service with a next date records history and schedules the next one" time="0.014891" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
-			<testcase name="a second log replaces the active schedule" time="0.014648" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
-			<testcase name="a log without a next date cancels the active schedule" time="0.021464" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
-			<testcase name="GET returns history newest first and the current schedule" time="0.003523" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
-			<testcase name="POST with missing completedAt -> 400" time="0.000597" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
-			<testcase name="POST with timestamp instead of date -> 400" time="0.000406" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
-			<testcase name="POST with bad next date -> 400" time="0.000287" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
-			<testcase name="POST with numeric notes -> 400" time="0.000268" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
-			<testcase name="unknown asset -> 404 (GET and POST)" time="0.003051" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
-			<testsuite name="PATCH /api/maintenance/[maintenanceId]" time="0.018332" disabled="0" errors="0" tests="7" failures="0" skipped="0" timestamp="2026-10-29T14:15:51.083Z" hostname="LAPTOP-8S3BGJB9">
-				<testcase name="re-activates a cancelled schedule with a new date" time="0.008057" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
-				<testcase name="cancels it again" time="0.005476" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
-				<testcase name="empty body -> 400" time="0.000753" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
-				<testcase name="unsupported field -> 400" time="0.000530" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
-				<testcase name="bad status -> 400" time="0.000348" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
-				<testcase name="SCHEDULED without a date -> 400" time="0.000278" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
-				<testcase name="unknown schedule -> 404" time="0.002440" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
+		<testsuite name="maintenance log — /api/assets/[assetId]/maintenance" time="0.103911" disabled="0" errors="0" tests="10" failures="0" skipped="0" timestamp="2026-11-05T13:33:09.461Z" hostname="LAPTOP-8S3BGJB9">
+			<testcase name="logging a service with a next date records history and schedules the next one" time="0.021631" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
+			<testcase name="a second log replaces the active schedule" time="0.018721" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
+			<testcase name="a log without a next date cancels the active schedule" time="0.020819" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
+			<testcase name="GET returns history newest first and the current schedule" time="0.005612" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
+			<testcase name="POST with missing completedAt -> 400" time="0.000891" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
+			<testcase name="POST with timestamp instead of date -> 400" time="0.000500" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
+			<testcase name="POST with bad next date -> 400" time="0.000437" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
+			<testcase name="POST with numeric notes -> 400" time="0.000473" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
+			<testcase name="unknown asset -> 404 (GET and POST)" time="0.004870" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
+			<testsuite name="PATCH /api/maintenance/[maintenanceId]" time="0.028971" disabled="0" errors="0" tests="7" failures="0" skipped="0" timestamp="2026-11-05T13:33:09.536Z" hostname="LAPTOP-8S3BGJB9">
+				<testcase name="re-activates a cancelled schedule with a new date" time="0.010819" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
+				<testcase name="cancels it again" time="0.008623" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
+				<testcase name="empty body -> 400" time="0.001398" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
+				<testcase name="unsupported field -> 400" time="0.000950" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
+				<testcase name="bad status -> 400" time="0.000996" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
+				<testcase name="SCHEDULED without a date -> 400" time="0.000864" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
+				<testcase name="unknown schedule -> 404" time="0.004362" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
 			</testsuite>
 		</testsuite>
-		<testsuite name="GET /api/maintenance" time="0.005455" disabled="0" errors="0" tests="3" failures="0" skipped="0" timestamp="2026-10-29T14:15:51.102Z" hostname="LAPTOP-8S3BGJB9">
-			<testcase name="lists completed services across assets with names, newest first" time="0.002647" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
-			<testcase name="filters by an inclusive date range" time="0.002100" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
-			<testcase name="rejects non-ISO dates" time="0.000486" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
+		<testsuite name="GET /api/maintenance" time="0.008514" disabled="0" errors="0" tests="3" failures="0" skipped="0" timestamp="2026-11-05T13:33:09.566Z" hostname="LAPTOP-8S3BGJB9">
+			<testcase name="lists completed services across assets with names, newest first" time="0.004207" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
+			<testcase name="filters by an inclusive date range" time="0.003117" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
+			<testcase name="rejects non-ISO dates" time="0.000768" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts"/>
 		</testsuite>
 	</testsuite>
-	<testsuite name="collaboration API" time="0.595020" disabled="0" errors="0" tests="4" failures="1" skipped="0" timestamp="2026-10-29T14:15:50.732Z" hostname="LAPTOP-8S3BGJB9">
-		<testsuite name="item notes" time="0.226686" disabled="0" errors="0" tests="11" failures="1" skipped="0" timestamp="2026-10-29T14:15:51.100Z" hostname="LAPTOP-8S3BGJB9">
-			<testcase name="GET requires a valid entityType and entityId" time="0.008242" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
-			<testcase name="GET returns the thread for one item" time="0.012312" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
-			<testcase name="POST adds a note authored by the acting user" time="0.010882" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
-			<testcase name="POST validation: unknown item 404, empty content 400, malformed JSON 400" time="0.003445" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
-			<testcase name="only the author may edit the text (403 for others)" time="0.001882" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
-			<testcase name="anyone may pin a note" time="0.007846" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
-			<testcase name="the author can edit the text" time="0.009358" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
-			<testcase name="PATCH validation" time="0.002582" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
-			<testcase name="counts reflect active notes" time="0.002146" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
-			<testcase name="DELETE moves the note to the bin (204); it can no longer be edited" time="0.014158" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
-			<testsuite name="recycle bin" time="0.151774" disabled="0" errors="0" tests="9" failures="1" skipped="0" timestamp="2026-10-29T14:15:51.175Z" hostname="LAPTOP-8S3BGJB9">
-				<testcase name="GET ?type=all returns every section" time="0.007694" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
-				<testcase name="restores a note (type inferred from the note- prefix)" time="0.011249" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
-				<testcase name="restoring a note that is not in the bin -> 404" time="0.001072" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
-				<testcase name="stock item: delete -> listed in bin -> restore -> back in inventory" time="0.018564" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
-				<testcase name="restoring a stock item that is not in the bin -> 404" time="0.006299" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts" failure="got 200: {&amp;quot;message&amp;quot;:&amp;quot;Item successfully restored to inventory&amp;quot;}&#10;&#10;200 !== 404&#10;">
+	<testsuite name="collaboration API" time="1.106748" disabled="0" errors="0" tests="4" failures="1" skipped="0" timestamp="2026-11-05T13:33:08.975Z" hostname="LAPTOP-8S3BGJB9">
+		<testsuite name="item notes" time="0.297949" disabled="0" errors="0" tests="11" failures="1" skipped="0" timestamp="2026-11-05T13:33:09.783Z" hostname="LAPTOP-8S3BGJB9">
+			<testcase name="GET requires a valid entityType and entityId" time="0.013181" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
+			<testcase name="GET returns the thread for one item" time="0.016436" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
+			<testcase name="POST adds a note authored by the acting user" time="0.013308" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
+			<testcase name="POST validation: unknown item 404, empty content 400, malformed JSON 400" time="0.003210" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
+			<testcase name="only the author may edit the text (403 for others)" time="0.002775" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
+			<testcase name="anyone may pin a note" time="0.015099" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
+			<testcase name="the author can edit the text" time="0.013647" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
+			<testcase name="PATCH validation" time="0.003080" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
+			<testcase name="counts reflect active notes" time="0.003885" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
+			<testcase name="DELETE moves the note to the bin (204); it can no longer be edited" time="0.014265" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
+			<testsuite name="recycle bin" time="0.196674" disabled="0" errors="0" tests="9" failures="1" skipped="0" timestamp="2026-11-05T13:33:09.884Z" hostname="LAPTOP-8S3BGJB9">
+				<testcase name="GET ?type=all returns every section" time="0.012278" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
+				<testcase name="restores a note (type inferred from the note- prefix)" time="0.018420" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
+				<testcase name="restoring a note that is not in the bin -> 404" time="0.002064" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
+				<testcase name="stock item: delete -> listed in bin -> restore -> back in inventory" time="0.026788" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
+				<testcase name="restoring a stock item that is not in the bin -> 404" time="0.008482" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts" failure="got 200: {&amp;quot;message&amp;quot;:&amp;quot;Item successfully restored to inventory&amp;quot;}&#10;&#10;200 !== 404&#10;">
 					<failure type="testCodeFailure" message="got 200: {&amp;quot;message&amp;quot;:&amp;quot;Item successfully restored to inventory&amp;quot;}&#10;&#10;200 !== 404">
 [Error [ERR_TEST_FAILURE]: got 200: {"message":"Item successfully restored to inventory"}
 
@@ -118,176 +118,176 @@
 }
 					</failure>
 				</testcase>
-				<testcase name="ledger entry: delete -> restore through the bin -> stock rebalanced" time="0.045053" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
-				<testcase name="permanently deleting an active ledger entry is refused (409)" time="0.008456" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
-				<testcase name="permanently deletes a recycled note (204)" time="0.019933" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
-				<testcase name="DELETE ?type=notes empties only the notes section and reports the count" time="0.032478" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
+				<testcase name="ledger entry: delete -> restore through the bin -> stock rebalanced" time="0.067123" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
+				<testcase name="permanently deleting an active ledger entry is refused (409)" time="0.007597" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
+				<testcase name="permanently deletes a recycled note (204)" time="0.025192" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
+				<testcase name="DELETE ?type=notes empties only the notes section and reports the count" time="0.027361" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
 			</testsuite>
 		</testsuite>
-		<testsuite name="audit log API" time="0.017254" disabled="0" errors="0" tests="6" failures="0" skipped="0" timestamp="2026-10-29T14:15:51.309Z" hostname="LAPTOP-8S3BGJB9">
-			<testcase name="GET returns entries; ?user= matches both the name and the user id" time="0.006818" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
-			<testcase name="filters by entityId and action" time="0.002201" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
-			<testcase name="limit caps the number of entries" time="0.001700" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
-			<testcase name="invalid or reversed time window -> 400" time="0.000722" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
-			<testcase name="POST requires action, entityType and entityId" time="0.003276" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
-			<testcase name="actors are display names, de-duplicated and sorted" time="0.002008" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
+		<testsuite name="audit log API" time="0.023871" disabled="0" errors="0" tests="6" failures="0" skipped="0" timestamp="2026-11-05T13:33:10.058Z" hostname="LAPTOP-8S3BGJB9">
+			<testcase name="GET returns entries; ?user= matches both the name and the user id" time="0.010827" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
+			<testcase name="filters by entityId and action" time="0.002150" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
+			<testcase name="limit caps the number of entries" time="0.001861" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
+			<testcase name="invalid or reversed time window -> 400" time="0.000875" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
+			<testcase name="POST requires action, entityType and entityId" time="0.003903" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
+			<testcase name="actors are display names, de-duplicated and sorted" time="0.003594" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
 		</testsuite>
-		<testsuite name="calendar events" time="0.037468" disabled="0" errors="0" tests="8" failures="0" skipped="0" timestamp="2026-10-29T14:15:51.290Z" hostname="LAPTOP-8S3BGJB9">
-			<testcase name="POST creates an event credited to the acting user" time="0.006186" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
-			<testcase name="POST with missing title -> 400" time="0.000806" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
-			<testcase name="POST with missing date -> 400" time="0.000343" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
-			<testcase name="POST with non-ISO date -> 400" time="0.000496" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
-			<testcase name="GET lists active events by date" time="0.003073" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
-			<testcase name="PATCH edits fields and marks complete / reopens" time="0.013852" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
-			<testcase name="PATCH validation" time="0.002333" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
-			<testcase name="DELETE recycles the event; restore through the bin brings it back" time="0.009637" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
+		<testsuite name="calendar events" time="0.095382" disabled="0" errors="0" tests="8" failures="0" skipped="0" timestamp="2026-11-05T13:33:09.986Z" hostname="LAPTOP-8S3BGJB9">
+			<testcase name="POST creates an event credited to the acting user" time="0.047496" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
+			<testcase name="POST with missing title -> 400" time="0.001960" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
+			<testcase name="POST with missing date -> 400" time="0.001244" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
+			<testcase name="POST with non-ISO date -> 400" time="0.000835" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
+			<testcase name="GET lists active events by date" time="0.004980" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
+			<testcase name="PATCH edits fields and marks complete / reopens" time="0.023438" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
+			<testcase name="PATCH validation" time="0.003533" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
+			<testcase name="DELETE recycles the event; restore through the bin brings it back" time="0.010589" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
 		</testsuite>
-		<testsuite name="acting user" time="0.002817" disabled="0" errors="0" tests="3" failures="0" skipped="0" timestamp="2026-10-29T14:15:51.325Z" hostname="LAPTOP-8S3BGJB9">
-			<testcase name="GET /api/users lists the team directory" time="0.000803" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
-			<testcase name="GET /api/me resolves the acting user and syncs the session cookie" time="0.001285" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
-			<testcase name="an unknown user falls back to the default actor" time="0.000473" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
-		</testsuite>
-	</testsuite>
-	<testsuite name="stock &amp; ledger API" time="0.706018" disabled="0" errors="0" tests="8" failures="0" skipped="0" timestamp="2026-10-29T14:15:50.663Z" hostname="LAPTOP-8S3BGJB9">
-		<testsuite name="GET /api/stock" time="0.031817" disabled="0" errors="0" tests="3" failures="0" skipped="0" timestamp="2026-10-29T14:15:51.335Z" hostname="LAPTOP-8S3BGJB9">
-			<testcase name="lists active consumables alphabetically with their department" time="0.025306" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
-			<testcase name="filters by module" time="0.003720" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
-			<testcase name="lowStockOnly returns items at or below threshold" time="0.001843" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
-		</testsuite>
-		<testsuite name="GET /api/alerts" time="0.003266" disabled="0" errors="0" tests="2" failures="0" skipped="0" timestamp="2026-10-29T14:15:51.363Z" hostname="LAPTOP-8S3BGJB9">
-			<testcase name="returns low-stock alerts, lowest stock first" time="0.001653" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
-			<testcase name="filters by module" time="0.001362" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
-		</testsuite>
-		<testsuite name="POST /api/stock" time="0.040672" disabled="0" errors="0" tests="12" failures="0" skipped="0" timestamp="2026-10-29T14:15:51.326Z" hostname="LAPTOP-8S3BGJB9">
-			<testcase name="creates an item (201), resolving a new department, and audits it" time="0.014155" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
-			<testcase name="defaults: stock 0, threshold 0, reorder 1, department General" time="0.011033" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
-			<testcase name="trims text fields" time="0.007520" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
-			<testcase name="duplicate SKU -> 409" time="0.003913" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
-			<testcase name="missing name -> 400" time="0.000834" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
-			<testcase name="blank sku -> 400" time="0.000281" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
-			<testcase name="numeric unit -> 400" time="0.000250" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
-			<testcase name="negative stock -> 400" time="0.000286" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
-			<testcase name="fractional stock -> 400" time="0.000285" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
-			<testcase name="stock as string -> 400" time="0.000230" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
-			<testcase name="negative threshold -> 400" time="0.000387" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
-			<testcase name="zero reorder quantity -> 400" time="0.000670" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
-		</testsuite>
-		<testsuite name="/api/stock/[itemId]" time="0.035756" disabled="0" errors="0" tests="12" failures="0" skipped="0" timestamp="2026-10-29T14:15:51.332Z" hostname="LAPTOP-8S3BGJB9">
-			<testcase name="GET returns one item" time="0.003115" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
-			<testcase name="GET unknown item -> 404" time="0.002733" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
-			<testcase name="PATCH updates the given fields and audits which ones changed" time="0.011937" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
-			<testcase name="PATCH can move an item to another department by name" time="0.009204" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
-			<testcase name="PATCH with empty body -> 400" time="0.000508" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
-			<testcase name="PATCH with negative threshold -> 400" time="0.000303" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
-			<testcase name="PATCH with zero reorder quantity -> 400" time="0.000242" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
-			<testcase name="PATCH with negative unit cost -> 400" time="0.000271" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
-			<testcase name="PATCH with blank name -> 400" time="0.000391" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
-			<testcase name="PATCH malformed JSON -> 400" time="0.000383" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
-			<testcase name="PATCH to a SKU that already exists -> 409" time="0.004291" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
-			<testcase name="PATCH unknown item -> 404" time="0.001645" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
-		</testsuite>
-		<testsuite name="POST /api/stock/[itemId]/transactions" time="0.190568" disabled="0" errors="0" tests="11" failures="0" skipped="0" timestamp="2026-10-29T14:15:51.178Z" hostname="LAPTOP-8S3BGJB9">
-			<testcase name="RESTOCK increases stock, snapshots balances, and audits" time="0.021579" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
-			<testcase name="ISSUE of exactly the stock on hand empties it and raises a CRITICAL alert" time="0.020158" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
-			<testcase name="ISSUE beyond stock -> 422 and nothing is written" time="0.012161" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
-			<testcase name="ADJUST sets the counted balance" time="0.012925" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
-			<testcase name="SCRAP decreases stock and is audited as STOCK_SCRAP" time="0.015420" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
-			<testcase name="performedBy defaults to the acting user" time="0.009505" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
-			<testcase name="unknown item -> 404" time="0.002410" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
-			<testcase name="invalid type / quantity -> 400" time="0.004085" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
-			<testcase name="malformed JSON -> 400" time="0.000962" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
-			<testcase name="GET history is newest first and has one entry per movement" time="0.002844" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
-			<testcase name="concurrent ISSUEs never oversell (row lock)" time="0.087600" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
-		</testsuite>
-		<testsuite name="/api/transactions/[transactionId]" time="0.055206" disabled="0" errors="0" tests="8" failures="0" skipped="0" timestamp="2026-10-29T14:15:51.313Z" hostname="LAPTOP-8S3BGJB9">
-			<testcase name="PATCH quantity rebalances stock on hand" time="0.024104" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
-			<testcase name="PATCH with no editable field -> 400" time="0.000857" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
-			<testcase name="PATCH with negative quantity -> 400" time="0.000342" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
-			<testcase name="PATCH with fractional quantity -> 400" time="0.000407" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
-			<testcase name="PATCH with numeric notes -> 400" time="0.000347" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
-			<testcase name="PATCH unknown entry -> 404" time="0.003624" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
-			<testcase name="DELETE moves the entry to the bin and reports the new stock" time="0.010004" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
-			<testcase name="DELETE again -> 409" time="0.004550" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
-		</testsuite>
-		<testsuite name="DELETE /api/stock/[itemId] (soft delete)" time="0.013143" disabled="0" errors="0" tests="2" failures="0" skipped="0" timestamp="2026-10-29T14:15:51.356Z" hostname="LAPTOP-8S3BGJB9">
-			<testcase name="moves the item to the Recycle Bin and hides it from the inventory" time="0.011240" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
-			<testcase name="a recycled item accepts no new transactions (404)" time="0.001633" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
-		</testsuite>
-		<testsuite name="/api/modules" time="0.009862" disabled="0" errors="0" tests="7" failures="0" skipped="0" timestamp="2026-10-29T14:15:51.360Z" hostname="LAPTOP-8S3BGJB9">
-			<testcase name="GET lists every module with its parent" time="0.002207" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
-			<testcase name="POST creates a sub-module with an upper-cased area code" time="0.004871" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
-			<testcase name="POST with missing name -> 400" time="0.000494" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
-			<testcase name="POST with missing area code -> 400" time="0.000255" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
-			<testcase name="POST with blank parent id -> 400" time="0.000334" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
-			<testcase name="POST with unknown parent -> 404" time="0.000884" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
-			<testcase name="POST malformed JSON -> 400" time="0.000484" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
+		<testsuite name="acting user" time="0.005536" disabled="0" errors="0" tests="3" failures="0" skipped="0" timestamp="2026-11-05T13:33:10.076Z" hostname="LAPTOP-8S3BGJB9">
+			<testcase name="GET /api/users lists the team directory" time="0.001054" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
+			<testcase name="GET /api/me resolves the acting user and syncs the session cookie" time="0.003149" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
+			<testcase name="an unknown user falls back to the default actor" time="0.001005" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-collaboration.test.ts"/>
 		</testsuite>
 	</testsuite>
-	<testsuite name="database schema &amp; seeds" time="0.424913" disabled="0" errors="0" tests="6" failures="0" skipped="0" timestamp="2026-10-29T14:15:51.073Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="creates every table the application queries" time="0.011167" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\database-schema.test.ts"/>
-		<testcase name="seeds the expected fixture volumes" time="0.011530" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\database-schema.test.ts"/>
-		<testcase name="seeded ledger entries are arithmetically consistent" time="0.005497" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\database-schema.test.ts"/>
-		<testcase name="each seeded item's stock on hand equals its latest ledger balance" time="0.003627" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\database-schema.test.ts"/>
-		<testcase name="every child module points at an existing parent" time="0.002975" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\database-schema.test.ts"/>
-		<testsuite name="constraints" time="0.063900" disabled="0" errors="0" tests="10" failures="0" skipped="0" timestamp="2026-10-29T14:15:51.434Z" hostname="LAPTOP-8S3BGJB9">
-			<testcase name="SKU is unique" time="0.008382" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\database-schema.test.ts"/>
-			<testcase name="stock cannot be negative (UNSIGNED, strict mode)" time="0.005859" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\database-schema.test.ts"/>
-			<testcase name="reorder quantity must be positive" time="0.002256" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\database-schema.test.ts"/>
-			<testcase name="item must belong to an existing module" time="0.003054" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\database-schema.test.ts"/>
-			<testcase name="a module with children or items cannot be deleted" time="0.006379" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\database-schema.test.ts"/>
-			<testcase name="an item with ledger history cannot be hard-deleted directly" time="0.004099" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\database-schema.test.ts"/>
-			<testcase name="ledger quantity must be positive except for ADJUST" time="0.004206" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\database-schema.test.ts"/>
-			<testcase name="ledger type is restricted to the four movement types" time="0.002218" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\database-schema.test.ts"/>
-			<testcase name="an asset has at most one SCHEDULED service, but any number of CANCELLED ones" time="0.016279" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\database-schema.test.ts"/>
-			<testcase name="asset tag and serial number are unique" time="0.010019" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\database-schema.test.ts"/>
+	<testsuite name="stock &amp; ledger API" time="1.261567" disabled="0" errors="0" tests="8" failures="0" skipped="0" timestamp="2026-11-05T13:33:08.909Z" hostname="LAPTOP-8S3BGJB9">
+		<testsuite name="GET /api/stock" time="0.044566" disabled="0" errors="0" tests="3" failures="0" skipped="0" timestamp="2026-11-05T13:33:10.122Z" hostname="LAPTOP-8S3BGJB9">
+			<testcase name="lists active consumables alphabetically with their department" time="0.036376" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
+			<testcase name="filters by module" time="0.003975" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
+			<testcase name="lowStockOnly returns items at or below threshold" time="0.002572" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
+		</testsuite>
+		<testsuite name="GET /api/alerts" time="0.005331" disabled="0" errors="0" tests="2" failures="0" skipped="0" timestamp="2026-11-05T13:33:10.161Z" hostname="LAPTOP-8S3BGJB9">
+			<testcase name="returns low-stock alerts, lowest stock first" time="0.003120" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
+			<testcase name="filters by module" time="0.001797" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
+		</testsuite>
+		<testsuite name="POST /api/stock" time="0.066373" disabled="0" errors="0" tests="12" failures="0" skipped="0" timestamp="2026-11-05T13:33:10.101Z" hostname="LAPTOP-8S3BGJB9">
+			<testcase name="creates an item (201), resolving a new department, and audits it" time="0.025334" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
+			<testcase name="defaults: stock 0, threshold 0, reorder 1, department General" time="0.015127" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
+			<testcase name="trims text fields" time="0.012620" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
+			<testcase name="duplicate SKU -> 409" time="0.008540" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
+			<testcase name="missing name -> 400" time="0.000922" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
+			<testcase name="blank sku -> 400" time="0.000429" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
+			<testcase name="numeric unit -> 400" time="0.000421" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
+			<testcase name="negative stock -> 400" time="0.000420" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
+			<testcase name="fractional stock -> 400" time="0.000459" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
+			<testcase name="stock as string -> 400" time="0.000360" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
+			<testcase name="negative threshold -> 400" time="0.000415" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
+			<testcase name="zero reorder quantity -> 400" time="0.000365" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
+		</testsuite>
+		<testsuite name="/api/stock/[itemId]" time="0.041415" disabled="0" errors="0" tests="12" failures="0" skipped="0" timestamp="2026-11-05T13:33:10.127Z" hostname="LAPTOP-8S3BGJB9">
+			<testcase name="GET returns one item" time="0.003779" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
+			<testcase name="GET unknown item -> 404" time="0.001740" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
+			<testcase name="PATCH updates the given fields and audits which ones changed" time="0.014416" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
+			<testcase name="PATCH can move an item to another department by name" time="0.010571" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
+			<testcase name="PATCH with empty body -> 400" time="0.000986" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
+			<testcase name="PATCH with negative threshold -> 400" time="0.000505" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
+			<testcase name="PATCH with zero reorder quantity -> 400" time="0.000459" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
+			<testcase name="PATCH with negative unit cost -> 400" time="0.000481" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
+			<testcase name="PATCH with blank name -> 400" time="0.000672" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
+			<testcase name="PATCH malformed JSON -> 400" time="0.000590" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
+			<testcase name="PATCH to a SKU that already exists -> 409" time="0.003482" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
+			<testcase name="PATCH unknown item -> 404" time="0.002727" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
+		</testsuite>
+		<testsuite name="POST /api/stock/[itemId]/transactions" time="0.257005" disabled="0" errors="0" tests="11" failures="0" skipped="0" timestamp="2026-11-05T13:33:09.912Z" hostname="LAPTOP-8S3BGJB9">
+			<testcase name="RESTOCK increases stock, snapshots balances, and audits" time="0.027895" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
+			<testcase name="ISSUE of exactly the stock on hand empties it and raises a CRITICAL alert" time="0.017616" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
+			<testcase name="ISSUE beyond stock -> 422 and nothing is written" time="0.014289" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
+			<testcase name="ADJUST sets the counted balance" time="0.014521" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
+			<testcase name="SCRAP decreases stock and is audited as STOCK_SCRAP" time="0.022421" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
+			<testcase name="performedBy defaults to the acting user" time="0.011669" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
+			<testcase name="unknown item -> 404" time="0.002752" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
+			<testcase name="invalid type / quantity -> 400" time="0.007029" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
+			<testcase name="malformed JSON -> 400" time="0.001804" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
+			<testcase name="GET history is newest first and has one entry per movement" time="0.004061" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
+			<testcase name="concurrent ISSUEs never oversell (row lock)" time="0.131508" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
+		</testsuite>
+		<testsuite name="/api/transactions/[transactionId]" time="0.099086" disabled="0" errors="0" tests="8" failures="0" skipped="0" timestamp="2026-11-05T13:33:10.070Z" hostname="LAPTOP-8S3BGJB9">
+			<testcase name="PATCH quantity rebalances stock on hand" time="0.031427" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
+			<testcase name="PATCH with no editable field -> 400" time="0.001413" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
+			<testcase name="PATCH with negative quantity -> 400" time="0.001188" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
+			<testcase name="PATCH with fractional quantity -> 400" time="0.000791" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
+			<testcase name="PATCH with numeric notes -> 400" time="0.000947" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
+			<testcase name="PATCH unknown entry -> 404" time="0.005556" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
+			<testcase name="DELETE moves the entry to the bin and reports the new stock" time="0.036788" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
+			<testcase name="DELETE again -> 409" time="0.007803" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
+		</testsuite>
+		<testsuite name="DELETE /api/stock/[itemId] (soft delete)" time="0.024266" disabled="0" errors="0" tests="2" failures="0" skipped="0" timestamp="2026-11-05T13:33:10.145Z" hostname="LAPTOP-8S3BGJB9">
+			<testcase name="moves the item to the Recycle Bin and hides it from the inventory" time="0.020819" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
+			<testcase name="a recycled item accepts no new transactions (404)" time="0.003033" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
+		</testsuite>
+		<testsuite name="/api/modules" time="0.018419" disabled="0" errors="0" tests="7" failures="0" skipped="0" timestamp="2026-11-05T13:33:10.152Z" hostname="LAPTOP-8S3BGJB9">
+			<testcase name="GET lists every module with its parent" time="0.002642" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
+			<testcase name="POST creates a sub-module with an upper-cased area code" time="0.010445" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
+			<testcase name="POST with missing name -> 400" time="0.001039" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
+			<testcase name="POST with missing area code -> 400" time="0.000516" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
+			<testcase name="POST with blank parent id -> 400" time="0.000480" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
+			<testcase name="POST with unknown parent -> 404" time="0.001865" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
+			<testcase name="POST malformed JSON -> 400" time="0.000844" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-stock.test.ts"/>
 		</testsuite>
 	</testsuite>
-	<testsuite name="database migrations" time="0.626044" disabled="0" errors="0" tests="2" failures="0" skipped="0" timestamp="2026-10-29T14:15:50.938Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="all migrations apply cleanly on top of the current schema, twice (idempotent)" time="0.103638" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\database-schema.test.ts"/>
-		<testcase name="migration 004 repairs the legacy one-cancelled-row-per-asset bug" time="0.130972" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\database-schema.test.ts"/>
-	</testsuite>
-	<testsuite name="ledger maintenance against MySQL" time="0.859820" disabled="0" errors="0" tests="2" failures="0" skipped="0" timestamp="2026-10-29T14:15:51.555Z" hostname="LAPTOP-8S3BGJB9">
-		<testsuite name="updateTransaction" time="0.306747" disabled="0" errors="0" tests="8" failures="0" skipped="0" timestamp="2026-10-29T14:15:51.752Z" hostname="LAPTOP-8S3BGJB9">
-			<testcase name="editing a quantity replays every later entry and moves stock on hand" time="0.046236" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\ledger-maintenance.test.ts"/>
-			<testcase name="rejects (422) an edit that would make a later ISSUE go negative, changing nothing" time="0.072948" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\ledger-maintenance.test.ts"/>
-			<testcase name="notes-only edits are audited as TRANSACTION_NOTE_EDITED and leave balances alone" time="0.032576" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\ledger-maintenance.test.ts"/>
-			<testcase name="reference edits are recorded and empty strings clear the field" time="0.043897" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\ledger-maintenance.test.ts"/>
-			<testcase name="a zero quantity is rejected for non-ADJUST entries (400)" time="0.030162" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\ledger-maintenance.test.ts"/>
-			<testcase name="unknown entry -> 404" time="0.021652" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\ledger-maintenance.test.ts"/>
-			<testcase name="entries in the Recycle Bin cannot be edited (409)" time="0.030246" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\ledger-maintenance.test.ts"/>
-			<testcase name="entries of an item that is itself in the Recycle Bin cannot be edited (409)" time="0.027537" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\ledger-maintenance.test.ts"/>
-		</testsuite>
-		<testsuite name="recycle / restore / purge" time="0.254316" disabled="0" errors="0" tests="8" failures="0" skipped="0" timestamp="2026-10-29T14:15:52.059Z" hostname="LAPTOP-8S3BGJB9">
-			<testcase name="recycling reverses the entry and re-chains later entries" time="0.030725" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\ledger-maintenance.test.ts"/>
-			<testcase name="recycling twice -> 409" time="0.025242" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\ledger-maintenance.test.ts"/>
-			<testcase name="refuses to recycle a restock that a later issue depends on (422)" time="0.026854" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\ledger-maintenance.test.ts"/>
-			<testcase name="restoring puts the entry back in chronological position" time="0.035160" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\ledger-maintenance.test.ts"/>
-			<testcase name="restoring an entry that is not in the bin -> 409" time="0.033241" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\ledger-maintenance.test.ts"/>
-			<testcase name="only binned entries can be purged; purge is permanent" time="0.032251" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\ledger-maintenance.test.ts"/>
-			<testcase name="entries recycled more than 30 days ago are purged automatically" time="0.032419" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\ledger-maintenance.test.ts"/>
-			<testcase name="emptying the ledger bin purges every recycled entry and reports the count" time="0.037643" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\ledger-maintenance.test.ts"/>
+	<testsuite name="database schema &amp; seeds" time="0.827468" disabled="0" errors="0" tests="6" failures="0" skipped="0" timestamp="2026-11-05T13:33:09.346Z" hostname="LAPTOP-8S3BGJB9">
+		<testcase name="creates every table the application queries" time="0.032049" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\database-schema.test.ts"/>
+		<testcase name="seeds the expected fixture volumes" time="0.030866" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\database-schema.test.ts"/>
+		<testcase name="seeded ledger entries are arithmetically consistent" time="0.007162" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\database-schema.test.ts"/>
+		<testcase name="each seeded item's stock on hand equals its latest ledger balance" time="0.005321" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\database-schema.test.ts"/>
+		<testcase name="every child module points at an existing parent" time="0.006181" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\database-schema.test.ts"/>
+		<testsuite name="constraints" time="0.102972" disabled="0" errors="0" tests="10" failures="0" skipped="0" timestamp="2026-11-05T13:33:10.071Z" hostname="LAPTOP-8S3BGJB9">
+			<testcase name="SKU is unique" time="0.013132" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\database-schema.test.ts"/>
+			<testcase name="stock cannot be negative (UNSIGNED, strict mode)" time="0.008588" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\database-schema.test.ts"/>
+			<testcase name="reorder quantity must be positive" time="0.003338" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\database-schema.test.ts"/>
+			<testcase name="item must belong to an existing module" time="0.006759" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\database-schema.test.ts"/>
+			<testcase name="a module with children or items cannot be deleted" time="0.007165" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\database-schema.test.ts"/>
+			<testcase name="an item with ledger history cannot be hard-deleted directly" time="0.006946" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\database-schema.test.ts"/>
+			<testcase name="ledger quantity must be positive except for ADJUST" time="0.011358" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\database-schema.test.ts"/>
+			<testcase name="ledger type is restricted to the four movement types" time="0.006068" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\database-schema.test.ts"/>
+			<testcase name="an asset has at most one SCHEDULED service, but any number of CANCELLED ones" time="0.027048" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\database-schema.test.ts"/>
+			<testcase name="asset tag and serial number are unique" time="0.010926" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\database-schema.test.ts"/>
 		</testsuite>
 	</testsuite>
-	<testsuite name="persistence modules against MySQL" time="0.441840" disabled="0" errors="0" tests="4" failures="1" skipped="0" timestamp="2026-10-29T14:15:52.103Z" hostname="LAPTOP-8S3BGJB9">
-		<testsuite name="audit log" time="0.034439" disabled="0" errors="0" tests="6" failures="0" skipped="0" timestamp="2026-10-29T14:15:52.510Z" hostname="LAPTOP-8S3BGJB9">
-			<testcase name="recordAuditLog persists the entry" time="0.018151" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\persistence.test.ts"/>
-			<testcase name="reads come from the database, newest first" time="0.005317" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\persistence.test.ts"/>
-			<testcase name="a filter that matches nothing returns [] (not the demo log)" time="0.001549" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\persistence.test.ts"/>
-			<testcase name="SQL search, actor and time filters" time="0.003051" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\persistence.test.ts"/>
-			<testcase name="search input is parameterised, not interpolated into SQL" time="0.003528" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\persistence.test.ts"/>
-			<testcase name="actor list is distinct and sorted" time="0.001380" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\persistence.test.ts"/>
+	<testsuite name="database migrations" time="1.103715" disabled="0" errors="0" tests="2" failures="0" skipped="0" timestamp="2026-11-05T13:33:09.411Z" hostname="LAPTOP-8S3BGJB9">
+		<testcase name="all migrations apply cleanly on top of the current schema, twice (idempotent)" time="0.140623" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\database-schema.test.ts"/>
+		<testcase name="migration 004 repairs the legacy one-cancelled-row-per-asset bug" time="0.228392" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\database-schema.test.ts"/>
+	</testsuite>
+	<testsuite name="ledger maintenance against MySQL" time="1.890847" disabled="0" errors="0" tests="2" failures="0" skipped="0" timestamp="2026-11-05T13:33:10.481Z" hostname="LAPTOP-8S3BGJB9">
+		<testsuite name="updateTransaction" time="0.529842" disabled="0" errors="0" tests="8" failures="0" skipped="0" timestamp="2026-11-05T13:33:10.966Z" hostname="LAPTOP-8S3BGJB9">
+			<testcase name="editing a quantity replays every later entry and moves stock on hand" time="0.094321" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\ledger-maintenance.test.ts"/>
+			<testcase name="rejects (422) an edit that would make a later ISSUE go negative, changing nothing" time="0.113814" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\ledger-maintenance.test.ts"/>
+			<testcase name="notes-only edits are audited as TRANSACTION_NOTE_EDITED and leave balances alone" time="0.068524" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\ledger-maintenance.test.ts"/>
+			<testcase name="reference edits are recorded and empty strings clear the field" time="0.083349" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\ledger-maintenance.test.ts"/>
+			<testcase name="a zero quantity is rejected for non-ADJUST entries (400)" time="0.034158" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\ledger-maintenance.test.ts"/>
+			<testcase name="unknown entry -> 404" time="0.036423" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\ledger-maintenance.test.ts"/>
+			<testcase name="entries in the Recycle Bin cannot be edited (409)" time="0.047660" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\ledger-maintenance.test.ts"/>
+			<testcase name="entries of an item that is itself in the Recycle Bin cannot be edited (409)" time="0.048400" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\ledger-maintenance.test.ts"/>
 		</testsuite>
-		<testsuite name="item notes" time="0.046259" disabled="0" errors="0" tests="3" failures="0" skipped="0" timestamp="2026-10-29T14:15:52.498Z" hostname="LAPTOP-8S3BGJB9">
-			<testcase name="reads seeded threads oldest first and counts per item" time="0.004120" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\persistence.test.ts"/>
-			<testcase name="resolves the display name of the item or asset a note belongs to" time="0.004148" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\persistence.test.ts"/>
-			<testcase name="create / pin / recycle / restore round-trip through the database" time="0.037510" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\persistence.test.ts"/>
+		<testsuite name="recycle / restore / purge" time="0.716918" disabled="0" errors="0" tests="8" failures="0" skipped="0" timestamp="2026-11-05T13:33:11.497Z" hostname="LAPTOP-8S3BGJB9">
+			<testcase name="recycling reverses the entry and re-chains later entries" time="0.068617" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\ledger-maintenance.test.ts"/>
+			<testcase name="recycling twice -> 409" time="0.067146" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\ledger-maintenance.test.ts"/>
+			<testcase name="refuses to recycle a restock that a later issue depends on (422)" time="0.080279" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\ledger-maintenance.test.ts"/>
+			<testcase name="restoring puts the entry back in chronological position" time="0.127212" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\ledger-maintenance.test.ts"/>
+			<testcase name="restoring an entry that is not in the bin -> 409" time="0.071752" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\ledger-maintenance.test.ts"/>
+			<testcase name="only binned entries can be purged; purge is permanent" time="0.084724" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\ledger-maintenance.test.ts"/>
+			<testcase name="entries recycled more than 30 days ago are purged automatically" time="0.114668" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\ledger-maintenance.test.ts"/>
+			<testcase name="emptying the ledger bin purges every recycled entry and reports the count" time="0.100944" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\ledger-maintenance.test.ts"/>
 		</testsuite>
-		<testsuite name="stock recycle bin" time="0.091454" disabled="0" errors="0" tests="5" failures="1" skipped="0" timestamp="2026-10-29T14:15:52.453Z" hostname="LAPTOP-8S3BGJB9">
-			<testcase name="recycling soft-deletes in the database" time="0.010317" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\persistence.test.ts"/>
-			<testcase name="restoring clears deleted_at" time="0.011265" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\persistence.test.ts"/>
-			<testcase name="permanent delete also purges the item's ledger entries and notes" time="0.025719" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\persistence.test.ts"/>
-			<testcase name="items recycled more than 30 days ago are purged on the next listing" time="0.017625" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\persistence.test.ts"/>
-			<testcase name="emptying the bin deletes every recycled item (with its ledger) and returns the count" time="0.025047" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\persistence.test.ts" failure="Expected values to be strictly equal:&#10;&#10;4 !== 2&#10;">
+	</testsuite>
+	<testsuite name="persistence modules against MySQL" time="0.966377" disabled="0" errors="0" tests="4" failures="1" skipped="0" timestamp="2026-11-05T13:33:11.761Z" hostname="LAPTOP-8S3BGJB9">
+		<testsuite name="audit log" time="0.044706" disabled="0" errors="0" tests="6" failures="0" skipped="0" timestamp="2026-11-05T13:33:12.681Z" hostname="LAPTOP-8S3BGJB9">
+			<testcase name="recordAuditLog persists the entry" time="0.021274" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\persistence.test.ts"/>
+			<testcase name="reads come from the database, newest first" time="0.009310" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\persistence.test.ts"/>
+			<testcase name="a filter that matches nothing returns [] (not the demo log)" time="0.002243" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\persistence.test.ts"/>
+			<testcase name="SQL search, actor and time filters" time="0.004442" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\persistence.test.ts"/>
+			<testcase name="search input is parameterised, not interpolated into SQL" time="0.004205" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\persistence.test.ts"/>
+			<testcase name="actor list is distinct and sorted" time="0.001655" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\persistence.test.ts"/>
+		</testsuite>
+		<testsuite name="item notes" time="0.079263" disabled="0" errors="0" tests="3" failures="0" skipped="0" timestamp="2026-11-05T13:33:12.647Z" hostname="LAPTOP-8S3BGJB9">
+			<testcase name="reads seeded threads oldest first and counts per item" time="0.005894" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\persistence.test.ts"/>
+			<testcase name="resolves the display name of the item or asset a note belongs to" time="0.003409" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\persistence.test.ts"/>
+			<testcase name="create / pin / recycle / restore round-trip through the database" time="0.069342" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\persistence.test.ts"/>
+		</testsuite>
+		<testsuite name="stock recycle bin" time="0.168398" disabled="0" errors="0" tests="5" failures="1" skipped="0" timestamp="2026-11-05T13:33:12.559Z" hostname="LAPTOP-8S3BGJB9">
+			<testcase name="recycling soft-deletes in the database" time="0.019026" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\persistence.test.ts"/>
+			<testcase name="restoring clears deleted_at" time="0.023231" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\persistence.test.ts"/>
+			<testcase name="permanent delete also purges the item's ledger entries and notes" time="0.048661" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\persistence.test.ts"/>
+			<testcase name="items recycled more than 30 days ago are purged on the next listing" time="0.033229" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\persistence.test.ts"/>
+			<testcase name="emptying the bin deletes every recycled item (with its ledger) and returns the count" time="0.041978" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\persistence.test.ts" failure="Expected values to be strictly equal:&#10;&#10;4 !== 2&#10;">
 				<failure type="testCodeFailure" message="Expected values to be strictly equal:&#10;&#10;4 !== 2">
 [Error [ERR_TEST_FAILURE]: Expected values to be strictly equal:
 
@@ -314,11 +314,11 @@
 				</failure>
 			</testcase>
 		</testsuite>
-		<testsuite name="ensureDepartment (free-text department -> module id)" time="0.014399" disabled="0" errors="0" tests="4" failures="0" skipped="0" timestamp="2026-10-29T14:15:52.530Z" hostname="LAPTOP-8S3BGJB9">
-			<testcase name="matches an existing module by id or case-insensitive name" time="0.003967" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\persistence.test.ts"/>
-			<testcase name="creates a new root module for an unknown department, once" time="0.006736" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\persistence.test.ts"/>
-			<testcase name="slugifies punctuation and keeps ids within the 36-character column" time="0.003048" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\persistence.test.ts"/>
-			<testcase name="blank input maps to the general department id" time="0.000245" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\persistence.test.ts"/>
+		<testsuite name="ensureDepartment (free-text department -> module id)" time="0.026036" disabled="0" errors="0" tests="4" failures="0" skipped="0" timestamp="2026-11-05T13:33:12.701Z" hostname="LAPTOP-8S3BGJB9">
+			<testcase name="matches an existing module by id or case-insensitive name" time="0.003137" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\persistence.test.ts"/>
+			<testcase name="creates a new root module for an unknown department, once" time="0.013845" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\persistence.test.ts"/>
+			<testcase name="slugifies punctuation and keeps ids within the 36-character column" time="0.008071" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\persistence.test.ts"/>
+			<testcase name="blank input maps to the general department id" time="0.000430" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\persistence.test.ts"/>
 		</testsuite>
 	</testsuite>
 	<!-- tests 186 -->
@@ -328,5 +328,5 @@
 	<!-- cancelled 0 -->
 	<!-- skipped 0 -->
 	<!-- todo 0 -->
-	<!-- duration_ms 2330.8931 -->
+	<!-- duration_ms 4612.7554 -->
 </testsuites>

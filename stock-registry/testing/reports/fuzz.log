@@ -1,40 +1,40 @@
 ▶ fuzz: API handlers reject malformed input with 4xx, never crash
-  ✖ POST /api/stock (120 mutated requests) (418.1024ms)
-  ✖ PATCH /api/stock/[itemId] (120 mutated requests) (323.4224ms)
-  ✖ POST /api/stock/[itemId]/transactions (120 mutated requests) (443.7839ms)
-  ✖ PATCH /api/transactions/[id] (120 mutated requests) (293.1755ms)
-  ✖ POST /api/assets (120 mutated requests) (336.583ms)
-  ✖ PUT /api/assets/[id]/schedule (120 mutated requests) (73.0634ms)
-  ✖ POST /api/assets/[id]/maintenance (120 mutated requests) (524.0798ms)
-  ✖ POST /api/notes (120 mutated requests) (216.5858ms)
-  ✔ POST /api/modules (120 mutated requests) (237.7421ms)
-  ✖ POST /api/audit (120 mutated requests) (178.7596ms)
-  ✖ POST /api/calendar (120 mutated requests) (139.2827ms)
-  ✖ PATCH /api/calendar/[id] (120 mutated requests) (27.1367ms)
-  ✔ after fuzzing, every ledger entry is still arithmetically consistent (4.0227ms)
-  ✔ after fuzzing, each item's stock on hand still equals its latest ledger balance (3.3094ms)
-✖ fuzz: API handlers reject malformed input with 4xx, never crash (3500.4905ms)
+  ✖ POST /api/stock (120 mutated requests) (629.5952ms)
+  ✖ PATCH /api/stock/[itemId] (120 mutated requests) (432.5044ms)
+  ✖ POST /api/stock/[itemId]/transactions (120 mutated requests) (589.3479ms)
+  ✖ PATCH /api/transactions/[id] (120 mutated requests) (650.7298ms)
+  ✖ POST /api/assets (120 mutated requests) (559.4909ms)
+  ✖ PUT /api/assets/[id]/schedule (120 mutated requests) (139.2785ms)
+  ✖ POST /api/assets/[id]/maintenance (120 mutated requests) (826.8388ms)
+  ✖ POST /api/notes (120 mutated requests) (397.3994ms)
+  ✔ POST /api/modules (120 mutated requests) (367.7931ms)
+  ✖ POST /api/audit (120 mutated requests) (283.2846ms)
+  ✖ POST /api/calendar (120 mutated requests) (265.5638ms)
+  ✖ PATCH /api/calendar/[id] (120 mutated requests) (65.5848ms)
+  ✔ after fuzzing, every ledger entry is still arithmetically consistent (11.8374ms)
+  ✔ after fuzzing, each item's stock on hand still equals its latest ledger balance (8.1816ms)
+✖ fuzz: API handlers reject malformed input with 4xx, never crash (5849.2957ms)
 logic fuzz: seed=20261029 iterations=5000
 ▶ fuzz: transaction validation never permits negative or fractional stock
-  ✔ 5000 random requests (17.9394ms)
-✔ fuzz: transaction validation never permits negative or fractional stock (18.6132ms)
+  ✔ 5000 random requests (39.2019ms)
+✔ fuzz: transaction validation never permits negative or fractional stock (40.4964ms)
 ▶ fuzz: ledger replay keeps the chain consistent
-  ✔ 5000 random ledgers (11.0364ms)
-✔ fuzz: ledger replay keeps the chain consistent (11.1804ms)
+  ✔ 5000 random ledgers (22.9529ms)
+✔ fuzz: ledger replay keeps the chain consistent (23.1736ms)
 ▶ fuzz: alert computation
-  ✔ 500 random inventories (10.6208ms)
-  ✔ status and severity agree on random (including negative) pairs (0.7029ms)
-✔ fuzz: alert computation (11.4821ms)
+  ✔ 500 random inventories (22.1457ms)
+  ✔ status and severity agree on random (including negative) pairs (1.2328ms)
+✔ fuzz: alert computation (23.6675ms)
 ▶ fuzz: identity parsing never crashes on hostile input
-  ✔ extractUserFromHeaders on 5000 random header sets and bearer tokens (70.1674ms)
-  ✖ getActorId always resolves to a real team member (1000 random requests) (4.9281ms)
-✖ fuzz: identity parsing never crashes on hostile input (75.3262ms)
+  ✔ extractUserFromHeaders on 5000 random header sets and bearer tokens (139.883ms)
+  ✖ getActorId always resolves to a real team member (1000 random requests) (6.75ms)
+✖ fuzz: identity parsing never crashes on hostile input (147.3568ms)
 ▶ fuzz: hierarchy helpers terminate on arbitrary (even cyclic) graphs
-  ✔ 1000 random department graphs (7.2321ms)
-✔ fuzz: hierarchy helpers terminate on arbitrary (even cyclic) graphs (7.3666ms)
+  ✔ 1000 random department graphs (14.5287ms)
+✔ fuzz: hierarchy helpers terminate on arbitrary (even cyclic) graphs (14.7649ms)
 ▶ fuzz: calendar date arithmetic
-  ✔ addDays(addDays(d, n), -n) == d for random dates and offsets (13.4131ms)
-✔ fuzz: calendar date arithmetic (13.5177ms)
+  ✔ addDays(addDays(d, n), -n) == d for random dates and offsets (23.8695ms)
+✔ fuzz: calendar date arithmetic (24.0529ms)
 ℹ tests 22
 ℹ suites 7
 ℹ pass 10
@@ -42,12 +42,12 @@ logic fuzz: seed=20261029 iterations=5000
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 3900.8384
+ℹ duration_ms 6449.0312
 
 ✖ failing tests:
 
 test at testing\fuzz\api.fuzz.test.ts:122:18
-✖ POST /api/stock (120 mutated requests) (418.1024ms)
+✖ POST /api/stock (120 mutated requests) (629.5952ms)
   AssertionError [ERR_ASSERTION]: 1 distinct crash/5xx kinds found:
     - reorderQty = 4294967296  ->  HTTP 500 {"error":"Failed to create item"}
   
@@ -68,7 +68,7 @@ test at testing\fuzz\api.fuzz.test.ts:122:18
   }
 
 test at testing\fuzz\api.fuzz.test.ts:122:18
-✖ PATCH /api/stock/[itemId] (120 mutated requests) (323.4224ms)
+✖ PATCH /api/stock/[itemId] (120 mutated requests) (432.5044ms)
   AssertionError [ERR_ASSERTION]: 1 distinct crash/5xx kinds found:
     - reorderQty = 9007199254740991  ->  HTTP 500 {"error":"Database error during update"}
   
@@ -87,7 +87,7 @@ test at testing\fuzz\api.fuzz.test.ts:122:18
   }
 
 test at testing\fuzz\api.fuzz.test.ts:122:18
-✖ POST /api/stock/[itemId]/transactions (120 mutated requests) (443.7839ms)
+✖ POST /api/stock/[itemId]/transactions (120 mutated requests) (589.3479ms)
   AssertionError [ERR_ASSERTION]: 2 distinct crash/5xx kinds found:
     - whole body = null  ->  unhandled TypeError: Cannot read properties of null (reading 'type')
     - quantity = 9007199254740991  ->  HTTP 500 {"error":"Database error"}
@@ -107,7 +107,7 @@ test at testing\fuzz\api.fuzz.test.ts:122:18
   }
 
 test at testing\fuzz\api.fuzz.test.ts:122:18
-✖ PATCH /api/transactions/[id] (120 mutated requests) (293.1755ms)
+✖ PATCH /api/transactions/[id] (120 mutated requests) (650.7298ms)
   AssertionError [ERR_ASSERTION]: 1 distinct crash/5xx kinds found:
     - whole body = null  ->  unhandled TypeError: Cannot read properties of null (reading 'quantity')
   
@@ -126,7 +126,7 @@ test at testing\fuzz\api.fuzz.test.ts:122:18
   }
 
 test at testing\fuzz\api.fuzz.test.ts:122:18
-✖ POST /api/assets (120 mutated requests) (336.583ms)
+✖ POST /api/assets (120 mutated requests) (559.4909ms)
   AssertionError [ERR_ASSERTION]: 2 distinct crash/5xx kinds found:
     - department = 9007199254740991  ->  unhandled TypeError: Cannot read properties of undefined (reading 'call')
     - whole body = null  ->  unhandled TypeError: Cannot destructure property 'name' of 'body' as it is null.
@@ -146,7 +146,7 @@ test at testing\fuzz\api.fuzz.test.ts:122:18
   }
 
 test at testing\fuzz\api.fuzz.test.ts:122:18
-✖ PUT /api/assets/[id]/schedule (120 mutated requests) (73.0634ms)
+✖ PUT /api/assets/[id]/schedule (120 mutated requests) (139.2785ms)
   AssertionError [ERR_ASSERTION]: 2 distinct crash/5xx kinds found:
     - whole body = null  ->  unhandled TypeError: Cannot read properties of null (reading 'nextMaintenanceDate')
     - byte flip @29: {"nextMaintenanceDate":"2027-41-01"}  ->  HTTP 500 {"error":"Database error"}
@@ -166,7 +166,7 @@ test at testing\fuzz\api.fuzz.test.ts:122:18
   }
 
 test at testing\fuzz\api.fuzz.test.ts:122:18
-✖ POST /api/assets/[id]/maintenance (120 mutated requests) (524.0798ms)
+✖ POST /api/assets/[id]/maintenance (120 mutated requests) (826.8388ms)
   AssertionError [ERR_ASSERTION]: 1 distinct crash/5xx kinds found:
     - whole body = null  ->  unhandled TypeError: Cannot destructure property 'completedAt' of 'body' as it is null.
   
@@ -185,7 +185,7 @@ test at testing\fuzz\api.fuzz.test.ts:122:18
   }
 
 test at testing\fuzz\api.fuzz.test.ts:122:18
-✖ POST /api/notes (120 mutated requests) (216.5858ms)
+✖ POST /api/notes (120 mutated requests) (397.3994ms)
   AssertionError [ERR_ASSERTION]: 1 distinct crash/5xx kinds found:
     - whole body = null  ->  HTTP 500 {"error":"Failed to post note"}
   
@@ -204,7 +204,7 @@ test at testing\fuzz\api.fuzz.test.ts:122:18
   }
 
 test at testing\fuzz\api.fuzz.test.ts:122:18
-✖ POST /api/audit (120 mutated requests) (178.7596ms)
+✖ POST /api/audit (120 mutated requests) (283.2846ms)
   AssertionError [ERR_ASSERTION]: 1 distinct crash/5xx kinds found:
     - whole body = null  ->  HTTP 500 {"error":"Failed to record audit log entry"}
   
@@ -223,7 +223,7 @@ test at testing\fuzz\api.fuzz.test.ts:122:18
   }
 
 test at testing\fuzz\api.fuzz.test.ts:122:18
-✖ POST /api/calendar (120 mutated requests) (139.2827ms)
+✖ POST /api/calendar (120 mutated requests) (265.5638ms)
   AssertionError [ERR_ASSERTION]: 2 distinct crash/5xx kinds found:
     - recurrence = 0.5  ->  unhandled TypeError: event.recurrence.toLowerCase is not a function
     - whole body = null  ->  unhandled TypeError: Cannot destructure property 'title' of 'body' as it is null.
@@ -243,7 +243,7 @@ test at testing\fuzz\api.fuzz.test.ts:122:18
   }
 
 test at testing\fuzz\api.fuzz.test.ts:122:18
-✖ PATCH /api/calendar/[id] (120 mutated requests) (27.1367ms)
+✖ PATCH /api/calendar/[id] (120 mutated requests) (65.5848ms)
   AssertionError [ERR_ASSERTION]: 1 distinct crash/5xx kinds found:
     - whole body = null  ->  unhandled TypeError: Cannot destructure property 'title' of 'body' as it is null.
   
@@ -262,7 +262,7 @@ test at testing\fuzz\api.fuzz.test.ts:122:18
   }
 
 test at testing\fuzz\logic.fuzz.test.ts:155:16
-✖ getActorId always resolves to a real team member (1000 random requests) (4.9281ms)
+✖ getActorId always resolves to a real team member (1000 random requests) (6.75ms)
   AssertionError [ERR_ASSERTION]: Got unwanted exception: {"cookie":" _Y; sr-acting-user=%E0%A4"}
   Actual message: "URI malformed"
       at TestContext.<anonymous> (D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\fuzz\logic.fuzz.test.ts:163:24)
