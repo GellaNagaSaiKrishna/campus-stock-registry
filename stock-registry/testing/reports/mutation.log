@@ -30,7 +30,7 @@ Mutation testing: 35 mutants against 8 unit test files
   ✔  KILLED   calendar-events.ts   four restock reminders instead of three  (1 tests failed)
   ✔  KILLED   calendar-events.ts   completed custom events shown as pending  (1 tests failed)
   ✔  KILLED   calendar-events.ts   month off by one in date keys  (12 tests failed)
-  ✔  KILLED   calendar-bin.ts      expired events kept in the bin  (1 tests failed)
+  ✔  KILLED   calendar-store.ts    expired events kept in the bin  (1 tests failed)
   ✔  KILLED   audit.ts             action filter inverted (offline)  (1 tests failed)
   ✔  KILLED   audit.ts             entries appended instead of newest-first  (6 tests failed)
   ✔  KILLED   entity-notes.ts      note content not trimmed  (1 tests failed)

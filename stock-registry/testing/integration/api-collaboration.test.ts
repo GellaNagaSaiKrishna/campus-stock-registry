@@ -226,7 +226,8 @@ describe('collaboration API', { skip: SKIP_REASON }, () => {
     it('GET lists active events by date', async () => {
       await call(calendarRoute.POST, 'POST', '/api/calendar', { body: { title: 'Earlier', targetDate: '2026-11-01' } });
       const res = await call(calendarRoute.GET, 'GET', '/api/calendar');
-      assert.deepEqual(res.body.map((e: any) => e.targetDate), ['2026-11-01', '2026-12-01']);
+      // the two seeded events (cal-evt-001 on 2026-11-20, cal-evt-002 on 2026-12-05) plus the two created here
+      assert.deepEqual(res.body.map((e: any) => e.targetDate), ['2026-11-01', '2026-11-20', '2026-12-01', '2026-12-05']);
     });
 
     it('PATCH edits fields and marks complete / reopens', async () => {

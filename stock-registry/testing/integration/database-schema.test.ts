@@ -23,7 +23,7 @@ describe('database schema & seeds', { skip: SKIP_REASON }, () => {
   it('creates every table the application queries', async () => {
     const rows = await sql<{ t: string }>('SELECT table_name AS t FROM information_schema.tables WHERE table_schema = ?', [TEST_DB_NAME]);
     const tables = rows.map((r) => r.t).sort();
-    for (const t of ['modules', 'stock_items', 'stock_transactions', 'assets', 'asset_maintenance_records', 'asset_maintenance_schedules', 'audit_logs', 'entity_notes']) {
+    for (const t of ['modules', 'stock_items', 'stock_transactions', 'assets', 'asset_maintenance_records', 'asset_maintenance_schedules', 'audit_logs', 'entity_notes', 'calendar_events']) {
       assert.ok(tables.includes(t), `missing table ${t}`);
     }
   });
@@ -38,8 +38,9 @@ describe('database schema & seeds', { skip: SKIP_REASON }, () => {
         assets: await count('assets'),
         audit_logs: await count('audit_logs'),
         entity_notes: await count('entity_notes'),
+        calendar_events: await count('calendar_events'),
       },
-      { modules: 10, stock_items: 8, stock_transactions: 5, assets: 4, audit_logs: 6, entity_notes: 6 }
+      { modules: 10, stock_items: 8, stock_transactions: 5, assets: 4, audit_logs: 6, entity_notes: 6, calendar_events: 2 }
     );
   });
 
@@ -118,6 +119,7 @@ describe('database migrations', { skip: SKIP_REASON }, () => {
     'migrations/002_add_audit_recycle_handover_notes.sql',
     'migrations/003_entity_notes_and_ledger_recycle.sql',
     'migrations/004_one_active_schedule_per_asset.sql',
+    'migrations/005_add_calendar_events.sql',
   ];
   let conn: Awaited<ReturnType<typeof rawConnection>>;
 
@@ -163,5 +165,23 @@ describe('database migrations', { skip: SKIP_REASON }, () => {
     const names = keys.map((r: any) => r.k);
     assert.ok(names.includes('uq_one_scheduled_per_asset'));
     assert.ok(!names.includes('uq_active_asset_schedule'));
+  });
+
+  it('migration 005 adds calendar_events to a database created before it', async () => {
+    await conn.query('DROP TABLE calendar_events');
+    await conn.query(readSql(MIGRATIONS[4]));
+    const [cols]: any = await conn.query(
+      "SELECT column_name AS c FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'calendar_events'"
+    );
+    const names = cols.map((r: any) => r.c);
+    for (const c of ['id', 'title', 'target_date', 'recurrence', 'status', 'central_event_id', 'deleted_at']) {
+      assert.ok(names.includes(c), `missing column ${c}`);
+    }
+    // deleting a module keeps its events, unlinked
+    await conn.query("INSERT INTO modules (id, name) VALUES ('m5', 'M5')");
+    await conn.query("INSERT INTO calendar_events (id, title, target_date, module_id, created_by) VALUES ('e5', 'E', '2027-01-01', 'm5', 'x')");
+    await conn.query("DELETE FROM modules WHERE id = 'm5'");
+    const [[event]]: any = await conn.query("SELECT module_id FROM calendar_events WHERE id = 'e5'");
+    assert.equal(event.module_id, null);
   });
 });
