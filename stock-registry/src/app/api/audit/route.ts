@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAuditLogs, recordAuditLog } from '@/lib/audit';
 import { DIRECTORY_USERS } from '@/lib/users';
+import { isPlainObject } from '@/lib/validation';
 
 export const dynamic = 'force-dynamic';
 
@@ -58,9 +59,16 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    if (!body.action || !body.entityType || !body.entityId) {
+    if (!isPlainObject(body)) {
+      return NextResponse.json({ error: 'Request body must be a JSON object' }, { status: 400 });
+    }
+    if (
+      typeof body.action !== 'string' || !body.action.trim() ||
+      typeof body.entityType !== 'string' || !body.entityType.trim() ||
+      typeof body.entityId !== 'string' || !body.entityId.trim()
+    ) {
       return NextResponse.json(
-        { error: 'action, entityType, and entityId are required' },
+        { error: 'action, entityType, and entityId are required non-empty strings' },
         { status: 400 }
       );
     }
@@ -69,9 +77,9 @@ export async function POST(request: NextRequest) {
       action: body.action,
       entityType: body.entityType,
       entityId: body.entityId,
-      entityName: body.entityName,
-      performedBy: body.performedBy || 'Campus Staff',
-      details: body.details,
+      entityName: typeof body.entityName === 'string' ? body.entityName : null,
+      performedBy: typeof body.performedBy === 'string' && body.performedBy.trim() ? body.performedBy.trim() : 'Campus Staff',
+      details: typeof body.details === 'string' ? body.details : null,
     });
 
     return NextResponse.json(entry, { status: 201 });

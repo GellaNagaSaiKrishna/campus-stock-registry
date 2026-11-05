@@ -5,6 +5,7 @@ import pool from '@/lib/db';
 import { recordAuditLog } from '@/lib/audit';
 import { getActorId } from '@/lib/identity';
 import { userDisplayName } from '@/lib/users';
+import { isPlainObject, isValidDateKey } from '@/lib/validation';
 
 interface RouteContext {
   params: { assetId: string };
@@ -28,12 +29,16 @@ export async function PUT(request: NextRequest, { params }: RouteContext) {
     return NextResponse.json({ error: 'Invalid JSON body provided' }, { status: 400 });
   }
 
-  if (!isIsoDate(body.nextMaintenanceDate)) {
+  if (!isPlainObject(body)) {
+    return NextResponse.json({ error: 'Request body must be a JSON object' }, { status: 400 });
+  }
+
+  if (typeof body.nextMaintenanceDate !== 'string' || !isValidDateKey(body.nextMaintenanceDate)) {
     return NextResponse.json({ error: 'nextMaintenanceDate must be an ISO date (YYYY-MM-DD)' }, { status: 400 });
   }
   const nextDate = body.nextMaintenanceDate;
   const actorId = getActorId(request);
-  const performedBy = (body.performedBy as string) || userDisplayName(actorId);
+  const performedBy = (typeof body.performedBy === 'string' && body.performedBy.trim()) ? body.performedBy.trim() : userDisplayName(actorId);
 
   const connection = await pool.getConnection();
   try {

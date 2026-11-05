@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { RowDataPacket } from 'mysql2';
 import pool from '@/lib/db';
 import { ensureDepartment } from '@/lib/departments-server';
+import { isPlainObject, isValidDateKey } from '@/lib/validation';
 import { recordAuditLog } from '@/lib/audit';
 
 const ASSET_STATUSES = ['ACTIVE', 'IN_REPAIR', 'RETIRED', 'LOST'] as const;
@@ -68,23 +69,33 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Invalid JSON body provided' }, { status: 400 });
   }
 
-  const { name, assetTag, serialNumber, moduleId, department, status, purchaseDate } = body;
-  const deptInput = ((department || moduleId) as string | undefined)?.trim();
-  if ([name, assetTag, serialNumber].some(
-    (value) => typeof value !== 'string' || !value.trim()
-  ) || !deptInput) {
-    return NextResponse.json(
-      { error: 'name, assetTag, serialNumber, and department are required non-empty strings' },
-      { status: 400 }
-    );
-  }
-  if (status !== undefined && !isAssetStatus(status)) {
-    return NextResponse.json({ error: 'Invalid asset status' }, { status: 400 });
-  }
-  if (purchaseDate !== undefined && purchaseDate !== null &&
-      (typeof purchaseDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(purchaseDate))) {
-    return NextResponse.json({ error: 'purchaseDate must be an ISO date' }, { status: 400 });
-  }
+    if (!isPlainObject(body)) {
+      return NextResponse.json({ error: 'Request body must be a JSON object' }, { status: 400 });
+    }
+
+    const { name, assetTag, serialNumber, moduleId, department, status, purchaseDate, purchaseCost } = body;
+    const rawDept = typeof department === 'string' ? department : (typeof moduleId === 'string' ? moduleId : null);
+    const deptInput = rawDept ? rawDept.trim() : null;
+
+    if ([name, assetTag, serialNumber].some(
+      (value) => typeof value !== 'string' || !value.trim()
+    ) || !deptInput) {
+      return NextResponse.json(
+        { error: 'name, assetTag, serialNumber, and department are required non-empty strings' },
+        { status: 400 }
+      );
+    }
+    if (status !== undefined && !isAssetStatus(status)) {
+      return NextResponse.json({ error: 'Invalid asset status' }, { status: 400 });
+    }
+    if (purchaseDate !== undefined && purchaseDate !== null &&
+        (typeof purchaseDate !== 'string' || !isValidDateKey(purchaseDate))) {
+      return NextResponse.json({ error: 'purchaseDate must be an ISO date' }, { status: 400 });
+    }
+    if (purchaseCost !== undefined && purchaseCost !== null &&
+        (typeof purchaseCost !== 'number' || !Number.isFinite(purchaseCost) || purchaseCost < 0 || purchaseCost > 99_999_999.99)) {
+      return NextResponse.json({ error: 'purchaseCost must be a valid non-negative number' }, { status: 400 });
+    }
 
   const id = randomUUID();
   try {
@@ -107,7 +118,10 @@ export async function POST(request: NextRequest) {
     const [rows] = await pool.query<RowDataPacket[]>(`${assetSelect()} WHERE a.id = ?`, [id]);
     const createdAsset = rows[0];
 
-    const performedBy = (body.performedBy as string) || request.headers.get('x-user-id') || 'Campus Staff';
+    const performedBy =
+      (typeof body.performedBy === 'string' && body.performedBy.trim()) ||
+      request.headers.get('x-user-id') ||
+      'Campus Staff';
     await recordAuditLog({
       action: 'ASSET_CREATED',
       entityType: 'ASSET',

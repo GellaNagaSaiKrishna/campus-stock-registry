@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { RowDataPacket } from 'mysql2';
 import pool from '@/lib/db';
 import { getActorId } from '@/lib/identity';
+import { isPlainObject } from '@/lib/validation';
 import { recordAuditLog } from '@/lib/audit';
 import {
   validateTransaction,
@@ -80,13 +81,21 @@ export async function POST(
     );
   }
 
+  if (!isPlainObject(body)) {
+    return NextResponse.json(
+      { error: 'Request body must be a JSON object' },
+      { status: 400 }
+    );
+  }
+
+  const rawPerformedBy = typeof body.performedBy === 'string' ? body.performedBy : getActorId(request);
   const req: TransactionRequest = {
     itemId,
     type: body.type as TransactionRequest['type'],
     quantity: body.quantity as number,
-    performedBy: ((body.performedBy as string) || getActorId(request)).trim(),
-    referenceId: body.referenceId as string | undefined,
-    notes: body.notes as string | undefined,
+    performedBy: rawPerformedBy.trim(),
+    referenceId: typeof body.referenceId === 'string' ? body.referenceId.trim() : undefined,
+    notes: typeof body.notes === 'string' ? body.notes.trim() : undefined,
   };
 
   const connection = await pool.getConnection();

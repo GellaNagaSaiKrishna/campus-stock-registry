@@ -5,6 +5,7 @@ import pool from '@/lib/db';
 import { recordAuditLog } from '@/lib/audit';
 import { getActorId } from '@/lib/identity';
 import { userDisplayName } from '@/lib/users';
+import { isPlainObject, isValidDateKey } from '@/lib/validation';
 
 interface RouteContext {
   params: { assetId: string };
@@ -63,14 +64,18 @@ export async function POST(request: NextRequest, { params }: RouteContext) {
     return NextResponse.json({ error: 'Invalid JSON body provided' }, { status: 400 });
   }
 
+  if (!isPlainObject(body)) {
+    return NextResponse.json({ error: 'Request body must be a JSON object' }, { status: 400 });
+  }
+
   const { completedAt, notes, nextMaintenanceDate } = body;
-  if (!isIsoDate(completedAt)) {
+  if (typeof completedAt !== 'string' || !isValidDateKey(completedAt)) {
     return NextResponse.json({ error: 'completedAt must be an ISO date' }, { status: 400 });
   }
-  if (nextMaintenanceDate !== undefined && nextMaintenanceDate !== null && !isIsoDate(nextMaintenanceDate)) {
+  if (nextMaintenanceDate !== undefined && nextMaintenanceDate !== null && (typeof nextMaintenanceDate !== 'string' || !isValidDateKey(nextMaintenanceDate))) {
     return NextResponse.json({ error: 'nextMaintenanceDate must be an ISO date' }, { status: 400 });
   }
-  if (notes !== undefined && typeof notes !== 'string') {
+  if (notes !== undefined && notes !== null && typeof notes !== 'string') {
     return NextResponse.json({ error: 'notes must be a string' }, { status: 400 });
   }
 
@@ -123,7 +128,9 @@ export async function POST(request: NextRequest, { params }: RouteContext) {
 
     const [assetRows] = await pool.query<RowDataPacket[]>('SELECT name FROM assets WHERE id = ? LIMIT 1', [params.assetId]);
     const assetName = assetRows[0]?.name || params.assetId;
-    const performedBy = (body.performedBy as string) || userDisplayName(createdBy);
+    const performedBy =
+      (typeof body.performedBy === 'string' && body.performedBy.trim()) ||
+      userDisplayName(createdBy);
 
     await recordAuditLog({
       action: 'ASSET_MAINTENANCE_LOGGED',

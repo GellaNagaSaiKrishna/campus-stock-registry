@@ -66,11 +66,16 @@ export function validateTransaction(
   if (
     typeof req.quantity !== 'number' ||
     !Number.isInteger(req.quantity) ||
+    req.quantity > 4_294_967_295 ||
     (req.type === 'ADJUST' ? req.quantity < 0 : req.quantity <= 0)
   ) {
     return req.type === 'ADJUST'
       ? 'quantity must be a non-negative integer for ADJUST.'
       : 'quantity must be a positive integer.';
+  }
+
+  if (req.type === 'RESTOCK' && currentStock + req.quantity > 4_294_967_295) {
+    return 'Resulting stock would exceed maximum allowed.';
   }
 
   if (!req.performedBy || typeof req.performedBy !== 'string' || !req.performedBy.trim()) {

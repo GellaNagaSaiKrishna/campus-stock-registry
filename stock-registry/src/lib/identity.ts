@@ -38,9 +38,13 @@ export function getActorId(request?: NextRequest | Request): string {
   if (cookieHeader) {
     const match = cookieHeader.match(/(?:^|;\s*)sr-acting-user=([^;]+)/);
     if (match) {
-      const parsed = decodeURIComponent(match[1]).trim();
-      if (findUser(parsed)) {
-        return parsed;
+      try {
+        const parsed = decodeURIComponent(match[1]).trim();
+        if (findUser(parsed)) {
+          return parsed;
+        }
+      } catch {
+        // Malformed percent-encoding in cookie, ignore and fallback
       }
     }
   }
