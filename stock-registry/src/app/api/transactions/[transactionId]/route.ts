@@ -3,6 +3,7 @@ import { getActorId } from '@/lib/identity';
 import { userDisplayName } from '@/lib/users';
 import { recycleTransaction, updateTransaction } from '@/lib/ledger';
 import type { TransactionUpdate } from '@/lib/ledger';
+import { isPlainObject, MAX_MYSQL_INT } from '@/lib/validation';
 
 interface RouteContext {
   params: { transactionId: string };
@@ -23,11 +24,15 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
     return NextResponse.json({ error: 'Invalid JSON body provided' }, { status: 400 });
   }
 
+  if (!isPlainObject(body)) {
+    return NextResponse.json({ error: 'Request body must be a JSON object' }, { status: 400 });
+  }
+
   const changes: TransactionUpdate = {};
 
   if (body.quantity !== undefined) {
-    if (typeof body.quantity !== 'number' || !Number.isInteger(body.quantity) || body.quantity < 0) {
-      return NextResponse.json({ error: 'quantity must be a non-negative integer' }, { status: 400 });
+    if (typeof body.quantity !== 'number' || !Number.isInteger(body.quantity) || body.quantity < 0 || body.quantity > MAX_MYSQL_INT) {
+      return NextResponse.json({ error: 'quantity must be a non-negative integer within valid range' }, { status: 400 });
     }
     changes.quantity = body.quantity;
   }
@@ -49,7 +54,10 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
   }
 
   try {
-    const performedBy = (body.performedBy as string) || userDisplayName(getActorId(request));
+    const performedBy =
+      typeof body.performedBy === 'string' && body.performedBy.trim()
+        ? body.performedBy.trim()
+        : userDisplayName(getActorId(request));
     const result = await updateTransaction(params.transactionId, changes, performedBy);
     if (!result.ok) {
       return NextResponse.json({ error: result.error }, { status: result.status });

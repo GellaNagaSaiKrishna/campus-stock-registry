@@ -69,7 +69,10 @@ export async function POST(request: NextRequest, { params }: RouteContext) {
       );
     }
 
-    await restoreStockItem(itemId, performedBy);
+    const restored = await restoreStockItem(itemId, performedBy);
+    if (!restored) {
+      return NextResponse.json({ error: 'Item is not in the Recycle Bin' }, { status: 404 });
+    }
     return NextResponse.json({ message: 'Item successfully restored to inventory' }, { status: 200 });
   } catch (error) {
     console.error('Recycle Bin Restore Error:', error);

@@ -85,12 +85,43 @@ function mapRow(r: any): CalendarEventRecord {
   };
 }
 
+function isConnectionError(err: unknown): boolean {
+  if (!err || typeof err !== 'object') return false;
+  const e = err as { code?: string; message?: string };
+  if (
+    e.code &&
+    [
+      'ECONNREFUSED',
+      'PROTOCOL_CONNECTION_LOST',
+      'ETIMEDOUT',
+      'ENOTFOUND',
+      'EAI_AGAIN',
+      'ER_ACCESS_DENIED_ERROR',
+      'ER_BAD_DB_ERROR',
+    ].includes(e.code)
+  ) {
+    return true;
+  }
+  if (
+    e.message &&
+    (e.message.includes('ECONNREFUSED') ||
+      e.message.includes('connect ECONNREFUSED') ||
+      e.message.includes('ETIMEDOUT'))
+  ) {
+    return true;
+  }
+  return false;
+}
+
 async function withFallback<T>(label: string, dbFn: () => Promise<T>, memoryFn: () => T): Promise<T> {
   try {
     return await dbFn();
   } catch (err) {
-    console.warn(`[CalendarStore] ${label}: database unavailable, using session memory:`, (err as Error).message);
-    return memoryFn();
+    if (isConnectionError(err)) {
+      console.warn(`[CalendarStore] ${label}: database unavailable, using session memory:`, (err as Error).message);
+      return memoryFn();
+    }
+    throw err;
   }
 }
 
@@ -154,34 +185,15 @@ export async function getCalendarEventById(id: string): Promise<CalendarEventRec
   );
 }
 
-/** Save (insert or update) an event in MySQL and session memory. */
-export async function saveCalendarEvent(event: CalendarEventRecord): Promise<void> {
-  const mem = calendarEvents();
-  const idx = mem.findIndex((e) => e.id === event.id);
-  if (idx >= 0) {
-    mem[idx] = { ...event };
-  } else {
-    mem.push({ ...event });
-  }
-
+/** Insert a newly created event into MySQL and session memory. */
+export async function insertCalendarEvent(event: CalendarEventRecord): Promise<void> {
   await withFallback(
-    'save',
+    'insert',
     async () => {
       await pool.query(
         `INSERT INTO calendar_events
          (id, title, target_date, recurrence, module_id, assigned_to, status, central_event_id, created_by, created_at, completed_at, completed_by, deleted_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-         ON DUPLICATE KEY UPDATE
-           title = VALUES(title),
-           target_date = VALUES(target_date),
-           recurrence = VALUES(recurrence),
-           module_id = VALUES(module_id),
-           assigned_to = VALUES(assigned_to),
-           status = VALUES(status),
-           central_event_id = VALUES(central_event_id),
-           completed_at = VALUES(completed_at),
-           completed_by = VALUES(completed_by),
-           deleted_at = VALUES(deleted_at)`,
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           event.id,
           event.title,
@@ -201,11 +213,64 @@ export async function saveCalendarEvent(event: CalendarEventRecord): Promise<voi
     },
     () => {}
   );
+
+  const mem = calendarEvents();
+  const idx = mem.findIndex((e) => e.id === event.id);
+  if (idx >= 0) {
+    mem[idx] = { ...event };
+  } else {
+    mem.push({ ...event });
+  }
+}
+
+/** Save an event in MySQL and session memory (alias to insertCalendarEvent). */
+export async function saveCalendarEvent(event: CalendarEventRecord): Promise<void> {
+  await insertCalendarEvent(event);
 }
 
 /** Update an existing event in MySQL and session memory. */
 export async function updateCalendarEvent(event: CalendarEventRecord): Promise<void> {
-  await saveCalendarEvent(event);
+  await withFallback(
+    'update',
+    async () => {
+      await pool.query(
+        `UPDATE calendar_events SET
+           title = ?,
+           target_date = ?,
+           recurrence = ?,
+           module_id = ?,
+           assigned_to = ?,
+           status = ?,
+           central_event_id = ?,
+           completed_at = ?,
+           completed_by = ?,
+           deleted_at = ?
+         WHERE id = ?`,
+        [
+          event.title,
+          event.targetDate,
+          event.recurrence,
+          event.moduleId,
+          event.assignedTo,
+          event.status,
+          event.centralEventId ?? null,
+          event.completedAt ? new Date(event.completedAt) : null,
+          event.completedBy ?? null,
+          event.deletedAt ? new Date(event.deletedAt) : null,
+          event.id,
+        ]
+      );
+    },
+    () => {}
+  );
+
+  const mem = calendarEvents();
+  const idx = mem.findIndex((e) => e.id === event.id);
+  if (idx >= 0) {
+    mem[idx] = { ...event };
+  } else {
+    mem.push({ ...event });
+  }
 }
 
 /** Soft delete an event (move to Recycle Bin) in MySQL and session memory. */

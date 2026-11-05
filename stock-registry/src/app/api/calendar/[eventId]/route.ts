@@ -7,6 +7,7 @@ import type { CalendarEventRecord } from '@/lib/calendar-store';
 import { recycleCalendarEvent } from '@/lib/calendar-bin';
 import { syncCalendarEventUpdate } from '@/lib/calendar-sync';
 import { centralFailure } from '@/lib/central-errors';
+import { isPlainObject, isValidDateKey } from '@/lib/validation';
 
 interface RouteContext {
   params: { eventId: string };
@@ -23,11 +24,15 @@ const RECURRENCES = ['NONE', 'DAILY', 'WEEKLY', 'MONTHLY', 'QUARTERLY'];
  * if SuperApp rejects them the local event is left unchanged.
  */
 export async function PATCH(request: NextRequest, { params }: RouteContext) {
-  let body: Record<string, unknown>;
+  let body: unknown;
   try {
     body = await request.json();
   } catch {
     return NextResponse.json({ error: 'Invalid JSON body provided' }, { status: 400 });
+  }
+
+  if (!isPlainObject(body)) {
+    return NextResponse.json({ error: 'Request body must be a JSON object' }, { status: 400 });
   }
 
   const { title, targetDate, recurrence, status } = body;
@@ -38,10 +43,10 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
       { status: 400 }
     );
   }
-  if (title !== undefined && (typeof title !== 'string' || !title.trim())) {
-    return NextResponse.json({ error: 'title cannot be empty' }, { status: 400 });
+  if (title !== undefined && (typeof title !== 'string' || !title.trim() || title.trim().length > 200)) {
+    return NextResponse.json({ error: 'title cannot be empty or exceed 200 characters' }, { status: 400 });
   }
-  if (targetDate !== undefined && (typeof targetDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(targetDate))) {
+  if (targetDate !== undefined && (typeof targetDate !== 'string' || !isValidDateKey(targetDate))) {
     return NextResponse.json({ error: 'targetDate must be an ISO date (YYYY-MM-DD)' }, { status: 400 });
   }
   if (recurrence !== undefined && (typeof recurrence !== 'string' || !RECURRENCES.includes(recurrence))) {
@@ -56,7 +61,10 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
     return NextResponse.json({ error: 'Calendar event not found' }, { status: 404 });
   }
 
-  const performedBy = (body.performedBy as string) || userDisplayName(getActorId(request));
+  const performedBy =
+    typeof body.performedBy === 'string' && body.performedBy.trim()
+      ? body.performedBy.trim()
+      : userDisplayName(getActorId(request));
 
   // Mirror to the SuperApp Global Calendar before touching local state
   try {
@@ -115,7 +123,12 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
     });
   }
 
-  await updateCalendarEvent(event);
+  try {
+    await updateCalendarEvent(event);
+  } catch (err) {
+    console.error('Failed to update calendar event:', err);
+    return NextResponse.json({ error: 'Database error updating calendar event' }, { status: 400 });
+  }
 
   return NextResponse.json(event, { status: 200 });
 }

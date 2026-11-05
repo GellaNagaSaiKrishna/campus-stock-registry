@@ -4,6 +4,7 @@ import { RowDataPacket } from 'mysql2';
 import { recycleStockItem } from '@/lib/recycle-bin';
 import { recordAuditLog } from '@/lib/audit';
 import { ensureDepartment } from '@/lib/departments-server';
+import { isPlainObject, isValidUnsignedInt, MAX_MYSQL_INT } from '@/lib/validation';
 
 interface RouteContext {
   params: { itemId: string; };
@@ -41,25 +42,28 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
     const { itemId } = params;
     const body = await request.json();
 
-    if (!body || typeof body !== 'object') {
+    if (!isPlainObject(body)) {
       return NextResponse.json({ error: 'Request body must be a JSON object' }, { status: 400 });
     }
 
     const updates: string[] = [];
     const values: any[] = [];
     const fieldMappings = [
-      { requestField: 'name', column: 'name', validate: (value: unknown) => typeof value === 'string' && value.trim() },
-      { requestField: 'sku', column: 'sku', validate: (value: unknown) => typeof value === 'string' && value.trim() },
-      { requestField: 'moduleId', column: 'module_id', validate: (value: unknown) => typeof value === 'string' && value.trim() },
-      { requestField: 'unit', column: 'unit', validate: (value: unknown) => typeof value === 'string' && value.trim() },
-      { requestField: 'minThreshold', column: 'min_threshold', validate: (value: unknown) => Number.isInteger(value) && (value as number) >= 0 },
-      { requestField: 'reorderQty', column: 'reorder_qty', validate: (value: unknown) => Number.isInteger(value) && (value as number) > 0 },
-      { requestField: 'unitCost', column: 'unit_cost', validate: (value: unknown) => typeof value === 'number' && Number.isFinite(value) && value >= 0 },
+      { requestField: 'name', column: 'name', validate: (value: unknown) => typeof value === 'string' && Boolean(value.trim()) },
+      { requestField: 'sku', column: 'sku', validate: (value: unknown) => typeof value === 'string' && Boolean(value.trim()) },
+      { requestField: 'moduleId', column: 'module_id', validate: (value: unknown) => typeof value === 'string' && Boolean(value.trim()) },
+      { requestField: 'unit', column: 'unit', validate: (value: unknown) => typeof value === 'string' && Boolean(value.trim()) },
+      { requestField: 'minThreshold', column: 'min_threshold', validate: (value: unknown) => isValidUnsignedInt(value, 0, MAX_MYSQL_INT) },
+      { requestField: 'reorderQty', column: 'reorder_qty', validate: (value: unknown) => isValidUnsignedInt(value, 1, MAX_MYSQL_INT) },
+      { requestField: 'unitCost', column: 'unit_cost', validate: (value: unknown) => typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 99_999_999.99 },
     ] as const;
 
-    const deptVal = body.department !== undefined ? body.department : body.moduleId;
-    if (deptVal !== undefined && typeof deptVal === 'string' && deptVal.trim()) {
-      const resolvedDeptId = await ensureDepartment(deptVal.trim());
+    const deptInput = body.department !== undefined ? body.department : body.moduleId;
+    if (deptInput !== undefined) {
+      if (typeof deptInput !== 'string' || !deptInput.trim()) {
+        return NextResponse.json({ error: 'department must be a non-empty string' }, { status: 400 });
+      }
+      const resolvedDeptId = await ensureDepartment(deptInput.trim());
       updates.push('module_id = ?');
       values.push(resolvedDeptId);
     }
@@ -67,7 +71,8 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
     for (const { requestField, column, validate } of fieldMappings) {
       if (requestField === 'moduleId') continue; // Handled above with ensureDepartment
       if (body[requestField] !== undefined) {
-        if (!validate(body[requestField])) {
+        const val = body[requestField];
+        if (!validate(val)) {
           return NextResponse.json(
             { error: `${requestField} has an invalid value` },
             { status: 400 }
@@ -76,9 +81,9 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
 
         updates.push(`${column} = ?`);
         values.push(
-          typeof body[requestField] === 'string'
-            ? body[requestField].trim()
-            : body[requestField]
+          typeof val === 'string'
+            ? val.trim()
+            : val
         );
       }
     }
@@ -100,7 +105,7 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
     }
 
     const updatedItem = rows[0];
-    const performedBy = body.performedBy || 'Campus Staff';
+    const performedBy = typeof body.performedBy === 'string' && body.performedBy.trim() ? body.performedBy.trim() : 'Campus Staff';
 
     await recordAuditLog({
       action: 'STOCK_UPDATED',

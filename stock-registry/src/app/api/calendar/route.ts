@@ -1,3 +1,4 @@
+import { randomUUID } from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { recordAuditLog } from '@/lib/audit';
 import { getActorId } from '@/lib/identity';
@@ -6,6 +7,7 @@ import { getActiveCalendarEvents, saveCalendarEvent } from '@/lib/calendar-store
 import type { CalendarEventRecord } from '@/lib/calendar-store';
 import { publishCalendarEvent } from '@/lib/calendar-sync';
 import { centralFailure } from '@/lib/central-errors';
+import { isPlainObject, isValidDateKey } from '@/lib/validation';
 
 export const dynamic = 'force-dynamic';
 
@@ -52,6 +54,13 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  if (!isPlainObject(body)) {
+    return NextResponse.json(
+      { error: 'Request body must be a JSON object' },
+      { status: 400 }
+    );
+  }
+
   const { title, targetDate, recurrence, moduleId, assignedTo } = body;
 
   // Validate title and targetDate presence
@@ -62,23 +71,33 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  if (!targetDate || typeof targetDate !== 'string' || !targetDate.trim()) {
+  if (title.trim().length > 200) {
     return NextResponse.json(
-      { error: 'Missing required field: targetDate is required.' },
+      { error: 'title cannot exceed 200 characters.' },
       { status: 400 }
     );
   }
 
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(targetDate.trim())) {
+  if (!targetDate || typeof targetDate !== 'string' || !isValidDateKey(targetDate.trim())) {
     return NextResponse.json(
-      { error: 'targetDate must be an ISO date (YYYY-MM-DD).' },
+      { error: 'targetDate must be a valid ISO date (YYYY-MM-DD).' },
       { status: 400 }
     );
   }
 
-  const performedBy = body.performedBy || userDisplayName(getActorId(request));
-  const id = `cal-evt-${Date.now()}`;
-  const normalisedRecurrence = recurrence || 'NONE';
+  const RECURRENCES = ['NONE', 'DAILY', 'WEEKLY', 'MONTHLY', 'QUARTERLY'];
+  if (recurrence !== undefined && (typeof recurrence !== 'string' || !RECURRENCES.includes(recurrence))) {
+    return NextResponse.json(
+      { error: `recurrence must be one of ${RECURRENCES.join(', ')}` },
+      { status: 400 }
+    );
+  }
+
+  const performedBy = typeof body.performedBy === 'string' && body.performedBy.trim()
+    ? body.performedBy.trim()
+    : userDisplayName(getActorId(request));
+  const id = `cal-evt-${randomUUID().replace(/-/g, '').slice(0, 28)}`;
+  const normalisedRecurrence = typeof recurrence === 'string' ? recurrence : 'NONE';
 
   // Publish to the SuperApp Global Calendar first; if that fails, nothing is
   // created locally so the two never drift apart.
@@ -100,8 +119,8 @@ export async function POST(request: NextRequest) {
     title: title.trim(),
     targetDate: targetDate.trim(),
     recurrence: normalisedRecurrence,
-    moduleId: moduleId || null,
-    assignedTo: assignedTo || null,
+    moduleId: typeof moduleId === 'string' && moduleId.trim() ? moduleId.trim() : null,
+    assignedTo: typeof assignedTo === 'string' && assignedTo.trim() ? assignedTo.trim() : null,
     status: 'SCHEDULED',
     centralEventId,
     createdBy: performedBy,
@@ -109,7 +128,13 @@ export async function POST(request: NextRequest) {
     completedAt: null,
     completedBy: null,
   };
-  await saveCalendarEvent(event);
+
+  try {
+    await saveCalendarEvent(event);
+  } catch (err) {
+    console.error('Failed to store calendar event:', err);
+    return NextResponse.json({ error: 'Database error storing calendar event' }, { status: 400 });
+  }
 
   await recordAuditLog({
     action: 'CALENDAR_EVENT_CREATED',

@@ -182,7 +182,13 @@ export async function DELETE(request: NextRequest, { params }: RouteContext) {
     });
 
     return NextResponse.json({ message: 'Asset deleted successfully' }, { status: 200 });
-  } catch (err) {
+  } catch (err: any) {
+    if (err && (err.code === 'ER_ROW_IS_REFERENCED_2' || err.code === 'ER_ROW_IS_REFERENCED')) {
+      return NextResponse.json(
+        { error: 'Cannot delete asset with existing maintenance history or active schedules' },
+        { status: 409 }
+      );
+    }
     console.error('Asset delete error:', err);
     return NextResponse.json({ error: 'Database error deleting asset' }, { status: 500 });
   }

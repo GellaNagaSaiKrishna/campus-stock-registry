@@ -127,26 +127,36 @@ export async function recycleStockItem(itemId: string, performedBy: string, item
 
 export async function restoreStockItem(itemId: string, performedBy: string): Promise<boolean> {
   let restoredName: string = itemId;
+  let didRestore = false;
 
   try {
     const [rows] = await pool.query<RowDataPacket[]>(
-      'SELECT name FROM stock_items WHERE id = ? LIMIT 1',
+      'SELECT name FROM stock_items WHERE id = ? AND deleted_at IS NOT NULL LIMIT 1',
       [itemId]
     );
-    if (rows.length > 0) restoredName = rows[0].name;
-
-    await pool.query(
-      'UPDATE stock_items SET deleted_at = NULL WHERE id = ?',
-      [itemId]
-    );
+    if (rows.length > 0) {
+      restoredName = rows[0].name;
+      const [res]: any = await pool.query(
+        'UPDATE stock_items SET deleted_at = NULL WHERE id = ? AND deleted_at IS NOT NULL',
+        [itemId]
+      );
+      if (res && res.affectedRows > 0) didRestore = true;
+    }
   } catch (err) {
     console.warn('[RecycleBin] DB restore skipped:', (err as Error).message);
   }
 
   if (global.__memoryRecycleBin) {
     const found = global.__memoryRecycleBin.find((i) => i.id === itemId);
-    if (found) restoredName = found.name;
-    global.__memoryRecycleBin = global.__memoryRecycleBin.filter((i) => i.id !== itemId);
+    if (found) {
+      restoredName = found.name;
+      global.__memoryRecycleBin = global.__memoryRecycleBin.filter((i) => i.id !== itemId);
+      didRestore = true;
+    }
+  }
+
+  if (!didRestore) {
+    return false;
   }
 
   await recordAuditLog({
@@ -199,6 +209,7 @@ export async function permanentlyDeleteItem(itemId: string, performedBy: string)
 
 export async function emptyRecycleBin(performedBy: string): Promise<number> {
   let count = 0;
+  let dbSuccess = false;
 
   try {
     const [rows] = await pool.query<RowDataPacket[]>(
@@ -210,12 +221,15 @@ export async function emptyRecycleBin(performedBy: string): Promise<number> {
       await purgeNotesForEntity('STOCK_ITEM', r.id);
     }
     await pool.query('DELETE FROM stock_items WHERE deleted_at IS NOT NULL');
+    dbSuccess = true;
   } catch (err) {
     console.warn('[RecycleBin] DB empty skipped:', (err as Error).message);
   }
 
   if (global.__memoryRecycleBin) {
-    count = Math.max(count, global.__memoryRecycleBin.length);
+    if (!dbSuccess) {
+      count = global.__memoryRecycleBin.length;
+    }
     global.__memoryRecycleBin = [];
   }
 

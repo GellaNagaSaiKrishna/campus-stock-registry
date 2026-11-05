@@ -3,6 +3,7 @@ import pool from '@/lib/db';
 import { RowDataPacket } from 'mysql2';
 import { recordAuditLog } from '@/lib/audit';
 import { ensureDepartment } from '@/lib/departments-server';
+import { isPlainObject, isValidUnsignedInt, MAX_MYSQL_INT } from '@/lib/validation';
 
 export async function GET(request: NextRequest) {
   try {
@@ -45,7 +46,7 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
 
-    if (!body || typeof body !== 'object') {
+    if (!isPlainObject(body)) {
       return NextResponse.json({ error: 'Request body must be a JSON object' }, { status: 400 });
     }
 
@@ -59,38 +60,47 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    const deptInput = ((body.department || body.moduleId || 'General') as string).trim();
-    if (!deptInput) {
+    const rawDept = typeof body.department === 'string'
+      ? body.department
+      : (typeof body.moduleId === 'string'
+          ? body.moduleId
+          : (body.department === undefined && body.moduleId === undefined ? 'General' : null));
+    if (!rawDept || !rawDept.trim()) {
       return NextResponse.json(
         { error: 'department must be a non-empty string' },
         { status: 400 }
       );
     }
+    const deptInput = rawDept.trim();
 
     const currentStock = body.currentStock ?? 0;
     const minThreshold = body.minThreshold ?? 0;
     const reorderQty = body.reorderQty ?? 1;
 
-    if (!Number.isInteger(currentStock) || currentStock < 0) {
+    if (!isValidUnsignedInt(currentStock, 0, MAX_MYSQL_INT)) {
       return NextResponse.json(
-        { error: 'currentStock must be a non-negative integer' },
+        { error: 'currentStock must be a non-negative integer within valid range' },
         { status: 400 }
       );
     }
 
-    if (!Number.isInteger(minThreshold) || minThreshold < 0) {
+    if (!isValidUnsignedInt(minThreshold, 0, MAX_MYSQL_INT)) {
       return NextResponse.json(
-        { error: 'minThreshold must be a non-negative integer' },
+        { error: 'minThreshold must be a non-negative integer within valid range' },
         { status: 400 }
       );
     }
 
-    if (!Number.isInteger(reorderQty) || reorderQty <= 0) {
+    if (!isValidUnsignedInt(reorderQty, 1, MAX_MYSQL_INT)) {
       return NextResponse.json(
-        { error: 'reorderQty must be a positive integer' },
+        { error: 'reorderQty must be a positive integer within valid range' },
         { status: 400 }
       );
     }
+
+    const sku = (body.sku as string).trim();
+    const name = (body.name as string).trim();
+    const unit = (body.unit as string).trim();
 
     const newId = `item-${Date.now()}`;
     const resolvedDeptId = await ensureDepartment(deptInput);
@@ -101,12 +111,12 @@ export async function POST(request: NextRequest) {
       [
         newId,
         resolvedDeptId,
-        body.sku.trim(),
-        body.name.trim(),
+        sku,
+        name,
         currentStock,
         minThreshold,
         reorderQty,
-        body.unit.trim(),
+        unit,
       ]
     );
 
@@ -123,7 +133,7 @@ export async function POST(request: NextRequest) {
     );
 
     const newItem = rows[0];
-    const performedBy = body.performedBy || 'Campus Staff';
+    const performedBy = typeof body.performedBy === 'string' && body.performedBy.trim() ? body.performedBy.trim() : 'Campus Staff';
 
     await recordAuditLog({
       action: 'STOCK_CREATED',

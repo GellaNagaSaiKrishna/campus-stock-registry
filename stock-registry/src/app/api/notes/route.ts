@@ -3,6 +3,7 @@ import { RowDataPacket } from 'mysql2';
 import pool from '@/lib/db';
 import { getActorId } from '@/lib/identity';
 import { userDisplayName } from '@/lib/users';
+import { isPlainObject } from '@/lib/validation';
 import { createEntityNote, getEntityNotes, isNoteEntityType } from '@/lib/entity-notes';
 
 export const dynamic = 'force-dynamic';
@@ -43,6 +44,10 @@ export async function POST(request: NextRequest) {
     body = await request.json();
   } catch {
     return NextResponse.json({ error: 'Invalid JSON body provided' }, { status: 400 });
+  }
+
+  if (!isPlainObject(body)) {
+    return NextResponse.json({ error: 'Request body must be a JSON object' }, { status: 400 });
   }
 
   try {

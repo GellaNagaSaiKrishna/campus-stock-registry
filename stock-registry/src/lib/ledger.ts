@@ -234,6 +234,9 @@ export async function updateTransaction(
     }
 
     const nextQuantity = changes.quantity ?? target.quantity;
+    if (nextQuantity > 4_294_967_295) {
+      return { ok: false, status: 400, error: 'quantity exceeds maximum allowed integer.' };
+    }
     if (target.type !== 'ADJUST' && nextQuantity <= 0) {
       return { ok: false, status: 400, error: `quantity must be a positive integer for ${target.type}.` };
     }
