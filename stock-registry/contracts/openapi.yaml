@@ -680,7 +680,7 @@ paths:
     get:
       tags: [Calendar]
       summary: List custom calendar events created from this module
-      description: Interim in-process store until the central campus calendar integration lands.
+      description: Returns local custom events, mirrored to the SuperApp Global Calendar when configured.
       responses:
         '200':
           description: Events ordered by target date
@@ -693,6 +693,7 @@ paths:
     post:
       tags: [Calendar]
       summary: Create a calendar event (audit action CALENDAR_EVENT_CREATED)
+      description: Creates a custom event and mirrors it to the SuperApp Global Calendar API (v1).
       requestBody:
         required: true
         content:
@@ -706,6 +707,41 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CalendarEvent'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '502':
+          description: SuperApp Global Calendar rejected the event or returned a bad gateway
+        '504':
+          description: SuperApp Global Calendar request timed out
+
+  /api/calendar/campus:
+    get:
+      tags: [Calendar]
+      summary: List campus-wide events from SuperApp Global Calendar
+      description: |
+        Server-side proxy to the SuperApp Global Calendar (API v1). Returns active campus events
+        from other modules (excluding this module's own events). Degrades gracefully with 200 OK
+        if SuperApp is unconfigured or unreachable.
+      parameters:
+        - name: from
+          in: query
+          description: Inclusive start date (YYYY-MM-DD)
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          description: Inclusive end date (YYYY-MM-DD)
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Campus events list or graceful fallback
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CampusCalendarResponse'
         '400':
           $ref: '#/components/responses/BadRequest'
 
@@ -942,6 +978,31 @@ paths:
           $ref: '#/components/responses/NotFound'
         '422':
           $ref: '#/components/responses/UnprocessableEntity'
+    delete:
+      tags: [Assets]
+      summary: Delete an asset without service history
+      description: |
+        Permanently deletes an asset and purges associated entity notes.
+        Blocked with 500/409 if maintenance records reference the asset.
+      parameters:
+        - name: performedBy
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Asset deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message: { type: string }
+                  id: { type: string }
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/DatabaseError'
 
   /api/assets/{assetId}/maintenance:
     parameters:
@@ -1442,6 +1503,53 @@ components:
         moduleId: { type: string }
         assignedTo: { type: string }
         performedBy: { type: string }
+
+    CampusCalendarEvent:
+      type: object
+      required: [centralId, title, date, allDay]
+      properties:
+        centralId:
+          type: string
+          description: Unique event identifier from SuperApp Global Calendar
+        title: { type: string }
+        date:
+          type: string
+          format: date
+          description: Event start date in campus timezone (YYYY-MM-DD)
+        startTime:
+          type: string
+          nullable: true
+          description: Campus-time start time (HH:MM), or null for all-day events
+        endTime:
+          type: string
+          nullable: true
+          description: Campus-time end time (HH:MM), or null for all-day events
+        allDay: { type: boolean }
+        location: { type: string, nullable: true }
+        description: { type: string, nullable: true }
+        sourceModule:
+          type: string
+          nullable: true
+          description: Owning SuperApp module key
+
+    CampusCalendarResponse:
+      type: object
+      required: [configured, events]
+      properties:
+        configured:
+          type: boolean
+          description: True when SUPERAPP_CALENDAR credentials are configured on the server
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/CampusCalendarEvent'
+        error:
+          type: string
+          description: Error message if SuperApp was unreachable or returned an error
+        requestId:
+          type: string
+          nullable: true
+          description: SuperApp request id for troubleshooting
 
   responses:
     BadRequest:

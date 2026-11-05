@@ -23,7 +23,7 @@ function unreachable(): Promise<never> {
 
 const warn = console.warn;
 console.warn = (...args: unknown[]) => {
-  if (typeof args[0] === 'string' && /^\[(AuditLog|EntityNotes|RecycleBin|Departments)\]/.test(args[0])) return;
+  if (typeof args[0] === 'string' && /^\[(AuditLog|EntityNotes|RecycleBin|Departments|CalendarStore)\]/.test(args[0])) return;
   warn(...args);
 };
 

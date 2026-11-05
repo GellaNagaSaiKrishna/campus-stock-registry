@@ -99,3 +99,13 @@ INSERT INTO asset_maintenance_records (id, asset_id, completed_at, notes, create
   ('mr-002', 'ast-002', '2026-08-15', 'Capacitor bank inspection and impeller clearance check; operating at nominal pressure.', 'usr-sai')
 ON DUPLICATE KEY UPDATE notes = VALUES(notes);
 
+-- ============================================================================
+-- Seed Data: calendar_events
+-- Custom events created within the Stock Registry subsystem.
+-- ============================================================================
+INSERT INTO calendar_events (id, title, target_date, recurrence, module_id, assigned_to, status, central_event_id, created_by, created_at) VALUES
+  ('cal-evt-001', 'Monthly Inventory Count — Electrical Stores', '2026-11-20', 'MONTHLY', 'mod-electrical', 'usr-sai', 'SCHEDULED', NULL, 'Divyansh Sharma', '2026-10-15 10:00:00'),
+  ('cal-evt-002', 'Annual DG Set Fuel Line Inspection', '2026-12-05', 'NONE', 'mod-electrical', 'usr-anvit', 'SCHEDULED', NULL, 'Anvit Agarwal', '2026-10-20 14:30:00')
+ON DUPLICATE KEY UPDATE title = VALUES(title), target_date = VALUES(target_date);
+
+

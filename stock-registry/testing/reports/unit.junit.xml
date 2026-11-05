@@ -1,258 +1,288 @@
 <?xml version="1.0" encoding="utf-8"?>
 <testsuites>
-	<testsuite name="getAlertSeverity — boundary values (threshold = 10)" time="0.002929" disabled="0" errors="0" tests="9" failures="0" skipped="0" timestamp="2026-10-29T14:14:47.458Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="stock -1 -> CRITICAL" time="0.000939" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
-		<testcase name="stock 0 -> CRITICAL" time="0.000141" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
-		<testcase name="stock 1 -> WARNING" time="0.000087" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
-		<testcase name="stock 5 -> WARNING" time="0.000064" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
-		<testcase name="stock 9 -> WARNING" time="0.000073" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
-		<testcase name="stock 10 -> WARNING" time="0.000057" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
-		<testcase name="stock 11 -> null" time="0.000058" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
-		<testcase name="stock 10000 -> null" time="0.000070" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
-		<testcase name="threshold 0: only an empty shelf alerts" time="0.000088" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
+	<testsuite name="getAlertSeverity — boundary values (threshold = 10)" time="0.011694" disabled="0" errors="0" tests="9" failures="0" skipped="0" timestamp="2026-11-04T18:02:48.969Z" hostname="sandbox">
+		<testcase name="stock -1 -> CRITICAL" time="0.003475" classname="getAlertSeverity — boundary values (threshold = 10)" file="/home/anvit/project-group-27/stock-registry/testing/unit/alerts.test.ts"/>
+		<testcase name="stock 0 -> CRITICAL" time="0.000511" classname="getAlertSeverity — boundary values (threshold = 10)" file="/home/anvit/project-group-27/stock-registry/testing/unit/alerts.test.ts"/>
+		<testcase name="stock 1 -> WARNING" time="0.000332" classname="getAlertSeverity — boundary values (threshold = 10)" file="/home/anvit/project-group-27/stock-registry/testing/unit/alerts.test.ts"/>
+		<testcase name="stock 5 -> WARNING" time="0.000314" classname="getAlertSeverity — boundary values (threshold = 10)" file="/home/anvit/project-group-27/stock-registry/testing/unit/alerts.test.ts"/>
+		<testcase name="stock 9 -> WARNING" time="0.000348" classname="getAlertSeverity — boundary values (threshold = 10)" file="/home/anvit/project-group-27/stock-registry/testing/unit/alerts.test.ts"/>
+		<testcase name="stock 10 -> WARNING" time="0.000258" classname="getAlertSeverity — boundary values (threshold = 10)" file="/home/anvit/project-group-27/stock-registry/testing/unit/alerts.test.ts"/>
+		<testcase name="stock 11 -> null" time="0.000262" classname="getAlertSeverity — boundary values (threshold = 10)" file="/home/anvit/project-group-27/stock-registry/testing/unit/alerts.test.ts"/>
+		<testcase name="stock 10000 -> null" time="0.000260" classname="getAlertSeverity — boundary values (threshold = 10)" file="/home/anvit/project-group-27/stock-registry/testing/unit/alerts.test.ts"/>
+		<testcase name="threshold 0: only an empty shelf alerts" time="0.000579" classname="getAlertSeverity — boundary values (threshold = 10)" file="/home/anvit/project-group-27/stock-registry/testing/unit/alerts.test.ts"/>
 	</testsuite>
-	<testsuite name="computeStockStatus — boundary values (threshold = 10)" time="0.000461" disabled="0" errors="0" tests="4" failures="0" skipped="0" timestamp="2026-10-29T14:14:47.462Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="stock 0 -> critical" time="0.000149" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
-		<testcase name="stock 1 -> low-stock" time="0.000059" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
-		<testcase name="stock 10 -> low-stock" time="0.000058" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
-		<testcase name="stock 11 -> in-stock" time="0.000046" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
+	<testsuite name="computeStockStatus — boundary values (threshold = 10)" time="0.002561" disabled="0" errors="0" tests="4" failures="0" skipped="0" timestamp="2026-11-04T18:02:48.983Z" hostname="sandbox">
+		<testcase name="stock 0 -> critical" time="0.000702" classname="computeStockStatus — boundary values (threshold = 10)" file="/home/anvit/project-group-27/stock-registry/testing/unit/alerts.test.ts"/>
+		<testcase name="stock 1 -> low-stock" time="0.000295" classname="computeStockStatus — boundary values (threshold = 10)" file="/home/anvit/project-group-27/stock-registry/testing/unit/alerts.test.ts"/>
+		<testcase name="stock 10 -> low-stock" time="0.000346" classname="computeStockStatus — boundary values (threshold = 10)" file="/home/anvit/project-group-27/stock-registry/testing/unit/alerts.test.ts"/>
+		<testcase name="stock 11 -> in-stock" time="0.000267" classname="computeStockStatus — boundary values (threshold = 10)" file="/home/anvit/project-group-27/stock-registry/testing/unit/alerts.test.ts"/>
 	</testsuite>
-	<testsuite name="pairwise consistency of the two classifiers" time="0.000417" disabled="0" errors="0" tests="1" failures="0" skipped="0" timestamp="2026-10-29T14:14:47.462Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="status and severity agree for every stock 0..30 x threshold 0..20" time="0.000347" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
+	<testsuite name="pairwise consistency of the two classifiers" time="0.002092" disabled="0" errors="0" tests="1" failures="0" skipped="0" timestamp="2026-11-04T18:02:48.985Z" hostname="sandbox">
+		<testcase name="status and severity agree for every stock 0..30 x threshold 0..20" time="0.001643" classname="pairwise consistency of the two classifiers" file="/home/anvit/project-group-27/stock-registry/testing/unit/alerts.test.ts"/>
 	</testsuite>
-	<testsuite name="computeAlerts" time="0.003666" disabled="0" errors="0" tests="7" failures="0" skipped="0" timestamp="2026-10-29T14:14:47.460Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="returns only items at or below threshold" time="0.000367" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
-		<testcase name="orders CRITICAL before WARNING, then by ascending stock" time="0.001050" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
-		<testcase name="filters by module when moduleId is given" time="0.000116" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
-		<testcase name="unknown module yields no alerts" time="0.000270" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
-		<testcase name="copies the fields the dashboard needs" time="0.000163" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
-		<testcase name="does not mutate the input list" time="0.001346" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
-		<testcase name="empty inventory yields no alerts" time="0.000093" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
+	<testsuite name="computeAlerts" time="0.009133" disabled="0" errors="0" tests="7" failures="0" skipped="0" timestamp="2026-11-04T18:02:48.988Z" hostname="sandbox">
+		<testcase name="returns only items at or below threshold" time="0.001563" classname="computeAlerts" file="/home/anvit/project-group-27/stock-registry/testing/unit/alerts.test.ts"/>
+		<testcase name="orders CRITICAL before WARNING, then by ascending stock" time="0.003270" classname="computeAlerts" file="/home/anvit/project-group-27/stock-registry/testing/unit/alerts.test.ts"/>
+		<testcase name="filters by module when moduleId is given" time="0.000575" classname="computeAlerts" file="/home/anvit/project-group-27/stock-registry/testing/unit/alerts.test.ts"/>
+		<testcase name="unknown module yields no alerts" time="0.000489" classname="computeAlerts" file="/home/anvit/project-group-27/stock-registry/testing/unit/alerts.test.ts"/>
+		<testcase name="copies the fields the dashboard needs" time="0.000761" classname="computeAlerts" file="/home/anvit/project-group-27/stock-registry/testing/unit/alerts.test.ts"/>
+		<testcase name="does not mutate the input list" time="0.000792" classname="computeAlerts" file="/home/anvit/project-group-27/stock-registry/testing/unit/alerts.test.ts"/>
+		<testcase name="empty inventory yields no alerts" time="0.000351" classname="computeAlerts" file="/home/anvit/project-group-27/stock-registry/testing/unit/alerts.test.ts"/>
 	</testsuite>
-	<testsuite name="evaluateAlerts" time="0.000976" disabled="0" errors="0" tests="3" failures="0" skipped="0" timestamp="2026-10-29T14:14:47.465Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="defaults to the development dataset" time="0.000615" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
-		<testcase name="uses the dataset it is given" time="0.000116" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
-		<testcase name="supports module filtering" time="0.000128" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\alerts.test.ts"/>
+	<testsuite name="evaluateAlerts" time="0.003425" disabled="0" errors="0" tests="3" failures="0" skipped="0" timestamp="2026-11-04T18:02:49.000Z" hostname="sandbox">
+		<testcase name="defaults to the development dataset" time="0.001758" classname="evaluateAlerts" file="/home/anvit/project-group-27/stock-registry/testing/unit/alerts.test.ts"/>
+		<testcase name="uses the dataset it is given" time="0.000453" classname="evaluateAlerts" file="/home/anvit/project-group-27/stock-registry/testing/unit/alerts.test.ts"/>
+		<testcase name="supports module filtering" time="0.000637" classname="evaluateAlerts" file="/home/anvit/project-group-27/stock-registry/testing/unit/alerts.test.ts"/>
 	</testsuite>
-	<testsuite name="date key helpers" time="0.009713" disabled="0" errors="0" tests="11" failures="0" skipped="0" timestamp="2026-10-29T14:14:47.523Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="toDateKey zero-pads month and day" time="0.003656" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\calendar-events.test.ts"/>
-		<testcase name="parseDateKey returns local midnight" time="0.002415" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\calendar-events.test.ts"/>
-		<testcase name="parse/format round-trips" time="0.000160" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\calendar-events.test.ts"/>
-		<testcase name="addDays(2026-10-29, 0) = 2026-10-29" time="0.000455" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\calendar-events.test.ts"/>
-		<testcase name="addDays(2026-10-31, 1) = 2026-11-01" time="0.000106" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\calendar-events.test.ts"/>
-		<testcase name="addDays(2026-12-31, 1) = 2027-01-01" time="0.000074" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\calendar-events.test.ts"/>
-		<testcase name="addDays(2028-02-28, 1) = 2028-02-29" time="0.000078" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\calendar-events.test.ts"/>
-		<testcase name="addDays(2027-02-28, 1) = 2027-03-01" time="0.000074" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\calendar-events.test.ts"/>
-		<testcase name="addDays(2026-03-01, -1) = 2026-02-28" time="0.000120" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\calendar-events.test.ts"/>
-		<testcase name="addDays(2026-01-01, 365) = 2027-01-01" time="0.000064" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\calendar-events.test.ts"/>
-		<testcase name="todayKey matches the local date" time="0.000125" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\calendar-events.test.ts"/>
+	<testsuite name="date key helpers" time="0.021659" disabled="0" errors="0" tests="11" failures="0" skipped="0" timestamp="2026-11-04T18:02:49.148Z" hostname="sandbox">
+		<testcase name="toDateKey zero-pads month and day" time="0.004897" classname="date key helpers" file="/home/anvit/project-group-27/stock-registry/testing/unit/calendar-events.test.ts"/>
+		<testcase name="parseDateKey returns local midnight" time="0.003976" classname="date key helpers" file="/home/anvit/project-group-27/stock-registry/testing/unit/calendar-events.test.ts"/>
+		<testcase name="parse/format round-trips" time="0.000770" classname="date key helpers" file="/home/anvit/project-group-27/stock-registry/testing/unit/calendar-events.test.ts"/>
+		<testcase name="addDays(2026-10-29, 0) = 2026-10-29" time="0.000794" classname="date key helpers" file="/home/anvit/project-group-27/stock-registry/testing/unit/calendar-events.test.ts"/>
+		<testcase name="addDays(2026-10-31, 1) = 2026-11-01" time="0.000526" classname="date key helpers" file="/home/anvit/project-group-27/stock-registry/testing/unit/calendar-events.test.ts"/>
+		<testcase name="addDays(2026-12-31, 1) = 2027-01-01" time="0.000492" classname="date key helpers" file="/home/anvit/project-group-27/stock-registry/testing/unit/calendar-events.test.ts"/>
+		<testcase name="addDays(2028-02-28, 1) = 2028-02-29" time="0.000567" classname="date key helpers" file="/home/anvit/project-group-27/stock-registry/testing/unit/calendar-events.test.ts"/>
+		<testcase name="addDays(2027-02-28, 1) = 2027-03-01" time="0.000554" classname="date key helpers" file="/home/anvit/project-group-27/stock-registry/testing/unit/calendar-events.test.ts"/>
+		<testcase name="addDays(2026-03-01, -1) = 2026-02-28" time="0.000694" classname="date key helpers" file="/home/anvit/project-group-27/stock-registry/testing/unit/calendar-events.test.ts"/>
+		<testcase name="addDays(2026-01-01, 365) = 2027-01-01" time="0.000504" classname="date key helpers" file="/home/anvit/project-group-27/stock-registry/testing/unit/calendar-events.test.ts"/>
+		<testcase name="todayKey matches the local date" time="0.000661" classname="date key helpers" file="/home/anvit/project-group-27/stock-registry/testing/unit/calendar-events.test.ts"/>
 	</testsuite>
-	<testsuite name="fetchCalendarEvents — aggregates module data into calendar items" time="0.076748" disabled="0" errors="0" tests="7" failures="0" skipped="0" timestamp="2026-10-29T14:14:47.457Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="queries the four source endpoints" time="0.064435" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\calendar-events.test.ts"/>
-		<testcase name="maps scheduled service, completed service, restock reminders and custom events" time="0.007719" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\calendar-events.test.ts"/>
-		<testcase name="overdue boundary: due yesterday is overdue, due today and tomorrow are pending" time="0.000964" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\calendar-events.test.ts"/>
-		<testcase name="sorts by date, then title" time="0.000426" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\calendar-events.test.ts"/>
-		<testcase name="normalises ISO timestamps to local date keys" time="0.000706" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\calendar-events.test.ts"/>
-		<testcase name="a failing endpoint is skipped, not fatal" time="0.001867" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\calendar-events.test.ts"/>
-		<testcase name="a network error yields an empty feed" time="0.000276" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\calendar-events.test.ts"/>
+	<testsuite name="fetchCalendarEvents — aggregates module data into calendar items" time="0.168950" disabled="0" errors="0" tests="10" failures="0" skipped="0" timestamp="2026-11-04T18:02:49.017Z" hostname="sandbox">
+		<testcase name="queries the five source endpoints" time="0.112250" classname="fetchCalendarEvents — aggregates module data into calendar items" file="/home/anvit/project-group-27/stock-registry/testing/unit/calendar-events.test.ts"/>
+		<testcase name="asks for campus events in a window around today" time="0.003384" classname="fetchCalendarEvents — aggregates module data into calendar items" file="/home/anvit/project-group-27/stock-registry/testing/unit/calendar-events.test.ts"/>
+		<testcase name="maps SuperApp campus events as read-only &quot;campus&quot; items" time="0.028625" classname="fetchCalendarEvents — aggregates module data into calendar items" file="/home/anvit/project-group-27/stock-registry/testing/unit/calendar-events.test.ts"/>
+		<testcase name="an unconfigured or failing campus feed adds nothing" time="0.005167" classname="fetchCalendarEvents — aggregates module data into calendar items" file="/home/anvit/project-group-27/stock-registry/testing/unit/calendar-events.test.ts"/>
+		<testcase name="maps scheduled service, completed service, restock reminders and custom events" time="0.005061" classname="fetchCalendarEvents — aggregates module data into calendar items" file="/home/anvit/project-group-27/stock-registry/testing/unit/calendar-events.test.ts"/>
+		<testcase name="overdue boundary: due yesterday is overdue, due today and tomorrow are pending" time="0.002982" classname="fetchCalendarEvents — aggregates module data into calendar items" file="/home/anvit/project-group-27/stock-registry/testing/unit/calendar-events.test.ts"/>
+		<testcase name="sorts by date, then title" time="0.002318" classname="fetchCalendarEvents — aggregates module data into calendar items" file="/home/anvit/project-group-27/stock-registry/testing/unit/calendar-events.test.ts"/>
+		<testcase name="normalises ISO timestamps to local date keys" time="0.003018" classname="fetchCalendarEvents — aggregates module data into calendar items" file="/home/anvit/project-group-27/stock-registry/testing/unit/calendar-events.test.ts"/>
+		<testcase name="a failing endpoint is skipped, not fatal" time="0.002457" classname="fetchCalendarEvents — aggregates module data into calendar items" file="/home/anvit/project-group-27/stock-registry/testing/unit/calendar-events.test.ts"/>
+		<testcase name="a network error yields an empty feed" time="0.001337" classname="fetchCalendarEvents — aggregates module data into calendar items" file="/home/anvit/project-group-27/stock-registry/testing/unit/calendar-events.test.ts"/>
 	</testsuite>
-	<testsuite name="StatusBadge" time="0.005889" disabled="0" errors="0" tests="9" failures="0" skipped="0" timestamp="2026-10-29T14:14:47.595Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="critical renders &amp;quot;Critical&amp;quot; in the danger palette" time="0.003450" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
-		<testcase name="overdue renders &amp;quot;Overdue&amp;quot; in the danger palette" time="0.000227" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
-		<testcase name="low-stock renders &amp;quot;Low Stock&amp;quot; in the warning palette" time="0.000130" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
-		<testcase name="pending renders &amp;quot;Pending&amp;quot; in the warning palette" time="0.000117" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
-		<testcase name="in-stock renders &amp;quot;In Stock&amp;quot; in the success palette" time="0.000132" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
-		<testcase name="completed renders &amp;quot;Completed&amp;quot; in the success palette" time="0.000113" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
-		<testcase name="active renders &amp;quot;Active&amp;quot; in the success palette" time="0.000101" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
-		<testcase name="children override the default label" time="0.000133" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
-		<testcase name="unknown status falls back to a neutral badge showing the raw value" time="0.000238" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
+	<testsuite name="StatusBadge" time="0.032038" disabled="0" errors="0" tests="9" failures="0" skipped="0" timestamp="2026-11-04T18:02:49.284Z" hostname="sandbox">
+		<testcase name="critical renders &quot;Critical&quot; in the danger palette" time="0.018049" classname="StatusBadge" file="/home/anvit/project-group-27/stock-registry/testing/unit/components.test.tsx"/>
+		<testcase name="overdue renders &quot;Overdue&quot; in the danger palette" time="0.001312" classname="StatusBadge" file="/home/anvit/project-group-27/stock-registry/testing/unit/components.test.tsx"/>
+		<testcase name="low-stock renders &quot;Low Stock&quot; in the warning palette" time="0.000877" classname="StatusBadge" file="/home/anvit/project-group-27/stock-registry/testing/unit/components.test.tsx"/>
+		<testcase name="pending renders &quot;Pending&quot; in the warning palette" time="0.000722" classname="StatusBadge" file="/home/anvit/project-group-27/stock-registry/testing/unit/components.test.tsx"/>
+		<testcase name="in-stock renders &quot;In Stock&quot; in the success palette" time="0.000844" classname="StatusBadge" file="/home/anvit/project-group-27/stock-registry/testing/unit/components.test.tsx"/>
+		<testcase name="completed renders &quot;Completed&quot; in the success palette" time="0.000682" classname="StatusBadge" file="/home/anvit/project-group-27/stock-registry/testing/unit/components.test.tsx"/>
+		<testcase name="active renders &quot;Active&quot; in the success palette" time="0.000794" classname="StatusBadge" file="/home/anvit/project-group-27/stock-registry/testing/unit/components.test.tsx"/>
+		<testcase name="children override the default label" time="0.000839" classname="StatusBadge" file="/home/anvit/project-group-27/stock-registry/testing/unit/components.test.tsx"/>
+		<testcase name="unknown status falls back to a neutral badge showing the raw value" time="0.000995" classname="StatusBadge" file="/home/anvit/project-group-27/stock-registry/testing/unit/components.test.tsx"/>
 	</testsuite>
-	<testsuite name="MetricCard" time="0.004493" disabled="0" errors="0" tests="5" failures="0" skipped="0" timestamp="2026-10-29T14:14:47.598Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="shows title, value and subtitle" time="0.001045" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
-		<testcase name="renders no trend pill or subtitle when omitted" time="0.000798" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
-		<testcase name="trend &amp;quot;up&amp;quot; uses the success colour and an icon" time="0.001126" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
-		<testcase name="trend &amp;quot;down&amp;quot; uses the danger colour and an icon" time="0.000549" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
-		<testcase name="trend &amp;quot;neutral&amp;quot; uses the gray colour and an icon" time="0.000506" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
+	<testsuite name="MetricCard" time="0.012877" disabled="0" errors="0" tests="5" failures="0" skipped="0" timestamp="2026-11-04T18:02:49.305Z" hostname="sandbox">
+		<testcase name="shows title, value and subtitle" time="0.003634" classname="MetricCard" file="/home/anvit/project-group-27/stock-registry/testing/unit/components.test.tsx"/>
+		<testcase name="renders no trend pill or subtitle when omitted" time="0.001597" classname="MetricCard" file="/home/anvit/project-group-27/stock-registry/testing/unit/components.test.tsx"/>
+		<testcase name="trend &quot;up&quot; uses the success colour and an icon" time="0.002930" classname="MetricCard" file="/home/anvit/project-group-27/stock-registry/testing/unit/components.test.tsx"/>
+		<testcase name="trend &quot;down&quot; uses the danger colour and an icon" time="0.001681" classname="MetricCard" file="/home/anvit/project-group-27/stock-registry/testing/unit/components.test.tsx"/>
+		<testcase name="trend &quot;neutral&quot; uses the gray colour and an icon" time="0.001560" classname="MetricCard" file="/home/anvit/project-group-27/stock-registry/testing/unit/components.test.tsx"/>
 	</testsuite>
-	<testsuite name="EmptyState" time="0.003371" disabled="0" errors="0" tests="2" failures="0" skipped="0" timestamp="2026-10-29T14:14:47.599Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="renders title and description" time="0.000478" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
-		<testcase name="renders a call-to-action link only when both label and href are given" time="0.002780" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
+	<testsuite name="EmptyState" time="0.018646" disabled="0" errors="0" tests="2" failures="0" skipped="0" timestamp="2026-11-04T18:02:49.300Z" hostname="sandbox">
+		<testcase name="renders title and description" time="0.002261" classname="EmptyState" file="/home/anvit/project-group-27/stock-registry/testing/unit/components.test.tsx"/>
+		<testcase name="renders a call-to-action link only when both label and href are given" time="0.015447" classname="EmptyState" file="/home/anvit/project-group-27/stock-registry/testing/unit/components.test.tsx"/>
 	</testsuite>
-	<testsuite name="DataTable" time="0.003178" disabled="0" errors="0" tests="5" failures="0" skipped="0" timestamp="2026-10-29T14:14:47.602Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="renders a header cell per column" time="0.000689" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
-		<testcase name="shows the empty message spanning all columns" time="0.000262" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
-		<testcase name="renders rows, using an em dash for missing values" time="0.000570" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
-		<testcase name="column render functions receive value, row and index" time="0.000856" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
-		<testcase name="renderCell overrides cells and falls back when it returns undefined" time="0.000500" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
+	<testsuite name="DataTable" time="0.014556" disabled="0" errors="0" tests="5" failures="0" skipped="0" timestamp="2026-11-04T18:02:49.305Z" hostname="sandbox">
+		<testcase name="renders a header cell per column" time="0.004339" classname="DataTable" file="/home/anvit/project-group-27/stock-registry/testing/unit/components.test.tsx"/>
+		<testcase name="shows the empty message spanning all columns" time="0.001802" classname="DataTable" file="/home/anvit/project-group-27/stock-registry/testing/unit/components.test.tsx"/>
+		<testcase name="renders rows, using an em dash for missing values" time="0.003321" classname="DataTable" file="/home/anvit/project-group-27/stock-registry/testing/unit/components.test.tsx"/>
+		<testcase name="column render functions receive value, row and index" time="0.002242" classname="DataTable" file="/home/anvit/project-group-27/stock-registry/testing/unit/components.test.tsx"/>
+		<testcase name="renderCell overrides cells and falls back when it returns undefined" time="0.001610" classname="DataTable" file="/home/anvit/project-group-27/stock-registry/testing/unit/components.test.tsx"/>
 	</testsuite>
-	<testsuite name="StockHealthDonut" time="0.014079" disabled="0" errors="0" tests="6" failures="0" skipped="0" timestamp="2026-10-29T14:14:47.593Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="summarises counts in an accessible label and the centre readout" time="0.002804" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
-		<testcase name="each arc has a hover tooltip with count and share" time="0.001006" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
-		<testcase name="draws one arc per non-empty segment" time="0.002652" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
-		<testcase name="percentages: whole numbers, one decimal below 10%, 0% for an empty registry" time="0.005533" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
-		<testcase name="legend links filter the stock page by status" time="0.000814" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
-		<testcase name="loading state hides arcs and numbers" time="0.000681" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\components.test.tsx"/>
+	<testsuite name="StockHealthDonut" time="0.043620" disabled="0" errors="0" tests="6" failures="0" skipped="0" timestamp="2026-11-04T18:02:49.277Z" hostname="sandbox">
+		<testcase name="summarises counts in an accessible label and the centre readout" time="0.011642" classname="StockHealthDonut" file="/home/anvit/project-group-27/stock-registry/testing/unit/components.test.tsx"/>
+		<testcase name="each arc has a hover tooltip with count and share" time="0.007488" classname="StockHealthDonut" file="/home/anvit/project-group-27/stock-registry/testing/unit/components.test.tsx"/>
+		<testcase name="draws one arc per non-empty segment" time="0.009540" classname="StockHealthDonut" file="/home/anvit/project-group-27/stock-registry/testing/unit/components.test.tsx"/>
+		<testcase name="percentages: whole numbers, one decimal below 10%, 0% for an empty registry" time="0.008367" classname="StockHealthDonut" file="/home/anvit/project-group-27/stock-registry/testing/unit/components.test.tsx"/>
+		<testcase name="legend links filter the stock page by status" time="0.002825" classname="StockHealthDonut" file="/home/anvit/project-group-27/stock-registry/testing/unit/components.test.tsx"/>
+		<testcase name="loading state hides arcs and numbers" time="0.002473" classname="StockHealthDonut" file="/home/anvit/project-group-27/stock-registry/testing/unit/components.test.tsx"/>
 	</testsuite>
-	<testsuite name="buildDepartmentTree" time="0.003719" disabled="0" errors="0" tests="5" failures="0" skipped="0" timestamp="2026-10-29T14:14:47.674Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="roots are departments without a parent" time="0.001716" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\departments.test.ts"/>
-		<testcase name="nests children under their parents, preserving input order" time="0.000182" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\departments.test.ts"/>
-		<testcase name="treats a department whose parent is missing as a root (orphan)" time="0.000118" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\departments.test.ts"/>
-		<testcase name="does not mutate the input objects" time="0.000266" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\departments.test.ts"/>
-		<testcase name="empty input gives an empty forest" time="0.000137" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\departments.test.ts"/>
+	<testsuite name="buildDepartmentTree" time="0.012127" disabled="0" errors="0" tests="5" failures="0" skipped="0" timestamp="2026-11-04T18:02:49.407Z" hostname="sandbox">
+		<testcase name="roots are departments without a parent" time="0.005294" classname="buildDepartmentTree" file="/home/anvit/project-group-27/stock-registry/testing/unit/departments.test.ts"/>
+		<testcase name="nests children under their parents, preserving input order" time="0.000610" classname="buildDepartmentTree" file="/home/anvit/project-group-27/stock-registry/testing/unit/departments.test.ts"/>
+		<testcase name="treats a department whose parent is missing as a root (orphan)" time="0.000562" classname="buildDepartmentTree" file="/home/anvit/project-group-27/stock-registry/testing/unit/departments.test.ts"/>
+		<testcase name="does not mutate the input objects" time="0.000741" classname="buildDepartmentTree" file="/home/anvit/project-group-27/stock-registry/testing/unit/departments.test.ts"/>
+		<testcase name="empty input gives an empty forest" time="0.000392" classname="buildDepartmentTree" file="/home/anvit/project-group-27/stock-registry/testing/unit/departments.test.ts"/>
 	</testsuite>
-	<testsuite name="flattenDepartmentTree" time="0.000292" disabled="0" errors="0" tests="1" failures="0" skipped="0" timestamp="2026-10-29T14:14:47.677Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="produces depth-first order with indentation depth" time="0.000214" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\departments.test.ts"/>
+	<testsuite name="flattenDepartmentTree" time="0.001054" disabled="0" errors="0" tests="1" failures="0" skipped="0" timestamp="2026-11-04T18:02:49.418Z" hostname="sandbox">
+		<testcase name="produces depth-first order with indentation depth" time="0.000744" classname="flattenDepartmentTree" file="/home/anvit/project-group-27/stock-registry/testing/unit/departments.test.ts"/>
 	</testsuite>
-	<testsuite name="ancestors and descendants" time="0.001039" disabled="0" errors="0" tests="5" failures="0" skipped="0" timestamp="2026-10-29T14:14:47.676Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="buildParentMap maps every id to its parent or null" time="0.000159" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\departments.test.ts"/>
-		<testcase name="getAncestorIds walks from immediate parent up to the root" time="0.000149" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\departments.test.ts"/>
-		<testcase name="getAncestorIds terminates on a corrupt cyclic hierarchy" time="0.000158" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\departments.test.ts"/>
-		<testcase name="getDescendantIds includes the department itself and every level below it" time="0.000256" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\departments.test.ts"/>
-		<testcase name="getDescendantIds terminates on a cycle" time="0.000129" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\departments.test.ts"/>
+	<testsuite name="ancestors and descendants" time="0.004177" disabled="0" errors="0" tests="5" failures="0" skipped="0" timestamp="2026-11-04T18:02:49.416Z" hostname="sandbox">
+		<testcase name="buildParentMap maps every id to its parent or null" time="0.000833" classname="ancestors and descendants" file="/home/anvit/project-group-27/stock-registry/testing/unit/departments.test.ts"/>
+		<testcase name="getAncestorIds walks from immediate parent up to the root" time="0.000781" classname="ancestors and descendants" file="/home/anvit/project-group-27/stock-registry/testing/unit/departments.test.ts"/>
+		<testcase name="getAncestorIds terminates on a corrupt cyclic hierarchy" time="0.000404" classname="ancestors and descendants" file="/home/anvit/project-group-27/stock-registry/testing/unit/departments.test.ts"/>
+		<testcase name="getDescendantIds includes the department itself and every level below it" time="0.000741" classname="ancestors and descendants" file="/home/anvit/project-group-27/stock-registry/testing/unit/departments.test.ts"/>
+		<testcase name="getDescendantIds terminates on a cycle" time="0.000644" classname="ancestors and descendants" file="/home/anvit/project-group-27/stock-registry/testing/unit/departments.test.ts"/>
 	</testsuite>
-	<testsuite name="departmentPath" time="0.000708" disabled="0" errors="0" tests="4" failures="0" skipped="0" timestamp="2026-10-29T14:14:47.678Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="formats a readable breadcrumb from an array" time="0.000246" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\departments.test.ts"/>
-		<testcase name="accepts a Map of departments" time="0.000145" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\departments.test.ts"/>
-		<testcase name="accepts a parent map (ids are used as names)" time="0.000107" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\departments.test.ts"/>
-		<testcase name="falls back to the raw id for an unknown department" time="0.000087" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\departments.test.ts"/>
+	<testsuite name="departmentPath" time="0.002711" disabled="0" errors="0" tests="4" failures="0" skipped="0" timestamp="2026-11-04T18:02:49.419Z" hostname="sandbox">
+		<testcase name="formats a readable breadcrumb from an array" time="0.000833" classname="departmentPath" file="/home/anvit/project-group-27/stock-registry/testing/unit/departments.test.ts"/>
+		<testcase name="accepts a Map of departments" time="0.000467" classname="departmentPath" file="/home/anvit/project-group-27/stock-registry/testing/unit/departments.test.ts"/>
+		<testcase name="accepts a parent map (ids are used as names)" time="0.000253" classname="departmentPath" file="/home/anvit/project-group-27/stock-registry/testing/unit/departments.test.ts"/>
+		<testcase name="falls back to the raw id for an unknown department" time="0.000648" classname="departmentPath" file="/home/anvit/project-group-27/stock-registry/testing/unit/departments.test.ts"/>
 	</testsuite>
-	<testsuite name="users directory" time="0.004584" disabled="0" errors="0" tests="6" failures="0" skipped="0" timestamp="2026-10-29T14:14:47.835Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="user ids and emails are unique and institutional" time="0.001179" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
-		<testcase name="the default actor exists in the directory" time="0.000334" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
-		<testcase name="findUser is exact-match only" time="0.000250" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
-		<testcase name="userDisplayName maps ids to names and passes unknown values through" time="0.000316" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
-		<testcase name="userInitials uses first and last name" time="0.000442" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
-		<testcase name="userInitials of a single word uses its first two letters" time="0.000294" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
+	<testsuite name="users directory" time="0.014610" disabled="0" errors="0" tests="6" failures="0" skipped="0" timestamp="2026-11-04T18:02:49.555Z" hostname="sandbox">
+		<testcase name="user ids and emails are unique and institutional" time="0.004108" classname="users directory" file="/home/anvit/project-group-27/stock-registry/testing/unit/identity-and-auth.test.ts"/>
+		<testcase name="the default actor exists in the directory" time="0.001058" classname="users directory" file="/home/anvit/project-group-27/stock-registry/testing/unit/identity-and-auth.test.ts"/>
+		<testcase name="findUser is exact-match only" time="0.001070" classname="users directory" file="/home/anvit/project-group-27/stock-registry/testing/unit/identity-and-auth.test.ts"/>
+		<testcase name="userDisplayName maps ids to names and passes unknown values through" time="0.000923" classname="users directory" file="/home/anvit/project-group-27/stock-registry/testing/unit/identity-and-auth.test.ts"/>
+		<testcase name="userInitials uses first and last name" time="0.001320" classname="users directory" file="/home/anvit/project-group-27/stock-registry/testing/unit/identity-and-auth.test.ts"/>
+		<testcase name="userInitials of a single word uses its first two letters" time="0.000682" classname="users directory" file="/home/anvit/project-group-27/stock-registry/testing/unit/identity-and-auth.test.ts"/>
 	</testsuite>
-	<testsuite name="getActorId — precedence: header, then cookie, then default" time="0.007070" disabled="0" errors="0" tests="9" failures="0" skipped="0" timestamp="2026-10-29T14:14:47.838Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="no request -> default actor" time="0.000619" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
-		<testcase name="no identity at all -> default actor" time="0.003458" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
-		<testcase name="known x-user-id header wins" time="0.000481" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
-		<testcase name="header value is trimmed" time="0.000427" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
-		<testcase name="unknown header falls through to the cookie" time="0.000389" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
-		<testcase name="header beats cookie when both are valid" time="0.000460" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
-		<testcase name="reads the cookie among other cookies" time="0.000287" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
-		<testcase name="plain Request (no cookies API) parses the raw cookie header, URL-decoded" time="0.000204" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
-		<testcase name="unknown cookie value -> default actor (stale session)" time="0.000197" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
+	<testsuite name="getActorId — precedence: header, then cookie, then default" time="0.024087" disabled="0" errors="0" tests="9" failures="0" skipped="0" timestamp="2026-11-04T18:02:49.551Z" hostname="sandbox">
+		<testcase name="no request -> default actor" time="0.001696" classname="getActorId — precedence: header, then cookie, then default" file="/home/anvit/project-group-27/stock-registry/testing/unit/identity-and-auth.test.ts"/>
+		<testcase name="no identity at all -> default actor" time="0.012584" classname="getActorId — precedence: header, then cookie, then default" file="/home/anvit/project-group-27/stock-registry/testing/unit/identity-and-auth.test.ts"/>
+		<testcase name="known x-user-id header wins" time="0.001933" classname="getActorId — precedence: header, then cookie, then default" file="/home/anvit/project-group-27/stock-registry/testing/unit/identity-and-auth.test.ts"/>
+		<testcase name="header value is trimmed" time="0.000837" classname="getActorId — precedence: header, then cookie, then default" file="/home/anvit/project-group-27/stock-registry/testing/unit/identity-and-auth.test.ts"/>
+		<testcase name="unknown header falls through to the cookie" time="0.001518" classname="getActorId — precedence: header, then cookie, then default" file="/home/anvit/project-group-27/stock-registry/testing/unit/identity-and-auth.test.ts"/>
+		<testcase name="header beats cookie when both are valid" time="0.000776" classname="getActorId — precedence: header, then cookie, then default" file="/home/anvit/project-group-27/stock-registry/testing/unit/identity-and-auth.test.ts"/>
+		<testcase name="reads the cookie among other cookies" time="0.000786" classname="getActorId — precedence: header, then cookie, then default" file="/home/anvit/project-group-27/stock-registry/testing/unit/identity-and-auth.test.ts"/>
+		<testcase name="plain Request (no cookies API) parses the raw cookie header, URL-decoded" time="0.001181" classname="getActorId — precedence: header, then cookie, then default" file="/home/anvit/project-group-27/stock-registry/testing/unit/identity-and-auth.test.ts"/>
+		<testcase name="unknown cookie value -> default actor (stale session)" time="0.000958" classname="getActorId — precedence: header, then cookie, then default" file="/home/anvit/project-group-27/stock-registry/testing/unit/identity-and-auth.test.ts"/>
 	</testsuite>
-	<testsuite name="extractUserFromHeaders — SuperApp gateway identity" time="0.002642" disabled="0" errors="0" tests="9" failures="0" skipped="0" timestamp="2026-10-29T14:14:47.845Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="reads all identity headers from a Headers object" time="0.000937" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
-		<testcase name="defaults name to the email local part and role to viewer" time="0.000121" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
-		<testcase name="id without email is not an identity" time="0.000066" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
-		<testcase name="decodes the payload segment of a JWT-shaped bearer token" time="0.000181" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
-		<testcase name="accepts a raw JSON bearer token in development" time="0.000085" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
-		<testcase name="rejects a malformed token" time="0.000709" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
-		<testcase name="rejects claims without any id" time="0.000153" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
-		<testcase name="ignores non-Bearer schemes" time="0.000057" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
-		<testcase name="getCurrentUser returns the development session" time="0.000086" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\identity-and-auth.test.ts"/>
+	<testsuite name="extractUserFromHeaders — SuperApp gateway identity" time="0.007803" disabled="0" errors="0" tests="9" failures="0" skipped="0" timestamp="2026-11-04T18:02:49.579Z" hostname="sandbox">
+		<testcase name="reads all identity headers from a Headers object" time="0.003913" classname="extractUserFromHeaders — SuperApp gateway identity" file="/home/anvit/project-group-27/stock-registry/testing/unit/identity-and-auth.test.ts"/>
+		<testcase name="defaults name to the email local part and role to viewer" time="0.000599" classname="extractUserFromHeaders — SuperApp gateway identity" file="/home/anvit/project-group-27/stock-registry/testing/unit/identity-and-auth.test.ts"/>
+		<testcase name="id without email is not an identity" time="0.000268" classname="extractUserFromHeaders — SuperApp gateway identity" file="/home/anvit/project-group-27/stock-registry/testing/unit/identity-and-auth.test.ts"/>
+		<testcase name="decodes the payload segment of a JWT-shaped bearer token" time="0.000819" classname="extractUserFromHeaders — SuperApp gateway identity" file="/home/anvit/project-group-27/stock-registry/testing/unit/identity-and-auth.test.ts"/>
+		<testcase name="accepts a raw JSON bearer token in development" time="0.000311" classname="extractUserFromHeaders — SuperApp gateway identity" file="/home/anvit/project-group-27/stock-registry/testing/unit/identity-and-auth.test.ts"/>
+		<testcase name="rejects a malformed token" time="0.000263" classname="extractUserFromHeaders — SuperApp gateway identity" file="/home/anvit/project-group-27/stock-registry/testing/unit/identity-and-auth.test.ts"/>
+		<testcase name="rejects claims without any id" time="0.000257" classname="extractUserFromHeaders — SuperApp gateway identity" file="/home/anvit/project-group-27/stock-registry/testing/unit/identity-and-auth.test.ts"/>
+		<testcase name="ignores non-Bearer schemes" time="0.000158" classname="extractUserFromHeaders — SuperApp gateway identity" file="/home/anvit/project-group-27/stock-registry/testing/unit/identity-and-auth.test.ts"/>
+		<testcase name="getCurrentUser returns the development session" time="0.000333" classname="extractUserFromHeaders — SuperApp gateway identity" file="/home/anvit/project-group-27/stock-registry/testing/unit/identity-and-auth.test.ts"/>
 	</testsuite>
-	<testsuite name="audit log (in-memory fallback)" time="0.007992" disabled="0" errors="0" tests="9" failures="0" skipped="0" timestamp="2026-10-29T14:14:47.922Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="records an entry with an id, timestamp and defaults" time="0.001070" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
-		<testcase name="newest entry comes first" time="0.001946" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
-		<testcase name="filters by action, entity type and entity id" time="0.001830" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
-		<testcase name="&amp;quot;all&amp;quot; means no filter" time="0.000280" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
-		<testcase name="search is case-insensitive across name, actor, details, id and action" time="0.000386" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
-		<testcase name="filters by actor list" time="0.000313" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
-		<testcase name="filters by time window (inclusive)" time="0.000307" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
-		<testcase name="honours the limit" time="0.000187" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
-		<testcase name="lists distinct actors alphabetically" time="0.000310" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
+	<testsuite name="audit log (in-memory fallback)" time="0.016642" disabled="0" errors="0" tests="9" failures="0" skipped="0" timestamp="2026-11-04T18:02:49.998Z" hostname="sandbox">
+		<testcase name="records an entry with an id, timestamp and defaults" time="0.004806" classname="audit log (in-memory fallback)" file="/home/anvit/project-group-27/stock-registry/testing/unit/offline-stores.test.ts"/>
+		<testcase name="newest entry comes first" time="0.001898" classname="audit log (in-memory fallback)" file="/home/anvit/project-group-27/stock-registry/testing/unit/offline-stores.test.ts"/>
+		<testcase name="filters by action, entity type and entity id" time="0.002699" classname="audit log (in-memory fallback)" file="/home/anvit/project-group-27/stock-registry/testing/unit/offline-stores.test.ts"/>
+		<testcase name="&quot;all&quot; means no filter" time="0.000608" classname="audit log (in-memory fallback)" file="/home/anvit/project-group-27/stock-registry/testing/unit/offline-stores.test.ts"/>
+		<testcase name="search is case-insensitive across name, actor, details, id and action" time="0.000858" classname="audit log (in-memory fallback)" file="/home/anvit/project-group-27/stock-registry/testing/unit/offline-stores.test.ts"/>
+		<testcase name="filters by actor list" time="0.000530" classname="audit log (in-memory fallback)" file="/home/anvit/project-group-27/stock-registry/testing/unit/offline-stores.test.ts"/>
+		<testcase name="filters by time window (inclusive)" time="0.000662" classname="audit log (in-memory fallback)" file="/home/anvit/project-group-27/stock-registry/testing/unit/offline-stores.test.ts"/>
+		<testcase name="honours the limit" time="0.000381" classname="audit log (in-memory fallback)" file="/home/anvit/project-group-27/stock-registry/testing/unit/offline-stores.test.ts"/>
+		<testcase name="lists distinct actors alphabetically" time="0.000609" classname="audit log (in-memory fallback)" file="/home/anvit/project-group-27/stock-registry/testing/unit/offline-stores.test.ts"/>
 	</testsuite>
-	<testsuite name="item notes (in-memory fallback)" time="0.005610" disabled="0" errors="0" tests="13" failures="0" skipped="0" timestamp="2026-10-29T14:14:47.927Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="isNoteEntityType accepts exactly STOCK_ITEM and ASSET" time="0.000377" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
-		<testcase name="creates a trimmed, unpinned note and audits it" time="0.000595" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
-		<testcase name="threads are per entity and oldest first" time="0.000425" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
-		<testcase name="counts active notes per entity" time="0.000224" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
-		<testcase name="long note text is shortened to 100 characters in the audit trail" time="0.000216" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
-		<testcase name="pin and edit are audited separately" time="0.000505" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
-		<testcase name="an update that changes nothing is a no-op (no audit entry)" time="0.000172" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
-		<testcase name="recycle -> hidden from thread, listed in bin with 30 days left -> restore" time="0.000744" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
-		<testcase name="notes past the 30-day retention disappear from the bin" time="0.000702" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
-		<testcase name="permanent delete removes the note entirely" time="0.000325" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
-		<testcase name="emptying the notes bin returns how many were purged" time="0.000494" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
-		<testcase name="purgeNotesForEntity removes every note on that entity only" time="0.000299" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
-		<testcase name="resolveEntityName falls back to the id when the DB is down" time="0.000088" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
+	<testsuite name="item notes (in-memory fallback)" time="0.013341" disabled="0" errors="0" tests="13" failures="0" skipped="0" timestamp="2026-11-04T18:02:50.006Z" hostname="sandbox">
+		<testcase name="isNoteEntityType accepts exactly STOCK_ITEM and ASSET" time="0.000583" classname="item notes (in-memory fallback)" file="/home/anvit/project-group-27/stock-registry/testing/unit/offline-stores.test.ts"/>
+		<testcase name="creates a trimmed, unpinned note and audits it" time="0.001341" classname="item notes (in-memory fallback)" file="/home/anvit/project-group-27/stock-registry/testing/unit/offline-stores.test.ts"/>
+		<testcase name="threads are per entity and oldest first" time="0.001096" classname="item notes (in-memory fallback)" file="/home/anvit/project-group-27/stock-registry/testing/unit/offline-stores.test.ts"/>
+		<testcase name="counts active notes per entity" time="0.000648" classname="item notes (in-memory fallback)" file="/home/anvit/project-group-27/stock-registry/testing/unit/offline-stores.test.ts"/>
+		<testcase name="long note text is shortened to 100 characters in the audit trail" time="0.000618" classname="item notes (in-memory fallback)" file="/home/anvit/project-group-27/stock-registry/testing/unit/offline-stores.test.ts"/>
+		<testcase name="pin and edit are audited separately" time="0.001751" classname="item notes (in-memory fallback)" file="/home/anvit/project-group-27/stock-registry/testing/unit/offline-stores.test.ts"/>
+		<testcase name="an update that changes nothing is a no-op (no audit entry)" time="0.000563" classname="item notes (in-memory fallback)" file="/home/anvit/project-group-27/stock-registry/testing/unit/offline-stores.test.ts"/>
+		<testcase name="recycle -> hidden from thread, listed in bin with 30 days left -> restore" time="0.002000" classname="item notes (in-memory fallback)" file="/home/anvit/project-group-27/stock-registry/testing/unit/offline-stores.test.ts"/>
+		<testcase name="notes past the 30-day retention disappear from the bin" time="0.000734" classname="item notes (in-memory fallback)" file="/home/anvit/project-group-27/stock-registry/testing/unit/offline-stores.test.ts"/>
+		<testcase name="permanent delete removes the note entirely" time="0.000803" classname="item notes (in-memory fallback)" file="/home/anvit/project-group-27/stock-registry/testing/unit/offline-stores.test.ts"/>
+		<testcase name="emptying the notes bin returns how many were purged" time="0.001108" classname="item notes (in-memory fallback)" file="/home/anvit/project-group-27/stock-registry/testing/unit/offline-stores.test.ts"/>
+		<testcase name="purgeNotesForEntity removes every note on that entity only" time="0.000751" classname="item notes (in-memory fallback)" file="/home/anvit/project-group-27/stock-registry/testing/unit/offline-stores.test.ts"/>
+		<testcase name="resolveEntityName falls back to the id when the DB is down" time="0.000198" classname="item notes (in-memory fallback)" file="/home/anvit/project-group-27/stock-registry/testing/unit/offline-stores.test.ts"/>
 	</testsuite>
-	<testsuite name="stock recycle bin (in-memory fallback)" time="0.001722" disabled="0" errors="0" tests="4" failures="0" skipped="0" timestamp="2026-10-29T14:14:47.931Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="starts with the demo item, 4 days into its 30-day retention" time="0.000298" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
-		<testcase name="recycle -> listed; restore -> gone; both audited" time="0.000446" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
-		<testcase name="permanent delete removes the item and records the purge" time="0.000331" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
-		<testcase name="emptying the bin purges everything and reports the count" time="0.000493" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
+	<testsuite name="stock recycle bin (in-memory fallback)" time="0.003451" disabled="0" errors="0" tests="4" failures="0" skipped="0" timestamp="2026-11-04T18:02:50.018Z" hostname="sandbox">
+		<testcase name="starts with the demo item, 4 days into its 30-day retention" time="0.000719" classname="stock recycle bin (in-memory fallback)" file="/home/anvit/project-group-27/stock-registry/testing/unit/offline-stores.test.ts"/>
+		<testcase name="recycle -> listed; restore -> gone; both audited" time="0.001047" classname="stock recycle bin (in-memory fallback)" file="/home/anvit/project-group-27/stock-registry/testing/unit/offline-stores.test.ts"/>
+		<testcase name="permanent delete removes the item and records the purge" time="0.000697" classname="stock recycle bin (in-memory fallback)" file="/home/anvit/project-group-27/stock-registry/testing/unit/offline-stores.test.ts"/>
+		<testcase name="emptying the bin purges everything and reports the count" time="0.000665" classname="stock recycle bin (in-memory fallback)" file="/home/anvit/project-group-27/stock-registry/testing/unit/offline-stores.test.ts"/>
 	</testsuite>
-	<testsuite name="calendar event recycle bin" time="0.009572" disabled="0" errors="0" tests="5" failures="0" skipped="0" timestamp="2026-10-29T14:14:47.924Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="recycling hides the event from the active list" time="0.000525" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
-		<testcase name="recycling an unknown or already-binned event returns false" time="0.000125" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
-		<testcase name="restore brings it back; restoring an active event fails" time="0.002034" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
-		<testcase name="bin is newest-deletion-first and expired events are purged" time="0.006306" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
-		<testcase name="permanent delete and empty-bin" time="0.000375" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\offline-stores.test.ts"/>
+	<testsuite name="calendar event recycle bin" time="0.019945" disabled="0" errors="0" tests="5" failures="0" skipped="0" timestamp="2026-11-04T18:02:50.006Z" hostname="sandbox">
+		<testcase name="recycling hides the event from the active list" time="0.001999" classname="calendar event recycle bin" file="/home/anvit/project-group-27/stock-registry/testing/unit/offline-stores.test.ts"/>
+		<testcase name="recycling an unknown or already-binned event returns false" time="0.000451" classname="calendar event recycle bin" file="/home/anvit/project-group-27/stock-registry/testing/unit/offline-stores.test.ts"/>
+		<testcase name="restore brings it back; restoring an active event fails" time="0.001221" classname="calendar event recycle bin" file="/home/anvit/project-group-27/stock-registry/testing/unit/offline-stores.test.ts"/>
+		<testcase name="bin is newest-deletion-first and expired events are purged" time="0.014358" classname="calendar event recycle bin" file="/home/anvit/project-group-27/stock-registry/testing/unit/offline-stores.test.ts"/>
+		<testcase name="permanent delete and empty-bin" time="0.001360" classname="calendar event recycle bin" file="/home/anvit/project-group-27/stock-registry/testing/unit/offline-stores.test.ts"/>
 	</testsuite>
-	<testsuite name="validateTransaction — equivalence classes of each field" time="0.009318" disabled="0" errors="0" tests="16" failures="0" skipped="0" timestamp="2026-10-29T14:14:48.041Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="valid RESTOCK" time="0.000886" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="valid ISSUE within stock" time="0.000099" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="valid SCRAP within stock" time="0.000052" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="valid ADJUST (physical count)" time="0.000102" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="empty itemId" time="0.000553" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="whitespace-only itemId" time="0.000082" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="non-string itemId" time="0.000085" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="unknown type" time="0.000063" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="lower-case type" time="0.000064" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="quantity as numeric string" time="0.000052" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="quantity NaN" time="0.000607" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="quantity Infinity" time="0.000089" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="fractional quantity" time="0.000098" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="missing performedBy" time="0.000058" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="whitespace performedBy" time="0.003717" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="checks fields in a fixed order (itemId before type before quantity)" time="0.000780" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
+	<testsuite name="configuration" time="0.009034" disabled="0" errors="0" tests="2" failures="0" skipped="0" timestamp="2026-11-04T18:02:50.209Z" hostname="sandbox">
+		<testcase name="is disabled unless base URL, key and token are all set" time="0.004181" classname="configuration" file="/home/anvit/project-group-27/stock-registry/testing/unit/superapp-calendar.test.ts"/>
+		<testcase name="sync functions are no-ops without configuration (no network calls)" time="0.001641" classname="configuration" file="/home/anvit/project-group-27/stock-registry/testing/unit/superapp-calendar.test.ts"/>
 	</testsuite>
-	<testsuite name="validateTransaction — boundary values for quantity vs. stock on hand (stock = 20)" time="0.002305" disabled="0" errors="0" tests="22" failures="0" skipped="0" timestamp="2026-10-29T14:14:48.049Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="ISSUE quantity -1 is rejected" time="0.000750" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="ISSUE quantity 0 is rejected" time="0.000078" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="ISSUE quantity 1 is accepted" time="0.000048" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="ISSUE quantity 10 is accepted" time="0.000038" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="ISSUE quantity 19 is accepted" time="0.000035" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="ISSUE quantity 20 is accepted" time="0.000047" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="ISSUE quantity 21 is rejected" time="0.000029" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="SCRAP quantity -1 is rejected" time="0.000027" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="SCRAP quantity 0 is rejected" time="0.000034" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="SCRAP quantity 1 is accepted" time="0.000028" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="SCRAP quantity 10 is accepted" time="0.000026" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="SCRAP quantity 19 is accepted" time="0.000028" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="SCRAP quantity 20 is accepted" time="0.000027" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="SCRAP quantity 21 is rejected" time="0.000029" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="ISSUE beyond stock reports requested and available amounts" time="0.000096" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="ISSUE of 1 from zero stock is rejected" time="0.000071" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="RESTOCK has no upper bound relative to stock on hand" time="0.000045" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="ADJUST to -1 is rejected (zero is a valid count)" time="0.000074" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="ADJUST to 0 is accepted (zero is a valid count)" time="0.000041" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="ADJUST to 1 is accepted (zero is a valid count)" time="0.000054" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="ADJUST error message mentions non-negative" time="0.000115" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="RESTOCK of 0 is rejected as not positive" time="0.000057" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
+	<testsuite name="date helpers" time="0.045053" disabled="0" errors="0" tests="5" failures="0" skipped="0" timestamp="2026-11-04T18:02:50.173Z" hostname="sandbox">
+		<testcase name="allDayWindow spans one IST day with seconds and an explicit offset" time="0.004880" classname="date helpers" file="/home/anvit/project-group-27/stock-registry/testing/unit/superapp-calendar.test.ts"/>
+		<testcase name="allDayWindow crosses month, year and leap-day boundaries" time="0.000784" classname="date helpers" file="/home/anvit/project-group-27/stock-registry/testing/unit/superapp-calendar.test.ts"/>
+		<testcase name="UTC responses map back to the IST calendar date and time" time="0.036330" classname="date helpers" file="/home/anvit/project-group-27/stock-registry/testing/unit/superapp-calendar.test.ts"/>
+		<testcase name="describeTask is short and non-confidential" time="0.001171" classname="date helpers" file="/home/anvit/project-group-27/stock-registry/testing/unit/superapp-calendar.test.ts"/>
+		<testcase name="isValidDateKey strictly validates real calendar dates and rejects impossible dates" time="0.001053" classname="date helpers" file="/home/anvit/project-group-27/stock-registry/testing/unit/superapp-calendar.test.ts"/>
 	</testsuite>
-	<testsuite name="applyTransaction — balance arithmetic" time="0.000429" disabled="0" errors="0" tests="7" failures="0" skipped="0" timestamp="2026-10-29T14:14:48.051Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="RESTOCK 25 on 0 -> 25" time="0.000149" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="RESTOCK 1 on 100 -> 101" time="0.000044" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="ISSUE 1 on 100 -> 99" time="0.000026" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="ISSUE 7 on 7 -> 0" time="0.000023" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="SCRAP 3 on 12 -> 9" time="0.000021" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="ADJUST 0 on 50 -> 0" time="0.000023" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="ADJUST 80 on 0 -> 80" time="0.000022" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
+	<testsuite name="HTTP client" time="0.087445" disabled="0" errors="0" tests="8" failures="0" skipped="0" timestamp="2026-11-04T18:02:50.132Z" hostname="sandbox">
+		<testcase name="sends module credentials and never an ownership field" time="0.065445" classname="HTTP client" file="/home/anvit/project-group-27/stock-registry/testing/unit/superapp-calendar.test.ts"/>
+		<testcase name="unwraps { data } / { event } envelopes" time="0.002256" classname="HTTP client" file="/home/anvit/project-group-27/stock-registry/testing/unit/superapp-calendar.test.ts"/>
+		<testcase name="builds list queries and clamps limit to 1..100" time="0.001983" classname="HTTP client" file="/home/anvit/project-group-27/stock-registry/testing/unit/superapp-calendar.test.ts"/>
+		<testcase name="listAllCentralEvents pages until a short page" time="0.003082" classname="HTTP client" file="/home/anvit/project-group-27/stock-registry/testing/unit/superapp-calendar.test.ts"/>
+		<testcase name="turns { error } bodies into CentralCalendarError with the request id" time="0.004201" classname="HTTP client" file="/home/anvit/project-group-27/stock-registry/testing/unit/superapp-calendar.test.ts"/>
+		<testcase name="falls back to the X-Request-Id header when the body has none" time="0.002660" classname="HTTP client" file="/home/anvit/project-group-27/stock-registry/testing/unit/superapp-calendar.test.ts"/>
+		<testcase name="a network failure becomes a 502 UNREACHABLE error" time="0.002232" classname="HTTP client" file="/home/anvit/project-group-27/stock-registry/testing/unit/superapp-calendar.test.ts"/>
+		<testcase name="cancel treats 404 as already cancelled but surfaces other errors" time="0.004152" classname="HTTP client" file="/home/anvit/project-group-27/stock-registry/testing/unit/superapp-calendar.test.ts"/>
 	</testsuite>
-	<testsuite name="buildTransactionRecord" time="0.004163" disabled="0" errors="0" tests="3" failures="0" skipped="0" timestamp="2026-10-29T14:14:48.047Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="copies the request and the computed balances" time="0.002915" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="generates txn- prefixed ids that fit the VARCHAR(36) column and are unique" time="0.000893" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="stamps createdAt with the current time in ISO-8601" time="0.000212" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
+	<testsuite name="calendar sync" time="0.010976" disabled="0" errors="0" tests="4" failures="0" skipped="0" timestamp="2026-11-04T18:02:50.209Z" hostname="sandbox">
+		<testcase name="publishes a local event as an all-day IST event linked back to its local id" time="0.002890" classname="calendar sync" file="/home/anvit/project-group-27/stock-registry/testing/unit/superapp-calendar.test.ts"/>
+		<testcase name="PATCHes only what changed" time="0.003974" classname="calendar sync" file="/home/anvit/project-group-27/stock-registry/testing/unit/superapp-calendar.test.ts"/>
+		<testcase name="publishes on update when the event was never mirrored" time="0.001989" classname="calendar sync" file="/home/anvit/project-group-27/stock-registry/testing/unit/superapp-calendar.test.ts"/>
+		<testcase name="withdraw cancels the central copy, and skips events that were never mirrored" time="0.001189" classname="calendar sync" file="/home/anvit/project-group-27/stock-registry/testing/unit/superapp-calendar.test.ts"/>
 	</testsuite>
-	<testsuite name="replayLedger — recomputing the balance chain" time="0.000727" disabled="0" errors="0" tests="4" failures="0" skipped="0" timestamp="2026-10-29T14:14:48.051Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="chains each entry from the previous balance" time="0.000336" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="stops at the first entry that would go negative and names it" time="0.000106" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="an empty chain keeps the opening balance" time="0.000089" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
-		<testcase name="ADJUST is not blocked by a low running balance" time="0.000051" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\unit\transactions.test.ts"/>
+	<testsuite name="validateTransaction — equivalence classes of each field" time="0.013915" disabled="0" errors="0" tests="16" failures="0" skipped="0" timestamp="2026-11-04T18:02:50.207Z" hostname="sandbox">
+		<testcase name="valid RESTOCK" time="0.003430" classname="validateTransaction — equivalence classes of each field" file="/home/anvit/project-group-27/stock-registry/testing/unit/transactions.test.ts"/>
+		<testcase name="valid ISSUE within stock" time="0.000473" classname="validateTransaction — equivalence classes of each field" file="/home/anvit/project-group-27/stock-registry/testing/unit/transactions.test.ts"/>
+		<testcase name="valid SCRAP within stock" time="0.000285" classname="validateTransaction — equivalence classes of each field" file="/home/anvit/project-group-27/stock-registry/testing/unit/transactions.test.ts"/>
+		<testcase name="valid ADJUST (physical count)" time="0.000272" classname="validateTransaction — equivalence classes of each field" file="/home/anvit/project-group-27/stock-registry/testing/unit/transactions.test.ts"/>
+		<testcase name="empty itemId" time="0.000621" classname="validateTransaction — equivalence classes of each field" file="/home/anvit/project-group-27/stock-registry/testing/unit/transactions.test.ts"/>
+		<testcase name="whitespace-only itemId" time="0.000235" classname="validateTransaction — equivalence classes of each field" file="/home/anvit/project-group-27/stock-registry/testing/unit/transactions.test.ts"/>
+		<testcase name="non-string itemId" time="0.000264" classname="validateTransaction — equivalence classes of each field" file="/home/anvit/project-group-27/stock-registry/testing/unit/transactions.test.ts"/>
+		<testcase name="unknown type" time="0.000357" classname="validateTransaction — equivalence classes of each field" file="/home/anvit/project-group-27/stock-registry/testing/unit/transactions.test.ts"/>
+		<testcase name="lower-case type" time="0.000361" classname="validateTransaction — equivalence classes of each field" file="/home/anvit/project-group-27/stock-registry/testing/unit/transactions.test.ts"/>
+		<testcase name="quantity as numeric string" time="0.000275" classname="validateTransaction — equivalence classes of each field" file="/home/anvit/project-group-27/stock-registry/testing/unit/transactions.test.ts"/>
+		<testcase name="quantity NaN" time="0.000281" classname="validateTransaction — equivalence classes of each field" file="/home/anvit/project-group-27/stock-registry/testing/unit/transactions.test.ts"/>
+		<testcase name="quantity Infinity" time="0.000292" classname="validateTransaction — equivalence classes of each field" file="/home/anvit/project-group-27/stock-registry/testing/unit/transactions.test.ts"/>
+		<testcase name="fractional quantity" time="0.000258" classname="validateTransaction — equivalence classes of each field" file="/home/anvit/project-group-27/stock-registry/testing/unit/transactions.test.ts"/>
+		<testcase name="missing performedBy" time="0.000241" classname="validateTransaction — equivalence classes of each field" file="/home/anvit/project-group-27/stock-registry/testing/unit/transactions.test.ts"/>
+		<testcase name="whitespace performedBy" time="0.000237" classname="validateTransaction — equivalence classes of each field" file="/home/anvit/project-group-27/stock-registry/testing/unit/transactions.test.ts"/>
+		<testcase name="checks fields in a fixed order (itemId before type before quantity)" time="0.000332" classname="validateTransaction — equivalence classes of each field" file="/home/anvit/project-group-27/stock-registry/testing/unit/transactions.test.ts"/>
 	</testsuite>
-	<!-- tests 191 -->
-	<!-- suites 28 -->
-	<!-- pass 191 -->
+	<testsuite name="validateTransaction — boundary values for quantity vs. stock on hand (stock = 20)" time="0.008772" disabled="0" errors="0" tests="22" failures="0" skipped="0" timestamp="2026-11-04T18:02:50.212Z" hostname="sandbox">
+		<testcase name="ISSUE quantity -1 is rejected" time="0.001156" classname="validateTransaction — boundary values for quantity vs. stock on hand (stock = 20)" file="/home/anvit/project-group-27/stock-registry/testing/unit/transactions.test.ts"/>
+		<testcase name="ISSUE quantity 0 is rejected" time="0.000206" classname="validateTransaction — boundary values for quantity vs. stock on hand (stock = 20)" file="/home/anvit/project-group-27/stock-registry/testing/unit/transactions.test.ts"/>
+		<testcase name="ISSUE quantity 1 is accepted" time="0.000173" classname="validateTransaction — boundary values for quantity vs. stock on hand (stock = 20)" file="/home/anvit/project-group-27/stock-registry/testing/unit/transactions.test.ts"/>
+		<testcase name="ISSUE quantity 10 is accepted" time="0.000161" classname="validateTransaction — boundary values for quantity vs. stock on hand (stock = 20)" file="/home/anvit/project-group-27/stock-registry/testing/unit/transactions.test.ts"/>
+		<testcase name="ISSUE quantity 19 is accepted" time="0.000190" classname="validateTransaction — boundary values for quantity vs. stock on hand (stock = 20)" file="/home/anvit/project-group-27/stock-registry/testing/unit/transactions.test.ts"/>
+		<testcase name="ISSUE quantity 20 is accepted" time="0.000218" classname="validateTransaction — boundary values for quantity vs. stock on hand (stock = 20)" file="/home/anvit/project-group-27/stock-registry/testing/unit/transactions.test.ts"/>
+		<testcase name="ISSUE quantity 21 is rejected" time="0.000200" classname="validateTransaction — boundary values for quantity vs. stock on hand (stock = 20)" file="/home/anvit/project-group-27/stock-registry/testing/unit/transactions.test.ts"/>
+		<testcase name="SCRAP quantity -1 is rejected" time="0.000163" classname="validateTransaction — boundary values for quantity vs. stock on hand (stock = 20)" file="/home/anvit/project-group-27/stock-registry/testing/unit/transactions.test.ts"/>
+		<testcase name="SCRAP quantity 0 is rejected" time="0.000210" classname="validateTransaction — boundary values for quantity vs. stock on hand (stock = 20)" file="/home/anvit/project-group-27/stock-registry/testing/unit/transactions.test.ts"/>
+		<testcase name="SCRAP quantity 1 is accepted" time="0.000226" classname="validateTransaction — boundary values for quantity vs. stock on hand (stock = 20)" file="/home/anvit/project-group-27/stock-registry/testing/unit/transactions.test.ts"/>
+		<testcase name="SCRAP quantity 10 is accepted" time="0.000157" classname="validateTransaction — boundary values for quantity vs. stock on hand (stock = 20)" file="/home/anvit/project-group-27/stock-registry/testing/unit/transactions.test.ts"/>
+		<testcase name="SCRAP quantity 19 is accepted" time="0.000153" classname="validateTransaction — boundary values for quantity vs. stock on hand (stock = 20)" file="/home/anvit/project-group-27/stock-registry/testing/unit/transactions.test.ts"/>
+		<testcase name="SCRAP quantity 20 is accepted" time="0.000159" classname="validateTransaction — boundary values for quantity vs. stock on hand (stock = 20)" file="/home/anvit/project-group-27/stock-registry/testing/unit/transactions.test.ts"/>
+		<testcase name="SCRAP quantity 21 is rejected" time="0.000151" classname="validateTransaction — boundary values for quantity vs. stock on hand (stock = 20)" file="/home/anvit/project-group-27/stock-registry/testing/unit/transactions.test.ts"/>
+		<testcase name="ISSUE beyond stock reports requested and available amounts" time="0.000282" classname="validateTransaction — boundary values for quantity vs. stock on hand (stock = 20)" file="/home/anvit/project-group-27/stock-registry/testing/unit/transactions.test.ts"/>
+		<testcase name="ISSUE of 1 from zero stock is rejected" time="0.000290" classname="validateTransaction — boundary values for quantity vs. stock on hand (stock = 20)" file="/home/anvit/project-group-27/stock-registry/testing/unit/transactions.test.ts"/>
+		<testcase name="RESTOCK has no upper bound relative to stock on hand" time="0.000264" classname="validateTransaction — boundary values for quantity vs. stock on hand (stock = 20)" file="/home/anvit/project-group-27/stock-registry/testing/unit/transactions.test.ts"/>
+		<testcase name="ADJUST to -1 is rejected (zero is a valid count)" time="0.000276" classname="validateTransaction — boundary values for quantity vs. stock on hand (stock = 20)" file="/home/anvit/project-group-27/stock-registry/testing/unit/transactions.test.ts"/>
+		<testcase name="ADJUST to 0 is accepted (zero is a valid count)" time="0.000258" classname="validateTransaction — boundary values for quantity vs. stock on hand (stock = 20)" file="/home/anvit/project-group-27/stock-registry/testing/unit/transactions.test.ts"/>
+		<testcase name="ADJUST to 1 is accepted (zero is a valid count)" time="0.000199" classname="validateTransaction — boundary values for quantity vs. stock on hand (stock = 20)" file="/home/anvit/project-group-27/stock-registry/testing/unit/transactions.test.ts"/>
+		<testcase name="ADJUST error message mentions non-negative" time="0.000671" classname="validateTransaction — boundary values for quantity vs. stock on hand (stock = 20)" file="/home/anvit/project-group-27/stock-registry/testing/unit/transactions.test.ts"/>
+		<testcase name="RESTOCK of 0 is rejected as not positive" time="0.000691" classname="validateTransaction — boundary values for quantity vs. stock on hand (stock = 20)" file="/home/anvit/project-group-27/stock-registry/testing/unit/transactions.test.ts"/>
+	</testsuite>
+	<testsuite name="applyTransaction — balance arithmetic" time="0.002323" disabled="0" errors="0" tests="7" failures="0" skipped="0" timestamp="2026-11-04T18:02:50.219Z" hostname="sandbox">
+		<testcase name="RESTOCK 25 on 0 -> 25" time="0.000602" classname="applyTransaction — balance arithmetic" file="/home/anvit/project-group-27/stock-registry/testing/unit/transactions.test.ts"/>
+		<testcase name="RESTOCK 1 on 100 -> 101" time="0.000156" classname="applyTransaction — balance arithmetic" file="/home/anvit/project-group-27/stock-registry/testing/unit/transactions.test.ts"/>
+		<testcase name="ISSUE 1 on 100 -> 99" time="0.000136" classname="applyTransaction — balance arithmetic" file="/home/anvit/project-group-27/stock-registry/testing/unit/transactions.test.ts"/>
+		<testcase name="ISSUE 7 on 7 -> 0" time="0.000140" classname="applyTransaction — balance arithmetic" file="/home/anvit/project-group-27/stock-registry/testing/unit/transactions.test.ts"/>
+		<testcase name="SCRAP 3 on 12 -> 9" time="0.000148" classname="applyTransaction — balance arithmetic" file="/home/anvit/project-group-27/stock-registry/testing/unit/transactions.test.ts"/>
+		<testcase name="ADJUST 0 on 50 -> 0" time="0.000164" classname="applyTransaction — balance arithmetic" file="/home/anvit/project-group-27/stock-registry/testing/unit/transactions.test.ts"/>
+		<testcase name="ADJUST 80 on 0 -> 80" time="0.000168" classname="applyTransaction — balance arithmetic" file="/home/anvit/project-group-27/stock-registry/testing/unit/transactions.test.ts"/>
+	</testsuite>
+	<testsuite name="buildTransactionRecord" time="0.008450" disabled="0" errors="0" tests="3" failures="0" skipped="0" timestamp="2026-11-04T18:02:50.213Z" hostname="sandbox">
+		<testcase name="copies the request and the computed balances" time="0.004173" classname="buildTransactionRecord" file="/home/anvit/project-group-27/stock-registry/testing/unit/transactions.test.ts"/>
+		<testcase name="generates txn- prefixed ids that fit the VARCHAR(36) column and are unique" time="0.003040" classname="buildTransactionRecord" file="/home/anvit/project-group-27/stock-registry/testing/unit/transactions.test.ts"/>
+		<testcase name="stamps createdAt with the current time in ISO-8601" time="0.000608" classname="buildTransactionRecord" file="/home/anvit/project-group-27/stock-registry/testing/unit/transactions.test.ts"/>
+	</testsuite>
+	<testsuite name="replayLedger — recomputing the balance chain" time="0.002957" disabled="0" errors="0" tests="4" failures="0" skipped="0" timestamp="2026-11-04T18:02:50.219Z" hostname="sandbox">
+		<testcase name="chains each entry from the previous balance" time="0.001203" classname="replayLedger — recomputing the balance chain" file="/home/anvit/project-group-27/stock-registry/testing/unit/transactions.test.ts"/>
+		<testcase name="stops at the first entry that would go negative and names it" time="0.000489" classname="replayLedger — recomputing the balance chain" file="/home/anvit/project-group-27/stock-registry/testing/unit/transactions.test.ts"/>
+		<testcase name="an empty chain keeps the opening balance" time="0.000355" classname="replayLedger — recomputing the balance chain" file="/home/anvit/project-group-27/stock-registry/testing/unit/transactions.test.ts"/>
+		<testcase name="ADJUST is not blocked by a low running balance" time="0.000256" classname="replayLedger — recomputing the balance chain" file="/home/anvit/project-group-27/stock-registry/testing/unit/transactions.test.ts"/>
+	</testsuite>
+	<!-- tests 213 -->
+	<!-- suites 32 -->
+	<!-- pass 213 -->
 	<!-- fail 0 -->
 	<!-- cancelled 0 -->
 	<!-- skipped 0 -->
 	<!-- todo 0 -->
-	<!-- duration_ms 787.3946 -->
+	<!-- duration_ms 1559.30473 -->
 </testsuites>

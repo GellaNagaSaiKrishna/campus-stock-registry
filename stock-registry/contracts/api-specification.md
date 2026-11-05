@@ -656,9 +656,26 @@ Updates the lifecycle status of an asset. Asset identity and purchase fields are
   ```
 * **Validation Rules:**
   * Only `status` is mutable in the initial version.
-  * Deletion is not supported; assets remain stored for audit history.
   * Invalid lifecycle transitions return `422 Unprocessable Entity`.
 * **Response `200 OK`:** Returns the full updated asset object.
+
+#### `DELETE /api/assets/{assetId}`
+Deletes an asset and permanently purges all associated entity notes.
+
+* **URL Parameter:** `assetId` (*string, required*)
+* **Query Parameters:**
+  * `performedBy` (*string, optional*): Operator name.
+* **Constraints:**
+  * If the asset has recorded maintenance history, deletion is blocked by the database foreign key constraint (`ON DELETE RESTRICT`) to protect historical audit integrity.
+* **Response `200 OK`:**
+  ```json
+  {
+    "message": "Asset deleted",
+    "id": "asset-001"
+  }
+  ```
+* **Response `404 Not Found`**
+* **Response `500 Database Error`:** When foreign key constraint fails due to existing maintenance records.
 
 ---
 
@@ -740,19 +757,48 @@ Completed maintenance records across all assets (newest first, max 500), with `a
 
 ### 2.11 Calendar Events (`/api/calendar`)
 
-> **Interim implementation.** The campus-wide Central Calendar Service is being built by a separate team (see §3.1). Until it is available, custom events are held in an in-process store and are lost on server restart.
+Custom events are managed locally and mirrored to the SuperApp Global Calendar (API v1) whenever configured (`SUPERAPP_CALENDAR_BASE_URL`, `SUPERAPP_MODULE_KEY`, `SUPERAPP_MODULE_TOKEN`). If the SuperApp service rejects an update or is unreachable, the write operation is aborted and returns `502`/`504` with the upstream `requestId`, guaranteeing zero drift between local and central stores.
 
 #### `GET /api/calendar`
 Lists custom events created from this module, ordered by `targetDate`.
 
+#### `GET /api/calendar/campus`
+Server-side proxy fetching read-only events from other modules on the SuperApp Global Calendar.
+
+* **Query Parameters:**
+  * `from` (*string, optional*): Inclusive start date (`YYYY-MM-DD`).
+  * `to` (*string, optional*): Inclusive end date (`YYYY-MM-DD`).
+* **Behavior:**
+  * Deduplicates and filters out mirrored events owned by this module.
+  * Always returns `200 OK` with `{ "configured": false, "events": [] }` when unconfigured or failing, allowing the calendar UI to degrade gracefully.
+* **Response `200 OK`:**
+  ```json
+  {
+    "configured": true,
+    "events": [
+      {
+        "centralId": "central-evt-101",
+        "title": "Campus Electrical Substation Maintenance",
+        "date": "2026-11-15",
+        "startTime": "09:00",
+        "endTime": "13:00",
+        "allDay": false,
+        "location": "Substation 3",
+        "description": "Annual transformer test",
+        "sourceModule": "electrical"
+      }
+    ]
+  }
+  ```
+
 #### `POST /api/calendar`
-Creates an event. `title` and `targetDate` (`YYYY-MM-DD`) are required; `recurrence` is one of `NONE`, `DAILY`, `WEEKLY`, `MONTHLY`, `QUARTERLY`. Audit: `CALENDAR_EVENT_CREATED`.
+Creates an event. `title` and `targetDate` (`YYYY-MM-DD`) are required; `recurrence` is one of `NONE`, `DAILY`, `WEEKLY`, `MONTHLY`, `QUARTERLY`. Mirrored to the SuperApp Global Calendar as an all-day event in `Asia/Kolkata` (`+05:30`). Audit: `CALENDAR_EVENT_CREATED`.
 
 #### `PATCH /api/calendar/{eventId}`
-Edits a custom event and/or marks it completed or reopens it. Body (at least one): `{ "title"?, "targetDate"?, "recurrence"?, "status"?: "COMPLETED" | "SCHEDULED", "performedBy"? }`. Audit: `CALENDAR_EVENT_UPDATED`, `CALENDAR_EVENT_COMPLETED` / `CALENDAR_EVENT_REOPENED`.
+Edits a custom event and/or marks it completed or reopens it. Body (at least one): `{ "title"?, "targetDate"?, "recurrence"?, "status"?: "COMPLETED" | "SCHEDULED", "performedBy"? }`. Changes are synced upstream to SuperApp before updating local state. Audit: `CALENDAR_EVENT_UPDATED`, `CALENDAR_EVENT_COMPLETED` / `CALENDAR_EVENT_REOPENED`.
 
 #### `DELETE /api/calendar/{eventId}`
-Moves a custom event to the 30-Day Recycle Bin (restore via `POST /api/recycle-bin/{eventId}?type=event`). Audit: `CALENDAR_EVENT_RECYCLED`.
+Moves a custom event to the 30-Day Recycle Bin and cancels the central copy in SuperApp. Restore via `POST /api/recycle-bin/{eventId}?type=event` republishes a fresh central event. Audit: `CALENDAR_EVENT_RECYCLED`.
 
 Scheduled asset services shown on the calendar are rescheduled or cancelled through `PUT` / `DELETE /api/assets/{assetId}/schedule`.
 
@@ -764,21 +810,25 @@ Other calendar events are completed through their source record, so completion i
 
 ## 3. External Service Dependencies
 
-### 3.1 Central Campus Calendar Service
+### 3.1 Central Campus Calendar Service (SuperApp Global Calendar API v1)
 
-When stock drops below threshold or an asset is due for periodic maintenance, the Stock Registry may request event creation from the Central Campus Calendar Service.
+The Stock Registry integrates with the central SuperApp Global Calendar via REST API v1.
 
-The Calendar Service contract is the source of truth for the target endpoint, authentication method, request and response schemas, supported recurrence values, event identifiers, retry behavior, and idempotency rules. Those details are intentionally not duplicated in this document because they are owned and versioned by the SuperApp or Central Calendar team.
+**Authentication & Security:**
+* Authenticated server-side using `X-Module-Key` and `X-Module-Token`. Client browsers never receive these credentials.
+* Requests do not send ownership or module identification fields in bodies; ownership is inferred from authentication headers.
+* Descriptions sent upstream contain only non-confidential operational summaries.
 
-The Stock Registry integration must:
+**Timestamps & Timezones:**
+* All events use `Asia/Kolkata` (`+05:30`) fixed offsets with full ISO 8601 formatting (`YYYY-MM-DDTHH:mm:ss+05:30`).
+* Custom tasks span full IST calendar days (`startAt` at 00:00:00, `endAt` at 00:00:00 next day, `allDay: true`).
 
-* Use the currently approved version of the Calendar Service contract.
-* When a maintenance record contains `nextMaintenanceDate`, request a calendar event through the approved Calendar Service integration. The caller does not call the Calendar Service directly.
-* Translate low-stock and maintenance events into that contract's request format.
-* Persist any local scheduling state and returned central event identifier required by the integration.
-* Define local behavior for timeouts, non-success responses, and unavailable calendar service in the implementation plan.
+**Lifecycle & Error Resilience:**
+* Two-phase sync: Upstream SuperApp calls happen before local state mutation. If SuperApp fails, the API aborts with `502 Bad Gateway` or `504 Gateway Timeout` and relays the upstream `requestId`.
+* Recycle Bin lifecycle: Moving an event to the Recycle Bin issues `DELETE /api/v1/calendar/events/{id}` (SuperApp soft-delete). Restoring the event from the Recycle Bin publishes a new central event.
+* Fallback: If `SUPERAPP_CALENDAR_BASE_URL` is omitted, all integration endpoints fall back to local-only mode, enabling zero-config offline runs and unit testing.
 
-**Integration status:** Pending confirmation of the authoritative SuperApp Calendar Service contract.
+**Integration status:** Integrated and covered by automated test suite (`testing/unit/superapp-calendar.test.ts`).
 
 ---
 

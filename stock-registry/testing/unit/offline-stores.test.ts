@@ -263,7 +263,7 @@ describe('calendar event recycle bin', () => {
     calendarEvents().push(event('cal-evt-1'));
     assert.equal(await recycleCalendarEvent('cal-evt-1', 'Sai'), true);
     assert.deepEqual(activeCalendarEvents(), []);
-    assert.equal(getRecycledCalendarEvents()[0].daysRemaining, 30);
+    assert.equal((await getRecycledCalendarEvents())[0].daysRemaining, 30);
   });
 
   it('recycling an unknown or already-binned event returns false', async () => {
@@ -279,13 +279,13 @@ describe('calendar event recycle bin', () => {
     assert.equal(await restoreCalendarEvent('cal-evt-3', 'Sai'), false);
   });
 
-  it('bin is newest-deletion-first and expired events are purged', () => {
+  it('bin is newest-deletion-first and expired events are purged', async () => {
     calendarEvents().push(
       event('older', { deletedAt: new Date(Date.now() - 2 * DAY).toISOString() }),
       event('newer', { deletedAt: new Date(Date.now() - 1 * DAY).toISOString() }),
       event('expired', { deletedAt: new Date(Date.now() - 31 * DAY).toISOString() })
     );
-    const bin = getRecycledCalendarEvents();
+    const bin = await getRecycledCalendarEvents();
     assert.deepEqual(bin.map((e) => [e.id, e.daysRemaining]), [['newer', 29], ['older', 28]]);
     assert.ok(!calendarEvents().some((e) => e.id === 'expired'), 'purged from the store');
   });
