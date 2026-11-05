@@ -1,49 +1,49 @@
 <?xml version="1.0" encoding="utf-8"?>
 <testsuites>
-	<testsuite name="E2E: consumable lifecycle with low-stock alerts" time="3.500760" disabled="0" errors="0" tests="9" failures="0" skipped="0" timestamp="2026-10-29T14:16:28.339Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="a storekeeper registers a new consumable" time="0.339340" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\api-workflows.e2e.test.ts"/>
-		<testcase name="a new item with no stock immediately shows a CRITICAL alert" time="0.138221" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\api-workflows.e2e.test.ts"/>
-		<testcase name="restocking above the threshold clears the alert" time="0.616586" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\api-workflows.e2e.test.ts"/>
-		<testcase name="issuing down to the threshold raises a WARNING (boundary: stock == threshold)" time="0.069671" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\api-workflows.e2e.test.ts"/>
-		<testcase name="over-issuing is refused with 422 and does not change stock" time="0.612442" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\api-workflows.e2e.test.ts"/>
-		<testcase name="correcting the issued quantity rebalances stock and clears the alert" time="0.657654" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\api-workflows.e2e.test.ts"/>
-		<testcase name="the ledger shows every movement, newest first" time="0.025974" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\api-workflows.e2e.test.ts"/>
-		<testcase name="deleting moves the item to the Recycle Bin; restoring brings it back" time="0.850171" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\api-workflows.e2e.test.ts"/>
-		<testcase name="the audit log tells the whole story in order" time="0.189226" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\api-workflows.e2e.test.ts"/>
+	<testsuite name="E2E: consumable lifecycle with low-stock alerts" time="7.738115" disabled="0" errors="0" tests="9" failures="0" skipped="0" timestamp="2026-11-05T14:38:53.164Z" hostname="LAPTOP-8S3BGJB9">
+		<testcase name="a storekeeper registers a new consumable" time="0.870390" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\api-workflows.e2e.test.ts"/>
+		<testcase name="a new item with no stock immediately shows a CRITICAL alert" time="0.385985" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\api-workflows.e2e.test.ts"/>
+		<testcase name="restocking above the threshold clears the alert" time="1.078343" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\api-workflows.e2e.test.ts"/>
+		<testcase name="issuing down to the threshold raises a WARNING (boundary: stock == threshold)" time="0.122640" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\api-workflows.e2e.test.ts"/>
+		<testcase name="over-issuing is refused with 422 and does not change stock" time="1.597500" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\api-workflows.e2e.test.ts"/>
+		<testcase name="correcting the issued quantity rebalances stock and clears the alert" time="1.100888" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\api-workflows.e2e.test.ts"/>
+		<testcase name="the ledger shows every movement, newest first" time="0.061329" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\api-workflows.e2e.test.ts"/>
+		<testcase name="deleting moves the item to the Recycle Bin; restoring brings it back" time="2.130755" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\api-workflows.e2e.test.ts"/>
+		<testcase name="the audit log tells the whole story in order" time="0.385754" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\api-workflows.e2e.test.ts"/>
 	</testsuite>
-	<testsuite name="E2E: asset servicing shows up on the calendar feed" time="2.041641" disabled="0" errors="0" tests="3" failures="0" skipped="0" timestamp="2026-10-29T14:16:31.839Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="register an asset, schedule its service, and see it in the asset list" time="0.634909" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\api-workflows.e2e.test.ts"/>
-		<testcase name="logging the completed service records history and books the next one" time="1.353191" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\api-workflows.e2e.test.ts"/>
-		<testcase name="sending the asset for repair is audited as a status change" time="0.053045" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\api-workflows.e2e.test.ts"/>
+	<testsuite name="E2E: asset servicing shows up on the calendar feed" time="3.999539" disabled="0" errors="0" tests="3" failures="0" skipped="0" timestamp="2026-11-05T14:39:00.902Z" hostname="LAPTOP-8S3BGJB9">
+		<testcase name="register an asset, schedule its service, and see it in the asset list" time="1.490791" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\api-workflows.e2e.test.ts"/>
+		<testcase name="logging the completed service records history and books the next one" time="2.392174" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\api-workflows.e2e.test.ts"/>
+		<testcase name="sending the asset for repair is audited as a status change" time="0.115654" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\api-workflows.e2e.test.ts"/>
 	</testsuite>
-	<testsuite name="E2E: multi-user notes with cookie-based identity" time="1.144889" disabled="0" errors="0" tests="4" failures="0" skipped="0" timestamp="2026-10-29T14:16:33.881Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="switching user via /api/me sets the session cookie" time="0.146209" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\api-workflows.e2e.test.ts"/>
-		<testcase name="a note posted with only the session cookie is attributed to that user" time="0.241017" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\api-workflows.e2e.test.ts"/>
-		<testcase name="another user cannot rewrite it but can pin it" time="0.597109" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\api-workflows.e2e.test.ts"/>
-		<testcase name="the inventory note counter includes the new note" time="0.160117" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\api-workflows.e2e.test.ts"/>
+	<testsuite name="E2E: multi-user notes with cookie-based identity" time="2.308689" disabled="0" errors="0" tests="4" failures="0" skipped="0" timestamp="2026-11-05T14:39:04.902Z" hostname="LAPTOP-8S3BGJB9">
+		<testcase name="switching user via /api/me sets the session cookie" time="0.331669" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\api-workflows.e2e.test.ts"/>
+		<testcase name="a note posted with only the session cookie is attributed to that user" time="0.386603" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\api-workflows.e2e.test.ts"/>
+		<testcase name="another user cannot rewrite it but can pin it" time="1.114416" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\api-workflows.e2e.test.ts"/>
+		<testcase name="the inventory note counter includes the new note" time="0.475031" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\api-workflows.e2e.test.ts"/>
 	</testsuite>
-	<testsuite name="E2E: calendar event lifecycle" time="0.898844" disabled="0" errors="0" tests="1" failures="0" skipped="0" timestamp="2026-10-29T14:16:35.026Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="create -> complete -> recycle -> restore" time="0.898676" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\api-workflows.e2e.test.ts"/>
+	<testsuite name="E2E: calendar event lifecycle" time="1.816325" disabled="0" errors="0" tests="1" failures="0" skipped="0" timestamp="2026-11-05T14:39:07.210Z" hostname="LAPTOP-8S3BGJB9">
+		<testcase name="create -> complete -> recycle -> restore" time="1.815862" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\api-workflows.e2e.test.ts"/>
 	</testsuite>
-	<testsuite name="E2E: HTTP-level robustness" time="1.857970" disabled="0" errors="0" tests="4" failures="0" skipped="0" timestamp="2026-10-29T14:16:35.925Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="unknown API route -> 404" time="0.717673" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\api-workflows.e2e.test.ts"/>
-		<testcase name="unsupported method -> 405" time="0.033457" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\api-workflows.e2e.test.ts"/>
-		<testcase name="malformed JSON -> 400, not a crash" time="0.449037" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\api-workflows.e2e.test.ts"/>
-		<testcase name="every page route renders (HTTP 200, HTML)" time="0.656928" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\api-workflows.e2e.test.ts"/>
+	<testsuite name="E2E: HTTP-level robustness" time="2.663393" disabled="0" errors="0" tests="4" failures="0" skipped="0" timestamp="2026-11-05T14:39:09.026Z" hostname="LAPTOP-8S3BGJB9">
+		<testcase name="unknown API route -> 404" time="1.295749" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\api-workflows.e2e.test.ts"/>
+		<testcase name="unsupported method -> 405" time="0.057951" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\api-workflows.e2e.test.ts"/>
+		<testcase name="malformed JSON -> 400, not a crash" time="0.457141" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\api-workflows.e2e.test.ts"/>
+		<testcase name="every page route renders (HTTP 200, HTML)" time="0.851105" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\api-workflows.e2e.test.ts"/>
 	</testsuite>
-	<testsuite name="E2E: browser UI journeys" time="15.628432" disabled="0" errors="0" tests="12" failures="0" skipped="0" timestamp="2026-10-29T14:16:38.257Z" hostname="LAPTOP-8S3BGJB9">
-		<testcase name="the dashboard loads with the stock health overview" time="2.617599" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\ui.e2e.test.ts"/>
-		<testcase name="the sidebar navigates to Stock &amp; Assets" time="0.258467" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\ui.e2e.test.ts"/>
-		<testcase name="the consumables table lists the seeded inventory" time="0.110671" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\ui.e2e.test.ts"/>
-		<testcase name="a user adds a consumable through the form and it appears in the table and the API" time="0.279279" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\ui.e2e.test.ts"/>
-		<testcase name="the item page shows the ledger with references" time="0.824724" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\ui.e2e.test.ts"/>
-		<testcase name="recording an ISSUE through the movement form updates the balance" time="0.473087" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\ui.e2e.test.ts"/>
-		<testcase name="over-issuing in the form shows the insufficient-stock error and changes nothing" time="0.224789" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\ui.e2e.test.ts"/>
-		<testcase name="the audit log page shows the movement just recorded" time="0.643559" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\ui.e2e.test.ts"/>
-		<testcase name="a deleted item can be restored from the Recycle Bin page" time="7.365922" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\ui.e2e.test.ts"/>
-		<testcase name="the asset page shows the service schedule and history" time="0.779593" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\ui.e2e.test.ts"/>
-		<testcase name="the campus calendar page loads" time="0.694889" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\ui.e2e.test.ts"/>
-		<testcase name="no page threw an uncaught JavaScript error during the journeys" time="0.001489" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\ui.e2e.test.ts"/>
+	<testsuite name="E2E: browser UI journeys" time="19.707380" disabled="0" errors="0" tests="12" failures="0" skipped="0" timestamp="2026-11-05T14:39:12.496Z" hostname="LAPTOP-8S3BGJB9">
+		<testcase name="the dashboard loads with the stock health overview" time="2.437649" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\ui.e2e.test.ts"/>
+		<testcase name="the sidebar navigates to Stock &amp; Assets" time="1.203413" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\ui.e2e.test.ts"/>
+		<testcase name="the consumables table lists the seeded inventory" time="0.136974" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\ui.e2e.test.ts"/>
+		<testcase name="a user adds a consumable through the form and it appears in the table and the API" time="0.474578" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\ui.e2e.test.ts"/>
+		<testcase name="the item page shows the ledger with references" time="1.633151" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\ui.e2e.test.ts"/>
+		<testcase name="recording an ISSUE through the movement form updates the balance" time="0.715475" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\ui.e2e.test.ts"/>
+		<testcase name="over-issuing in the form shows the insufficient-stock error and changes nothing" time="0.330068" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\ui.e2e.test.ts"/>
+		<testcase name="the audit log page shows the movement just recorded" time="2.201162" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\ui.e2e.test.ts"/>
+		<testcase name="a deleted item can be restored from the Recycle Bin page" time="6.861164" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\ui.e2e.test.ts"/>
+		<testcase name="the asset page shows the service schedule and history" time="1.202060" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\ui.e2e.test.ts"/>
+		<testcase name="the campus calendar page loads" time="0.840272" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\ui.e2e.test.ts"/>
+		<testcase name="no page threw an uncaught JavaScript error during the journeys" time="0.002987" classname="test" file="D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\e2e\ui.e2e.test.ts"/>
 	</testsuite>
 	<!-- tests 33 -->
 	<!-- suites 6 -->
@@ -52,5 +52,5 @@
 	<!-- cancelled 0 -->
 	<!-- skipped 0 -->
 	<!-- todo 0 -->
-	<!-- duration_ms 25767.1535 -->
+	<!-- duration_ms 39415.8929 -->
 </testsuites>

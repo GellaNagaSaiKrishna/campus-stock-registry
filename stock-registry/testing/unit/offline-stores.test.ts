@@ -26,7 +26,13 @@ import {
   resolveEntityName,
 } from '../../src/lib/entity-notes';
 import { getRecycledItems, recycleStockItem, restoreStockItem, permanentlyDeleteItem, emptyRecycleBin } from '../../src/lib/recycle-bin';
-import { calendarEvents, activeCalendarEvents } from '../../src/lib/calendar-store';
+import {
+  calendarEvents,
+  activeCalendarEvents,
+  saveCalendarEvent,
+  getCalendarEventById,
+  getActiveCalendarEvents,
+} from '../../src/lib/calendar-store';
 import type { CalendarEventRecord } from '../../src/lib/calendar-store';
 import {
   recycleCalendarEvent,
@@ -290,6 +296,16 @@ describe('calendar event recycle bin', () => {
     assert.ok(!calendarEvents().some((e) => e.id === 'expired'), 'purged from the store');
   });
 
+  it('retention boundary: deleted 29 days ago is kept (1 day left), exactly 30 days ago is purged', async () => {
+    calendarEvents().push(
+      event('day-29', { deletedAt: new Date(Date.now() - 29 * DAY - 60_000).toISOString() }),
+      event('day-30', { deletedAt: new Date(Date.now() - 30 * DAY - 60_000).toISOString() })
+    );
+    const bin = await getRecycledCalendarEvents();
+    assert.deepEqual(bin.map((e) => [e.id, e.daysRemaining]), [['day-29', 1]]);
+    assert.ok(!calendarEvents().some((e) => e.id === 'day-30'), 'purged on day 30');
+  });
+
   it('permanent delete and empty-bin', async () => {
     calendarEvents().push(
       event('p1', { deletedAt: new Date().toISOString() }),
@@ -300,5 +316,50 @@ describe('calendar event recycle bin', () => {
     assert.equal(await permanentlyDeleteCalendarEvent('p1', 'Sai'), false);
     assert.equal(await emptyRecycledCalendarEvents('Sai'), 1);
     assert.deepEqual(calendarEvents().map((e) => e.id), ['live']);
+  });
+});
+
+describe('calendar event store (offline fallback)', () => {
+  const record = (id: string, targetDate: string, extra: Partial<CalendarEventRecord> = {}): CalendarEventRecord => ({
+    id,
+    title: `Event ${id}`,
+    targetDate,
+    recurrence: 'NONE',
+    moduleId: null,
+    assignedTo: null,
+    status: 'SCHEDULED',
+    createdBy: 'Sai',
+    createdAt: new Date().toISOString(),
+    ...extra,
+  });
+
+  beforeEach(() => {
+    global.__memoryCalendarEvents = [];
+  });
+
+  it('saving a new event keeps it in session memory when MySQL is down', async () => {
+    await saveCalendarEvent(record('s1', '2026-12-01'));
+    assert.equal((await getCalendarEventById('s1'))?.targetDate, '2026-12-01');
+    assert.equal(await getCalendarEventById('missing'), null);
+  });
+
+  it('saving an existing id updates it instead of adding a duplicate', async () => {
+    await saveCalendarEvent(record('s2', '2026-12-01'));
+    await saveCalendarEvent(record('s2', '2026-12-09', { status: 'COMPLETED' }));
+    assert.deepEqual(calendarEvents().map((e) => [e.id, e.targetDate, e.status]), [['s2', '2026-12-09', 'COMPLETED']]);
+  });
+
+  it("saving stores a copy, so later changes to the caller's object do not leak in", async () => {
+    const e = record('s3', '2026-12-01');
+    await saveCalendarEvent(e);
+    e.title = 'changed afterwards';
+    assert.equal((await getCalendarEventById('s3'))?.title, 'Event s3');
+  });
+
+  it('active events are sorted by date and exclude binned ones', async () => {
+    await saveCalendarEvent(record('late', '2026-12-20'));
+    await saveCalendarEvent(record('early', '2026-12-02'));
+    await saveCalendarEvent(record('binned', '2026-12-01', { deletedAt: new Date().toISOString() }));
+    assert.deepEqual((await getActiveCalendarEvents()).map((e) => e.id), ['early', 'late']);
   });
 });

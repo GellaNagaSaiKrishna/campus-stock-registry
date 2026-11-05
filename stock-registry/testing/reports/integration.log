@@ -1,24 +1,24 @@
 ▶ assets & maintenance API
   ▶ /api/assets
-    ✔ GET lists assets alphabetically with department and formatted purchase date (17.1244ms)
-    ✔ GET filters by status and by module (3.3573ms)
-    ✔ GET with an unknown status -> 400 (0.934ms)
-    ✔ POST registers an asset (201) as ACTIVE by default and audits it (18.7059ms)
-    ✔ POST duplicate tag or serial -> 409 (7.8488ms)
-    ✔ POST with missing name -> 400 (0.6662ms)
-    ✔ POST with blank tag -> 400 (0.4919ms)
-    ✔ POST with no department -> 400 (0.3144ms)
-    ✔ POST with unknown status -> 400 (0.2716ms)
-    ✔ POST with non-ISO purchase date -> 400 (0.2832ms)
-  ✔ /api/assets (51.015ms)
+    ✔ GET lists assets alphabetically with department and formatted purchase date (31.7152ms)
+    ✔ GET filters by status and by module (7.2862ms)
+    ✔ GET with an unknown status -> 400 (1.0091ms)
+    ✔ POST registers an asset (201) as ACTIVE by default and audits it (20.1626ms)
+    ✔ POST duplicate tag or serial -> 409 (10.7697ms)
+    ✔ POST with missing name -> 400 (0.939ms)
+    ✔ POST with blank tag -> 400 (0.7343ms)
+    ✔ POST with no department -> 400 (0.4894ms)
+    ✔ POST with unknown status -> 400 (0.4933ms)
+    ✔ POST with non-ISO purchase date -> 400 (0.5451ms)
+  ✔ /api/assets (75.8916ms)
   ▶ /api/assets/[assetId]
-    ✔ GET one asset; unknown -> 404 (3.5442ms)
-    ✔ a status-only change is audited as ASSET_STATUS_CHANGED (12.1599ms)
-    ✔ a rename plus department move is audited as ASSET_UPDATED with both changes (12.638ms)
-    ✔ invalid status / no fields / malformed JSON -> 400; unknown asset -> 404 (6.3819ms)
-    ✔ changing the tag to one already in use -> 409 (3.9411ms)
-    ✔ DELETE removes an asset without history, along with its notes (22.2959ms)
-Asset delete error: Error: Cannot delete or update a parent row: a foreign key constraint fails (`sr_test_18316`.`asset_maintenance_records`, CONSTRAINT `fk_maintenance_record_asset` FOREIGN KEY (`asset_id`) REFERENCES `assets` (`id`) ON DELETE RESTRICT)
+    ✔ GET one asset; unknown -> 404 (5.1543ms)
+    ✔ a status-only change is audited as ASSET_STATUS_CHANGED (18.5924ms)
+    ✔ a rename plus department move is audited as ASSET_UPDATED with both changes (14.7185ms)
+    ✔ invalid status / no fields / malformed JSON -> 400; unknown asset -> 404 (7.3926ms)
+    ✔ changing the tag to one already in use -> 409 (4.3437ms)
+    ✔ DELETE removes an asset without history, along with its notes (32.1416ms)
+Asset delete error: Error: Cannot delete or update a parent row: a foreign key constraint fails (`sr_test_4756`.`asset_maintenance_records`, CONSTRAINT `fk_maintenance_record_asset` FOREIGN KEY (`asset_id`) REFERENCES `assets` (`id`) ON DELETE RESTRICT)
     at DELETE (D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\src\app\api\assets\[assetId]\route.ts:172:24)
     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
     at async call (D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\support\http.ts:41:20)
@@ -28,249 +28,278 @@ Asset delete error: Error: Cannot delete or update a parent row: a foreign key c
   code: 'ER_ROW_IS_REFERENCED_2',
   errno: 1451,
   sqlState: '23000',
-  sqlMessage: 'Cannot delete or update a parent row: a foreign key constraint fails (`sr_test_18316`.`asset_maintenance_records`, CONSTRAINT `fk_maintenance_record_asset` FOREIGN KEY (`asset_id`) REFERENCES `assets` (`id`) ON DELETE RESTRICT)',
+  sqlMessage: 'Cannot delete or update a parent row: a foreign key constraint fails (`sr_test_4756`.`asset_maintenance_records`, CONSTRAINT `fk_maintenance_record_asset` FOREIGN KEY (`asset_id`) REFERENCES `assets` (`id`) ON DELETE RESTRICT)',
   sql: "DELETE FROM assets WHERE id = 'ast-002'"
 }
-    ✖ DELETE of an asset that has service history does not fail with a server error (4.995ms)
-  ✖ /api/assets/[assetId] (67.022ms)
+    ✖ DELETE of an asset that has service history does not fail with a server error (6.598ms)
+  ✖ /api/assets/[assetId] (90.9032ms)
   ▶ service schedule — PUT/DELETE /api/assets/[assetId]/schedule
-    ✔ schedules the next service and shows it on the asset (11.9772ms)
-    ✔ re-sending the same date is a no-op (12.3943ms)
-    ✔ a new date reschedules in place (still one active schedule) (20.5297ms)
-    ✔ invalid date -> 400; unknown asset -> 404 (2.8251ms)
-    ✔ DELETE cancels the scheduled service; a second DELETE -> 404 (14.7081ms)
-    ✔ an asset can be scheduled again after cancellation (no duplicate-key error) (26.6353ms)
-  ✔ service schedule — PUT/DELETE /api/assets/[assetId]/schedule (89.813ms)
+    ✔ schedules the next service and shows it on the asset (17.5138ms)
+    ✔ re-sending the same date is a no-op (13.3252ms)
+    ✔ a new date reschedules in place (still one active schedule) (23.2924ms)
+    ✔ invalid date -> 400; unknown asset -> 404 (3.7816ms)
+    ✔ DELETE cancels the scheduled service; a second DELETE -> 404 (19.5724ms)
+    ✔ an asset can be scheduled again after cancellation (no duplicate-key error) (29.0105ms)
+  ✔ service schedule — PUT/DELETE /api/assets/[assetId]/schedule (107.3914ms)
   ▶ maintenance log — /api/assets/[assetId]/maintenance
-    ✔ logging a service with a next date records history and schedules the next one (14.8908ms)
-    ✔ a second log replaces the active schedule (14.6478ms)
-    ✔ a log without a next date cancels the active schedule (21.4643ms)
-    ✔ GET returns history newest first and the current schedule (3.5232ms)
-    ✔ POST with missing completedAt -> 400 (0.5974ms)
-    ✔ POST with timestamp instead of date -> 400 (0.4064ms)
-    ✔ POST with bad next date -> 400 (0.2874ms)
-    ✔ POST with numeric notes -> 400 (0.2681ms)
-    ✔ unknown asset -> 404 (GET and POST) (3.0512ms)
+    ✔ logging a service with a next date records history and schedules the next one (21.4235ms)
+    ✔ a second log replaces the active schedule (17.8929ms)
+    ✔ a log without a next date cancels the active schedule (61.9009ms)
+    ✔ GET returns history newest first and the current schedule (6.3668ms)
+    ✔ POST with missing completedAt -> 400 (1.6794ms)
+    ✔ POST with timestamp instead of date -> 400 (0.9896ms)
+    ✔ POST with bad next date -> 400 (1.1862ms)
+    ✔ POST with numeric notes -> 400 (0.8058ms)
+    ✔ unknown asset -> 404 (GET and POST) (6.1045ms)
     ▶ PATCH /api/maintenance/[maintenanceId]
-      ✔ re-activates a cancelled schedule with a new date (8.057ms)
-      ✔ cancels it again (5.476ms)
-      ✔ empty body -> 400 (0.7533ms)
-      ✔ unsupported field -> 400 (0.53ms)
-      ✔ bad status -> 400 (0.3476ms)
-      ✔ SCHEDULED without a date -> 400 (0.2784ms)
-      ✔ unknown schedule -> 404 (2.4398ms)
-    ✔ PATCH /api/maintenance/[maintenanceId] (18.3318ms)
-  ✔ maintenance log — /api/assets/[assetId]/maintenance (78.1639ms)
+      ✔ re-activates a cancelled schedule with a new date (11.19ms)
+      ✔ cancels it again (6.6923ms)
+      ✔ empty body -> 400 (1.0912ms)
+      ✔ unsupported field -> 400 (0.5007ms)
+      ✔ bad status -> 400 (0.9172ms)
+      ✔ SCHEDULED without a date -> 400 (0.9092ms)
+      ✔ unknown schedule -> 404 (3.4239ms)
+    ✔ PATCH /api/maintenance/[maintenanceId] (25.4701ms)
+  ✔ maintenance log — /api/assets/[assetId]/maintenance (144.8894ms)
   ▶ GET /api/maintenance
-    ✔ lists completed services across assets with names, newest first (2.6466ms)
-    ✔ filters by an inclusive date range (2.1002ms)
-    ✔ rejects non-ISO dates (0.4863ms)
-  ✔ GET /api/maintenance (5.4548ms)
-✖ assets & maintenance API (637.9246ms)
+    ✔ lists completed services across assets with names, newest first (2.9525ms)
+    ✔ filters by an inclusive date range (2.6487ms)
+    ✔ rejects non-ISO dates (0.6114ms)
+  ✔ GET /api/maintenance (6.6081ms)
+✖ assets & maintenance API (1226.0821ms)
 ▶ collaboration API
   ▶ item notes
-    ✔ GET requires a valid entityType and entityId (8.242ms)
-    ✔ GET returns the thread for one item (12.3121ms)
-    ✔ POST adds a note authored by the acting user (10.8817ms)
-    ✔ POST validation: unknown item 404, empty content 400, malformed JSON 400 (3.4446ms)
-    ✔ only the author may edit the text (403 for others) (1.8821ms)
-    ✔ anyone may pin a note (7.846ms)
-    ✔ the author can edit the text (9.3581ms)
-    ✔ PATCH validation (2.5818ms)
-    ✔ counts reflect active notes (2.1455ms)
-    ✔ DELETE moves the note to the bin (204); it can no longer be edited (14.1581ms)
+    ✔ GET requires a valid entityType and entityId (11.7334ms)
+    ✔ GET returns the thread for one item (17.6896ms)
+    ✔ POST adds a note authored by the acting user (16.0475ms)
+    ✔ POST validation: unknown item 404, empty content 400, malformed JSON 400 (3.708ms)
+    ✔ only the author may edit the text (403 for others) (3.2633ms)
+    ✔ anyone may pin a note (10.9482ms)
+    ✔ the author can edit the text (12.4167ms)
+    ✔ PATCH validation (3.1428ms)
+    ✔ counts reflect active notes (5.019ms)
+    ✔ DELETE moves the note to the bin (204); it can no longer be edited (13.5326ms)
     ▶ recycle bin
-      ✔ GET ?type=all returns every section (7.6945ms)
-      ✔ restores a note (type inferred from the note- prefix) (11.249ms)
-      ✔ restoring a note that is not in the bin -> 404 (1.0724ms)
-      ✔ stock item: delete -> listed in bin -> restore -> back in inventory (18.5642ms)
-      ✖ restoring a stock item that is not in the bin -> 404 (6.2987ms)
-      ✔ ledger entry: delete -> restore through the bin -> stock rebalanced (45.0529ms)
-      ✔ permanently deleting an active ledger entry is refused (409) (8.4563ms)
-      ✔ permanently deletes a recycled note (204) (19.9327ms)
-      ✔ DELETE ?type=notes empties only the notes section and reports the count (32.4784ms)
-    ✖ recycle bin (151.7745ms)
-  ✖ item notes (226.6863ms)
+      ✔ GET ?type=all returns every section (12.2841ms)
+      ✔ restores a note (type inferred from the note- prefix) (12.5352ms)
+      ✔ restoring a note that is not in the bin -> 404 (5.0188ms)
+      ✔ stock item: delete -> listed in bin -> restore -> back in inventory (21.5239ms)
+      ✖ restoring a stock item that is not in the bin -> 404 (6.8737ms)
+      ✔ ledger entry: delete -> restore through the bin -> stock rebalanced (57.3819ms)
+      ✔ permanently deleting an active ledger entry is refused (409) (7.9377ms)
+      ✔ permanently deletes a recycled note (204) (24.0664ms)
+      ✔ DELETE ?type=notes empties only the notes section and reports the count (28.344ms)
+    ✖ recycle bin (177.1953ms)
+  ✖ item notes (277.2299ms)
   ▶ audit log API
-    ✔ GET returns entries; ?user= matches both the name and the user id (6.8178ms)
-    ✔ filters by entityId and action (2.2012ms)
-    ✔ limit caps the number of entries (1.6998ms)
-    ✔ invalid or reversed time window -> 400 (0.7221ms)
-    ✔ POST requires action, entityType and entityId (3.2759ms)
-    ✔ actors are display names, de-duplicated and sorted (2.0077ms)
-  ✔ audit log API (17.254ms)
+    ✔ GET returns entries; ?user= matches both the name and the user id (7.427ms)
+    ✔ filters by entityId and action (1.8311ms)
+    ✔ limit caps the number of entries (1.9015ms)
+    ✔ invalid or reversed time window -> 400 (1.0373ms)
+    ✔ POST requires action, entityType and entityId (3.5929ms)
+    ✔ actors are display names, de-duplicated and sorted (2.4916ms)
+  ✔ audit log API (18.855ms)
   ▶ calendar events
-    ✔ POST creates an event credited to the acting user (6.1864ms)
-    ✔ POST with missing title -> 400 (0.8064ms)
-    ✔ POST with missing date -> 400 (0.343ms)
-    ✔ POST with non-ISO date -> 400 (0.4957ms)
-    ✔ GET lists active events by date (3.0728ms)
-    ✔ PATCH edits fields and marks complete / reopens (13.8517ms)
-    ✔ PATCH validation (2.3332ms)
-    ✔ DELETE recycles the event; restore through the bin brings it back (9.6373ms)
-  ✔ calendar events (37.4684ms)
+    ✔ POST creates an event credited to the acting user (31.5929ms)
+    ✔ POST with missing title -> 400 (1.2355ms)
+    ✔ POST with missing date -> 400 (0.5075ms)
+    ✔ POST with non-ISO date -> 400 (0.58ms)
+    ✔ GET lists active events by date (12.3353ms)
+    ✔ PATCH edits fields and marks complete / reopens (35.0195ms)
+    ✔ PATCH validation (3.4793ms)
+    ✔ DELETE recycles the event; restore through the bin brings it back (22.9277ms)
+  ✔ calendar events (108.5689ms)
   ▶ acting user
-    ✔ GET /api/users lists the team directory (0.803ms)
-    ✔ GET /api/me resolves the acting user and syncs the session cookie (1.2852ms)
-    ✔ an unknown user falls back to the default actor (0.4731ms)
-  ✔ acting user (2.8171ms)
-✖ collaboration API (595.0201ms)
+    ✔ GET /api/users lists the team directory (0.8996ms)
+    ✔ GET /api/me resolves the acting user and syncs the session cookie (1.7039ms)
+    ✔ an unknown user falls back to the default actor (0.6333ms)
+  ✔ acting user (3.4581ms)
+✖ collaboration API (1204.8313ms)
 ▶ stock & ledger API
   ▶ GET /api/stock
-    ✔ lists active consumables alphabetically with their department (25.3058ms)
-    ✔ filters by module (3.7199ms)
-    ✔ lowStockOnly returns items at or below threshold (1.8434ms)
-  ✔ GET /api/stock (31.8168ms)
+    ✔ lists active consumables alphabetically with their department (36.068ms)
+    ✔ filters by module (4.5366ms)
+    ✔ lowStockOnly returns items at or below threshold (2.9623ms)
+  ✔ GET /api/stock (45.2777ms)
   ▶ GET /api/alerts
-    ✔ returns low-stock alerts, lowest stock first (1.6527ms)
-    ✔ filters by module (1.3622ms)
-  ✔ GET /api/alerts (3.2662ms)
+    ✔ returns low-stock alerts, lowest stock first (3.2464ms)
+    ✔ filters by module (2.1754ms)
+  ✔ GET /api/alerts (5.919ms)
   ▶ POST /api/stock
-    ✔ creates an item (201), resolving a new department, and audits it (14.1545ms)
-    ✔ defaults: stock 0, threshold 0, reorder 1, department General (11.0332ms)
-    ✔ trims text fields (7.5198ms)
-    ✔ duplicate SKU -> 409 (3.9126ms)
-    ✔ missing name -> 400 (0.8337ms)
-    ✔ blank sku -> 400 (0.2814ms)
-    ✔ numeric unit -> 400 (0.2501ms)
-    ✔ negative stock -> 400 (0.2856ms)
-    ✔ fractional stock -> 400 (0.2852ms)
-    ✔ stock as string -> 400 (0.23ms)
-    ✔ negative threshold -> 400 (0.3869ms)
-    ✔ zero reorder quantity -> 400 (0.6699ms)
-  ✔ POST /api/stock (40.6723ms)
+    ✔ creates an item (201), resolving a new department, and audits it (23.1092ms)
+    ✔ defaults: stock 0, threshold 0, reorder 1, department General (12.1963ms)
+    ✔ trims text fields (10.3594ms)
+    ✔ duplicate SKU -> 409 (4.716ms)
+    ✔ missing name -> 400 (0.8156ms)
+    ✔ blank sku -> 400 (0.4244ms)
+    ✔ numeric unit -> 400 (0.7596ms)
+    ✔ negative stock -> 400 (0.4611ms)
+    ✔ fractional stock -> 400 (0.666ms)
+    ✔ stock as string -> 400 (0.4886ms)
+    ✔ negative threshold -> 400 (0.4981ms)
+    ✔ zero reorder quantity -> 400 (0.4555ms)
+  ✔ POST /api/stock (55.8877ms)
   ▶ /api/stock/[itemId]
-    ✔ GET returns one item (3.115ms)
-    ✔ GET unknown item -> 404 (2.7333ms)
-    ✔ PATCH updates the given fields and audits which ones changed (11.9366ms)
-    ✔ PATCH can move an item to another department by name (9.2039ms)
-    ✔ PATCH with empty body -> 400 (0.5076ms)
-    ✔ PATCH with negative threshold -> 400 (0.3029ms)
-    ✔ PATCH with zero reorder quantity -> 400 (0.2425ms)
-    ✔ PATCH with negative unit cost -> 400 (0.2711ms)
-    ✔ PATCH with blank name -> 400 (0.3911ms)
-    ✔ PATCH malformed JSON -> 400 (0.3834ms)
-    ✔ PATCH to a SKU that already exists -> 409 (4.2912ms)
-    ✔ PATCH unknown item -> 404 (1.6453ms)
-  ✔ /api/stock/[itemId] (35.7561ms)
+    ✔ GET returns one item (4.8202ms)
+    ✔ GET unknown item -> 404 (1.8876ms)
+    ✔ PATCH updates the given fields and audits which ones changed (13.3252ms)
+    ✔ PATCH can move an item to another department by name (10.5645ms)
+    ✔ PATCH with empty body -> 400 (0.7677ms)
+    ✔ PATCH with negative threshold -> 400 (0.5141ms)
+    ✔ PATCH with zero reorder quantity -> 400 (0.4359ms)
+    ✔ PATCH with negative unit cost -> 400 (0.4247ms)
+    ✔ PATCH with blank name -> 400 (0.763ms)
+    ✔ PATCH malformed JSON -> 400 (0.7902ms)
+    ✔ PATCH to a SKU that already exists -> 409 (3.3176ms)
+    ✔ PATCH unknown item -> 404 (2.8473ms)
+  ✔ /api/stock/[itemId] (41.5977ms)
   ▶ POST /api/stock/[itemId]/transactions
-    ✔ RESTOCK increases stock, snapshots balances, and audits (21.5786ms)
-    ✔ ISSUE of exactly the stock on hand empties it and raises a CRITICAL alert (20.1576ms)
-    ✔ ISSUE beyond stock -> 422 and nothing is written (12.1606ms)
-    ✔ ADJUST sets the counted balance (12.925ms)
-    ✔ SCRAP decreases stock and is audited as STOCK_SCRAP (15.4196ms)
-    ✔ performedBy defaults to the acting user (9.5052ms)
-    ✔ unknown item -> 404 (2.4102ms)
-    ✔ invalid type / quantity -> 400 (4.0853ms)
-    ✔ malformed JSON -> 400 (0.962ms)
-    ✔ GET history is newest first and has one entry per movement (2.844ms)
-    ✔ concurrent ISSUEs never oversell (row lock) (87.6003ms)
-  ✔ POST /api/stock/[itemId]/transactions (190.5675ms)
+    ✔ RESTOCK increases stock, snapshots balances, and audits (26.7056ms)
+    ✔ ISSUE of exactly the stock on hand empties it and raises a CRITICAL alert (14.8204ms)
+    ✔ ISSUE beyond stock -> 422 and nothing is written (13.8544ms)
+    ✔ ADJUST sets the counted balance (15.5501ms)
+    ✔ SCRAP decreases stock and is audited as STOCK_SCRAP (18.2162ms)
+    ✔ performedBy defaults to the acting user (13.7984ms)
+    ✔ unknown item -> 404 (3.0508ms)
+    ✔ invalid type / quantity -> 400 (9.0685ms)
+    ✔ malformed JSON -> 400 (1.2133ms)
+    ✔ GET history is newest first and has one entry per movement (3.788ms)
+    ✔ concurrent ISSUEs never oversell (row lock) (123.0744ms)
+  ✔ POST /api/stock/[itemId]/transactions (244.377ms)
   ▶ /api/transactions/[transactionId]
-    ✔ PATCH quantity rebalances stock on hand (24.1041ms)
-    ✔ PATCH with no editable field -> 400 (0.8567ms)
-    ✔ PATCH with negative quantity -> 400 (0.3424ms)
-    ✔ PATCH with fractional quantity -> 400 (0.4072ms)
-    ✔ PATCH with numeric notes -> 400 (0.3467ms)
-    ✔ PATCH unknown entry -> 404 (3.6237ms)
-    ✔ DELETE moves the entry to the bin and reports the new stock (10.0036ms)
-    ✔ DELETE again -> 409 (4.5504ms)
-  ✔ /api/transactions/[transactionId] (55.2057ms)
+    ✔ PATCH quantity rebalances stock on hand (25.949ms)
+    ✔ PATCH with no editable field -> 400 (1.2063ms)
+    ✔ PATCH with negative quantity -> 400 (0.4249ms)
+    ✔ PATCH with fractional quantity -> 400 (0.3758ms)
+    ✔ PATCH with numeric notes -> 400 (0.4587ms)
+    ✔ PATCH unknown entry -> 404 (3.6263ms)
+    ✔ DELETE moves the entry to the bin and reports the new stock (16.2187ms)
+    ✔ DELETE again -> 409 (4.1212ms)
+  ✔ /api/transactions/[transactionId] (63.3888ms)
   ▶ DELETE /api/stock/[itemId] (soft delete)
-    ✔ moves the item to the Recycle Bin and hides it from the inventory (11.2399ms)
-    ✔ a recycled item accepts no new transactions (404) (1.6326ms)
-  ✔ DELETE /api/stock/[itemId] (soft delete) (13.1431ms)
+    ✔ moves the item to the Recycle Bin and hides it from the inventory (13.6997ms)
+    ✔ a recycled item accepts no new transactions (404) (2.357ms)
+  ✔ DELETE /api/stock/[itemId] (soft delete) (16.3583ms)
   ▶ /api/modules
-    ✔ GET lists every module with its parent (2.207ms)
-    ✔ POST creates a sub-module with an upper-cased area code (4.871ms)
-    ✔ POST with missing name -> 400 (0.4944ms)
-    ✔ POST with missing area code -> 400 (0.2548ms)
-    ✔ POST with blank parent id -> 400 (0.3342ms)
-    ✔ POST with unknown parent -> 404 (0.8842ms)
-    ✔ POST malformed JSON -> 400 (0.4837ms)
-  ✔ /api/modules (9.8618ms)
-✔ stock & ledger API (706.0182ms)
+    ✔ GET lists every module with its parent (2.7307ms)
+    ✔ POST creates a sub-module with an upper-cased area code (7.7758ms)
+    ✔ POST with missing name -> 400 (0.866ms)
+    ✔ POST with missing area code -> 400 (0.3966ms)
+    ✔ POST with blank parent id -> 400 (0.3874ms)
+    ✔ POST with unknown parent -> 404 (1.5229ms)
+    ✔ POST malformed JSON -> 400 (0.6913ms)
+  ✔ /api/modules (14.949ms)
+✔ stock & ledger API (1309.0653ms)
+▶ calendar persistence & campus proxy
+  ▶ calendar events persisted in MySQL
+    ✔ the seed data contains the two Stock Registry calendar events (15.2036ms)
+    ✔ POST writes the event to calendar_events, so it survives a server restart (40.6454ms)
+    ✔ GET lists every active event (seeded and new) in date order (2.8745ms)
+    ✔ PATCH completion and reopening are written to the database (41.8045ms)
+    ✔ DELETE soft-deletes in MySQL; the bin lists it with 30 days left; restore brings it back (43.4298ms)
+    ✔ the bin keeps an event deleted 29 days ago and purges one deleted more than 30 days ago (52.4521ms)
+    ✔ permanent delete from the bin removes the row; a second delete is 404 (30.7095ms)
+    ✔ emptying the events bin deletes every recycled event and returns the database count (53.9142ms)
+    ▶ writes MySQL refuses are not reported as successful
+      ✖ POST with an impossible date (2026-02-31) -> 400, or the event is really stored (11.5113ms)
+      ✖ POST with a 201-character title -> 400, or the event is really stored (10.4677ms)
+      ✖ PATCH to an impossible date -> 400, or the change is really stored (20.5987ms)
+      ✖ events created at the same moment get distinct ids and none is overwritten (75.6761ms)
+    ✖ writes MySQL refuses are not reported as successful (119.5351ms)
+  ✖ calendar events persisted in MySQL (402.6534ms)
+  ▶ GET /api/calendar/campus (SuperApp proxy)
+    ✔ without SuperApp credentials -> 200 { configured: false, events: [] } and no outbound call (2.1273ms)
+    ✔ a non-ISO from -> 400 without calling SuperApp (1.0806ms)
+    ✔ an impossible to (2026-02-31) -> 400 without calling SuperApp (0.6495ms)
+    ✔ an impossible month (2027-41-01) -> 400 without calling SuperApp (0.564ms)
+    ✔ from after to -> 400 without calling SuperApp (0.6696ms)
+    ✔ returns other modules' events, hides our own mirrored copies and cancelled events (28.91ms)
+    ✔ `to` is inclusive: SuperApp is asked for events before the start of the next campus day (2.4909ms)
+    ✔ a SuperApp error -> 200 with no events, an error message and the request id (1.4038ms)
+  ✔ GET /api/calendar/campus (SuperApp proxy) (47.0717ms)
+✖ calendar persistence & campus proxy (1158.605ms)
 ▶ database schema & seeds
-  ✔ creates every table the application queries (11.1669ms)
-  ✔ seeds the expected fixture volumes (11.5298ms)
-  ✔ seeded ledger entries are arithmetically consistent (5.4972ms)
-  ✔ each seeded item's stock on hand equals its latest ledger balance (3.6271ms)
-  ✔ every child module points at an existing parent (2.9753ms)
+  ✔ creates every table the application queries (28.7878ms)
+  ✔ seeds the expected fixture volumes (40.9595ms)
+  ✔ seeded ledger entries are arithmetically consistent (8.2212ms)
+  ✔ each seeded item's stock on hand equals its latest ledger balance (8.6747ms)
+  ✔ every child module points at an existing parent (11.8667ms)
   ▶ constraints
-    ✔ SKU is unique (8.3824ms)
-    ✔ stock cannot be negative (UNSIGNED, strict mode) (5.8593ms)
-    ✔ reorder quantity must be positive (2.2559ms)
-    ✔ item must belong to an existing module (3.0535ms)
-    ✔ a module with children or items cannot be deleted (6.3794ms)
-    ✔ an item with ledger history cannot be hard-deleted directly (4.0993ms)
-    ✔ ledger quantity must be positive except for ADJUST (4.2063ms)
-    ✔ ledger type is restricted to the four movement types (2.2184ms)
-    ✔ an asset has at most one SCHEDULED service, but any number of CANCELLED ones (16.2793ms)
-    ✔ asset tag and serial number are unique (10.0187ms)
-  ✔ constraints (63.9001ms)
-✔ database schema & seeds (424.9129ms)
+    ✔ SKU is unique (16.0223ms)
+    ✔ stock cannot be negative (UNSIGNED, strict mode) (5.8437ms)
+    ✔ reorder quantity must be positive (3.5981ms)
+    ✔ item must belong to an existing module (7.137ms)
+    ✔ a module with children or items cannot be deleted (7.5224ms)
+    ✔ an item with ledger history cannot be hard-deleted directly (5.9952ms)
+    ✔ ledger quantity must be positive except for ADJUST (9.4437ms)
+    ✔ ledger type is restricted to the four movement types (3.5464ms)
+    ✔ an asset has at most one SCHEDULED service, but any number of CANCELLED ones (31.0582ms)
+    ✔ asset tag and serial number are unique (13.3409ms)
+  ✔ constraints (104.9842ms)
+✔ database schema & seeds (951.5455ms)
 ▶ database migrations
-  ✔ all migrations apply cleanly on top of the current schema, twice (idempotent) (103.6378ms)
-  ✔ migration 004 repairs the legacy one-cancelled-row-per-asset bug (130.9721ms)
-✔ database migrations (626.0442ms)
+  ✔ all migrations apply cleanly on top of the current schema, twice (idempotent) (166.7307ms)
+  ✔ migration 004 repairs the legacy one-cancelled-row-per-asset bug (282.0066ms)
+  ✔ migration 005 adds calendar_events to a database created before it (106.9905ms)
+✔ database migrations (1082.3944ms)
 ▶ ledger maintenance against MySQL
   ▶ updateTransaction
-    ✔ editing a quantity replays every later entry and moves stock on hand (46.2359ms)
-    ✔ rejects (422) an edit that would make a later ISSUE go negative, changing nothing (72.9478ms)
-    ✔ notes-only edits are audited as TRANSACTION_NOTE_EDITED and leave balances alone (32.5755ms)
-    ✔ reference edits are recorded and empty strings clear the field (43.8973ms)
-    ✔ a zero quantity is rejected for non-ADJUST entries (400) (30.1616ms)
-    ✔ unknown entry -> 404 (21.6519ms)
-    ✔ entries in the Recycle Bin cannot be edited (409) (30.2462ms)
-    ✔ entries of an item that is itself in the Recycle Bin cannot be edited (409) (27.537ms)
-  ✔ updateTransaction (306.7467ms)
+    ✔ editing a quantity replays every later entry and moves stock on hand (93.3577ms)
+    ✔ rejects (422) an edit that would make a later ISSUE go negative, changing nothing (95.5964ms)
+    ✔ notes-only edits are audited as TRANSACTION_NOTE_EDITED and leave balances alone (54.2721ms)
+    ✔ reference edits are recorded and empty strings clear the field (64.978ms)
+    ✔ a zero quantity is rejected for non-ADJUST entries (400) (47.3387ms)
+    ✔ unknown entry -> 404 (30.3636ms)
+    ✔ entries in the Recycle Bin cannot be edited (409) (39.9485ms)
+    ✔ entries of an item that is itself in the Recycle Bin cannot be edited (409) (41.4079ms)
+  ✔ updateTransaction (469.396ms)
   ▶ recycle / restore / purge
-    ✔ recycling reverses the entry and re-chains later entries (30.7247ms)
-    ✔ recycling twice -> 409 (25.2424ms)
-    ✔ refuses to recycle a restock that a later issue depends on (422) (26.8539ms)
-    ✔ restoring puts the entry back in chronological position (35.1601ms)
-    ✔ restoring an entry that is not in the bin -> 409 (33.2406ms)
-    ✔ only binned entries can be purged; purge is permanent (32.2514ms)
-    ✔ entries recycled more than 30 days ago are purged automatically (32.4185ms)
-    ✔ emptying the ledger bin purges every recycled entry and reports the count (37.6431ms)
-  ✔ recycle / restore / purge (254.3158ms)
-✔ ledger maintenance against MySQL (859.8201ms)
+    ✔ recycling reverses the entry and re-chains later entries (53.9445ms)
+    ✔ recycling twice -> 409 (48.2679ms)
+    ✔ refuses to recycle a restock that a later issue depends on (422) (49.2356ms)
+    ✔ restoring puts the entry back in chronological position (93.09ms)
+    ✔ restoring an entry that is not in the bin -> 409 (63.2923ms)
+    ✔ only binned entries can be purged; purge is permanent (85.494ms)
+    ✔ entries recycled more than 30 days ago are purged automatically (54.8006ms)
+    ✔ emptying the ledger bin purges every recycled entry and reports the count (78.259ms)
+  ✔ recycle / restore / purge (527.7052ms)
+✔ ledger maintenance against MySQL (1767.1671ms)
 ▶ persistence modules against MySQL
   ▶ audit log
-    ✔ recordAuditLog persists the entry (18.1507ms)
-    ✔ reads come from the database, newest first (5.3172ms)
-    ✔ a filter that matches nothing returns [] (not the demo log) (1.5488ms)
-    ✔ SQL search, actor and time filters (3.0506ms)
-    ✔ search input is parameterised, not interpolated into SQL (3.5277ms)
-    ✔ actor list is distinct and sorted (1.3805ms)
-  ✔ audit log (34.4389ms)
+    ✔ recordAuditLog persists the entry (21.1396ms)
+    ✔ reads come from the database, newest first (7.0634ms)
+    ✔ a filter that matches nothing returns [] (not the demo log) (1.8849ms)
+    ✔ SQL search, actor and time filters (4.8475ms)
+    ✔ search input is parameterised, not interpolated into SQL (4.1779ms)
+    ✔ actor list is distinct and sorted (1.7493ms)
+  ✔ audit log (42.4838ms)
   ▶ item notes
-    ✔ reads seeded threads oldest first and counts per item (4.1196ms)
-    ✔ resolves the display name of the item or asset a note belongs to (4.148ms)
-    ✔ create / pin / recycle / restore round-trip through the database (37.51ms)
-  ✔ item notes (46.259ms)
+    ✔ reads seeded threads oldest first and counts per item (5.4478ms)
+    ✔ resolves the display name of the item or asset a note belongs to (4.3177ms)
+    ✔ create / pin / recycle / restore round-trip through the database (58.8108ms)
+  ✔ item notes (69.2497ms)
   ▶ stock recycle bin
-    ✔ recycling soft-deletes in the database (10.3172ms)
-    ✔ restoring clears deleted_at (11.2655ms)
-    ✔ permanent delete also purges the item's ledger entries and notes (25.7193ms)
-    ✔ items recycled more than 30 days ago are purged on the next listing (17.6247ms)
-    ✖ emptying the bin deletes every recycled item (with its ledger) and returns the count (25.0465ms)
-  ✖ stock recycle bin (91.4542ms)
+    ✔ recycling soft-deletes in the database (19.4667ms)
+    ✔ restoring clears deleted_at (15.1905ms)
+    ✔ permanent delete also purges the item's ledger entries and notes (48.4237ms)
+    ✔ items recycled more than 30 days ago are purged on the next listing (23.399ms)
+    ✖ emptying the bin deletes every recycled item (with its ledger) and returns the count (29.7582ms)
+  ✖ stock recycle bin (138.3051ms)
   ▶ ensureDepartment (free-text department -> module id)
-    ✔ matches an existing module by id or case-insensitive name (3.9668ms)
-    ✔ creates a new root module for an unknown department, once (6.7359ms)
-    ✔ slugifies punctuation and keeps ids within the 36-character column (3.0477ms)
-    ✔ blank input maps to the general department id (0.2454ms)
-  ✔ ensureDepartment (free-text department -> module id) (14.3989ms)
-✖ persistence modules against MySQL (441.8403ms)
-ℹ tests 186
-ℹ suites 33
-ℹ pass 183
-ℹ fail 3
+    ✔ matches an existing module by id or case-insensitive name (3.7519ms)
+    ✔ creates a new root module for an unknown department, once (9.7042ms)
+    ✔ slugifies punctuation and keeps ids within the 36-character column (4.1356ms)
+    ✔ blank input maps to the general department id (0.3537ms)
+  ✔ ensureDepartment (free-text department -> module id) (18.4395ms)
+✖ persistence modules against MySQL (990.2844ms)
+ℹ tests 207
+ℹ suites 37
+ℹ pass 200
+ℹ fail 7
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 2330.8931
+ℹ duration_ms 4668.1975
 ℹ start of coverage report
 ℹ ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 ℹ file                        | line % | branch % | funcs % | uncovered lines
@@ -294,8 +323,10 @@ Asset delete error: Error: Cannot delete or update a parent row: a foreign key c
 ℹ     route.ts                |  93.98 |    94.12 |   86.67 | 75-79
 ℹ    calendar                 |        |          |         | 
 ℹ     [eventId]               |        |          |         | 
-ℹ      route.ts               |  94.92 |    91.67 |  100.00 | 23-26 62-63
-ℹ     route.ts                |  99.27 |    95.24 |  100.00 | 37
+ℹ      route.ts               |  92.96 |    88.71 |  100.00 | 26-29 72-75 78-79
+ℹ     campus                  |        |          |         | 
+ℹ      route.ts               | 100.00 |    98.11 |   94.12 | 
+ℹ     route.ts                |  98.41 |    91.67 |  100.00 | 41 88
 ℹ    maintenance              |        |          |         | 
 ℹ     [maintenanceId]         |        |          |         | 
 ℹ      route.ts               |  82.42 |    84.38 |  100.00 | 37 70-78 82 87-91
@@ -312,8 +343,8 @@ Asset delete error: Error: Cannot delete or update a parent row: a foreign key c
 ℹ     route.ts                |  96.47 |    87.50 |  100.00 | 37 74-75
 ℹ    recycle-bin              |        |          |         | 
 ℹ     [itemId]                |        |          |         | 
-ℹ      route.ts               |  76.36 |    82.35 |  100.00 | 41-44 51-52 79-80 84-91 100 102-110
-ℹ     route.ts                |  59.18 |    63.64 |  100.00 | 20-23 30-32 50-54 71-98
+ℹ      route.ts               |  83.05 |    82.35 |  100.00 | 43-47 51 59-61 73-74 109-111 113-118
+ℹ     route.ts                |  69.39 |    63.64 |  100.00 | 20-23 50-54 71-74 82-98
 ℹ    stock                    |        |          |         | 
 ℹ     [itemId]                |        |          |         | 
 ℹ      route.ts               |  92.41 |    86.36 |   83.33 | 36-38 46-48 123-125 156-158
@@ -327,25 +358,28 @@ Asset delete error: Error: Cannot delete or update a parent row: a foreign key c
 ℹ     route.ts                | 100.00 |   100.00 |  100.00 | 
 ℹ  lib                        |        |          |         | 
 ℹ   audit.ts                  |  80.29 |    73.68 |   51.28 | 7-9 20-25 131-134 145 148-149 177-179 232-234 245-277
-ℹ   calendar-bin.ts           |  65.35 |    90.00 |   53.85 | 15-19 22-24 72-86 90-101
-ℹ   calendar-store.ts         | 100.00 |   100.00 |  100.00 | 
+ℹ   calendar-bin.ts           |  94.48 |    68.97 |   78.95 | 44 107-114
+ℹ   calendar-store.ts         |  99.02 |    88.57 |   87.72 | 38 126 145
+ℹ   calendar-sync.ts          |  67.16 |    55.56 |   80.00 | 27-32 49-53 55-62 65-67
+ℹ   central-errors.ts         |  50.00 |   100.00 |    0.00 | 3-4 13-20
 ℹ   db.ts                     |  93.88 |    28.57 |   50.00 | 47-49
 ℹ   departments-server.ts     | 100.00 |    75.00 |  100.00 | 
 ℹ   entity-notes.ts           |  85.36 |    81.43 |   70.00 | 13 16-19 83-88 94-95 97-98 126-130 152-155 170 193-206 249-256 296-298 344-345 364-365 394-396 422-423 426-431
 ℹ   identity.ts               | 100.00 |    93.33 |  100.00 | 
 ℹ   ledger.ts                 |  96.85 |    86.29 |   91.43 | 15-17 153-157 189-190 285-286 320-321
 ℹ   recycle-bin.ts            |  91.02 |    70.00 |   87.50 | 86-87 94-97 99-106 123-126 201-203 244-245
+ℹ   superapp-calendar.ts      |  82.28 |    80.26 |   75.56 | 119-122 127-129 146-161 184-190 198 233-235 237-238 240-245 249-252 263-264 287-294
 ℹ   transactions.ts           |  98.86 |    93.55 |  100.00 | 44-45
 ℹ   users.ts                  |  89.29 |   100.00 |   75.00 | 51-56
 ℹ ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-ℹ all files                   |  90.34 |    84.89 |   81.03 | 
+ℹ all files                   |  90.92 |    84.59 |   82.10 | 
 ℹ ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 ℹ end of coverage report
 
 ✖ failing tests:
 
 test at testing\integration\api-assets.test.ts:123:18
-✖ DELETE of an asset that has service history does not fail with a server error (4.995ms)
+✖ DELETE of an asset that has service history does not fail with a server error (6.598ms)
   AssertionError [ERR_ASSERTION]: got 500: {"error":"Database error deleting asset"}
       at TestContext.<anonymous> (D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\api-assets.test.ts:127:24)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
@@ -360,7 +394,7 @@ test at testing\integration\api-assets.test.ts:123:18
   }
 
 test at testing\integration\api-collaboration.test.ts:130:20
-✖ restoring a stock item that is not in the bin -> 404 (6.2987ms)
+✖ restoring a stock item that is not in the bin -> 404 (6.8737ms)
   AssertionError [ERR_ASSERTION]: got 200: {"message":"Item successfully restored to inventory"}
   
   200 !== 404
@@ -377,8 +411,76 @@ test at testing\integration\api-collaboration.test.ts:130:20
     diff: 'simple'
   }
 
+test at testing\integration\calendar-persistence.test.ts:145:20
+✖ POST with an impossible date (2026-02-31) -> 400, or the event is really stored (11.5113ms)
+  AssertionError [ERR_ASSERTION]: answered 201 but the event was never stored in MySQL
+      at TestContext.<anonymous> (D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\calendar-persistence.test.ts:147:50)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1404:7)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1889:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at testing\integration\calendar-persistence.test.ts:151:20
+✖ POST with a 201-character title -> 400, or the event is really stored (10.4677ms)
+  AssertionError [ERR_ASSERTION]: answered 201 but the event was never stored in MySQL
+      at TestContext.<anonymous> (D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\calendar-persistence.test.ts:153:50)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1404:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at testing\integration\calendar-persistence.test.ts:157:20
+✖ PATCH to an impossible date -> 400, or the change is really stored (20.5987ms)
+  AssertionError [ERR_ASSERTION]: answered 200 but MySQL still has the old date
+  
+  7 !== 31
+  
+      at TestContext.<anonymous> (D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\calendar-persistence.test.ts:160:50)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1404:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 7,
+    expected: 31,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at testing\integration\calendar-persistence.test.ts:164:20
+✖ events created at the same moment get distinct ids and none is overwritten (75.6761ms)
+  AssertionError [ERR_ASSERTION]: duplicate ids handed out: cal-evt-1793889515831, cal-evt-1793889515831, cal-evt-1793889515831, cal-evt-1793889515831, cal-evt-1793889515831
+  
+  1 !== 5
+  
+      at TestContext.<anonymous> (D:\GNSK-2\SEM-5\STT CS\project-group-27\stock-registry\testing\integration\calendar-persistence.test.ts:169:26)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1404:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 5,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
 test at testing\integration\persistence.test.ts:139:18
-✖ emptying the bin deletes every recycled item (with its ledger) and returns the count (25.0465ms)
+✖ emptying the bin deletes every recycled item (with its ledger) and returns the count (29.7582ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
   
   4 !== 2

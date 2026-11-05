@@ -53,7 +53,7 @@ start of the run). `FUZZ_ITERATIONS` and `FUZZ_API_ITERATIONS` scale the effort.
 | Unit | `transactions`, `alerts`, `departments`, `identity-and-auth`, `calendar-events`, `offline-stores`, `components` | equivalence partitioning, boundary-value analysis, pairwise grid, test doubles (stubbed fetch / DB) |
 | Integration | `database-schema`, `ledger-maintenance`, `persistence`, `api-stock`, `api-assets`, `api-collaboration` | real MySQL, constraint checks, migration upgrade path, concurrency (row locks), audit-trail verification |
 | E2E | `api-workflows.e2e`, `ui.e2e` | black-box user journeys over HTTP; browser journeys with Playwright |
-| Fuzz | `logic.fuzz`, `api.fuzz` | property-based random inputs; mutation-based fuzzing of every write endpoint |
+| Fuzz | `logic.fuzz`, `api.fuzz` | property-based random inputs; mutation-based fuzzing of 12 write endpoints (12 of the 24 write handlers) |
 | Mutation | `mutation/run-mutation.mjs` | 35 hand-written mutants (relational, arithmetic, logical, constant, statement operators) |
 
 The existing `tests/` folder (run by `npm test`) is left unchanged.

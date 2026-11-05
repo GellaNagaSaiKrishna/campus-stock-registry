@@ -57,12 +57,12 @@ const MUTANTS = [
   ['identity.ts', 'statement', 'x-user-id header ignored', "request.headers.get('x-user-id')", 'null'],
   ['identity.ts', 'statement', 'cookie value not URL-decoded', 'decodeURIComponent(match[1])', 'match[1]'],
   ['identity.ts', 'negated condition', 'unknown header id trusted', 'if (_users.findUser.call(void 0, trimmed))', 'if (true)'],
-  // calendar-events.ts / calendar-bin.ts — scheduling
+  // calendar-events.ts / calendar-store.ts — scheduling
   ['calendar-events.ts', 'relational', 'event due today shown as overdue', 'date < today', 'date <= today'],
   ['calendar-events.ts', 'constant', 'four restock reminders instead of three', '.slice(0, 3)', '.slice(0, 4)'],
   ['calendar-events.ts', 'conditional', 'completed custom events shown as pending', "e.status === 'COMPLETED' ? 'completed'", "e.status === 'COMPLETED' ? 'pending'"],
   ['calendar-events.ts', 'arithmetic', 'month off by one in date keys', 'date.getMonth() + 1', 'date.getMonth()'],
-  ['calendar-bin.ts', 'relational', 'expired events kept in the bin', 'daysRemaining(e.deletedAt) > 0', 'daysRemaining(e.deletedAt) >= 0'],
+  ['calendar-store.ts', 'relational', 'expired events kept in the bin', 'retentionDays - elapsed > 0', 'retentionDays - elapsed >= 0'],
   // audit.ts / entity-notes.ts — in-memory fallbacks
   ['audit.ts', 'relational', 'action filter inverted (offline)', 'logs.filter((l) => l.action === options.action)', 'logs.filter((l) => l.action !== options.action)'],
   ['audit.ts', 'constant', 'entries appended instead of newest-first', '.unshift(entry)', '.push(entry)'],
