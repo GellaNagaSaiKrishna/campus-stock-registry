@@ -96,7 +96,7 @@ All 19 failures were investigated. Each one is a real defect in the application,
 | D8 | An impossible date (`2027-41-01`) passes the `^\d{4}-\d{2}-\d{2}$` check on the service-schedule PUT and is rejected by MySQL with **500**. | Fuzz (`api.fuzz`) | see below |
 | | D5–D8 together: **11 of the 12** fuzzed endpoints fail (only POST `/api/modules` passes) | Fuzz (`api.fuzz`) | **11** |
 | D9 | **New. A calendar write that MySQL refuses is reported as a success, and the data is lost.** `calendar-store.ts` falls back to session memory on *any* database error, not only when MySQL is unreachable. POST `/api/calendar` returns **201** for an impossible date (`2026-02-31`) or a 201-character title (the column is `VARCHAR(200)`), but no row is written. PATCH returns **200** for a move to `2026-04-31`, but MySQL keeps the old date. The calendar list is read from MySQL, so the new event never appears in it, and the edited event still shows its old date. POST and PATCH still use the plain `^\d{4}-\d{2}-\d{2}$` check, not the new `isValidDateKey`. | Integration (`calendar-persistence`) | 3 |
-| D10 | **New. Calendar events created in the same millisecond get the same id, and later ones overwrite earlier ones.** The id is `cal-evt-${Date.now()}`, and the store saves with `INSERT … ON DUPLICATE KEY UPDATE`. In the test, 5 parallel POSTs all received `cal-evt-1793887881158` and all returned 201, but only one row can exist under that id. | Integration (`calendar-persistence`) | 1 |
+| D10 | **New. Calendar events created in the same millisecond get the same id, and later ones overwrite earlier ones.** The id is `cal-evt-${Date.now()}`, and the store saves with `INSERT … ON DUPLICATE KEY UPDATE`. In the test, 5 parallel POSTs all received `cal-evt-1793889515831` and all returned 201, but only one row can exist under that id. | Integration (`calendar-persistence`) | 1 |
 | | | **All failures** | **19** |
 
 Suggested fixes:
@@ -158,7 +158,7 @@ Unit coverage by module:
 
 **Fuzzing.** 1,440 mutated API requests in total (12 endpoints × 120). After fuzzing, the database still satisfied both ledger invariants: every entry's `before ± quantity = after`, and every item's stock equals its latest ledger balance.
 
-**Duration** (as reported by the test runner; varies between runs): Unit 1.2 s · Integration 4.9 s · E2E 35.1 s · Fuzz 5.3 s.
+**Duration** (as reported by the test runner; varies between runs): Unit 1.2 s · Integration 4.7 s · E2E 39.4 s · Fuzz 7.6 s.
 
 **Raw outputs** in `testing/reports/`: `full-run.log`, `<suite>.log`, `<suite>.junit.xml`, `summary.json`, `mutation.json`, `e2e-next-server.log`.
 
